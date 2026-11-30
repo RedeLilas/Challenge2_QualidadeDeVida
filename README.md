@@ -59,7 +59,7 @@ curl localhost:8000/saude            # {"status":"ok"}
 
 A plataforma é o Azure App Service Linux, plano B3, na região brazilsouth, pago pelo crédito do Azure for Students do Túlio (decisão e medições em `openspec/changes/archive/2026-11-27-s5-deploy/design.md`). Só quem tem acesso a essa assinatura consegue rodar os comandos abaixo.
 
-**Situação em 27/11:** o site e o plano foram apagados para não gastar crédito até a hora de testar de novo (S6 e apresentação). Ficou só o grupo `rede-lilas` com o registro de imagens `redelilas.azurecr.io` (Basic, ~US$ 5/mês), que guarda as versões já publicadas. A URL https://rede-lilas.azurewebsites.net está fora do ar.
+**Situação em 30/11:** o site está no ar em https://rede-lilas.azurewebsites.net, com a imagem `1ba6c19` (a `develop` com o #164), recriado para as medições da S6 e a apresentação. Ele ficou apagado de 27/11 a 30/11 para poupar crédito. A ideia é apagar de novo depois da S7 (11/12), conforme a seção [Apagar o site](#apagar-o-site-para-não-gastar-crédito). Enquanto o plano existir, o B3 custa ~US$ 1,60 por dia, e o registro de imagens `redelilas.azurecr.io` (Basic) custa ~US$ 5 por mês.
 
 **Regras que valem sempre:**
 
@@ -108,6 +108,8 @@ az webapp update -g rede-lilas -n rede-lilas --https-only true
 ```
 
 Se o nome `rede-lilas` tiver sido tomado por outra pessoa enquanto o site estava apagado, use outro nome e avise a equipe, porque a URL muda.
+
+O container só tenta subir na primeira requisição ao site. Se o `..._docker.log` ainda não existir depois de um passo, abra `/saude` uma vez.
 
 **Conferir:** `/saude` responde, a página abre no celular, a transcrição do caso A1 (`tests/audios/a1.webm`) volta certa e uma pergunta jurídica fictícia volta com o art. 7º citado. Depois de cada publicação, a primeira transcrição leva ~25 s; as seguintes, ~8 s.
 
