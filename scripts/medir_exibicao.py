@@ -12,6 +12,10 @@ A diferença média (exibição − HTTP) vai para o resultado.json da rodada, n
 passar de 0,3 s, o bloco traz também o p95 somado a essa diferença (decisão do design). O resultado
 fica em exibicao.json na pasta da rodada.
 
+A URL é a da rodada (o campo "url" do resultado.json): medir outro ambiente e somar a diferença ao
+p95 da rodada é recusado. Se uma pergunta esgotar o tempo, as medidas já feitas vão para o
+exibicao.json, marcado como interrompido, e o resultado.json não muda.
+
     uv run python -m scripts.medir_exibicao --rodada avaliacao/rodadas/s6-latencia-<data>
 """
 from __future__ import annotations
@@ -28,7 +32,6 @@ import yaml
 from app import risco
 from scripts.medir_latencia import ARQUIVO_CONJUNTO
 
-URL_PADRAO = "https://rede-lilas.azurewebsites.net"
 NUMERO_DE_PERGUNTAS = 10
 LIMITE_DA_DIFERENCA_S = 0.3
 TELA = {"width": 390, "height": 844}  # iPhone 13
@@ -96,7 +99,16 @@ def aplicar_ao_resultado(resultado: dict, resumo: dict, data: datetime) -> dict:
     return {**resultado, "exibicao": bloco}
 
 
+class MedicaoInterrompida(RuntimeError):
+    """Uma pergunta não foi exibida a tempo; `medidas` tem o que já foi medido."""
+
+    def __init__(self, motivo: str, medidas: list[dict]):
+        super().__init__(motivo)
+        self.medidas = medidas
+
+
 def medir(url: str, perguntas: list[dict], tempo_limite_ms: int = 60_000) -> list[dict]:
+    from playwright.sync_api import TimeoutError as TempoEsgotado
     from playwright.sync_api import sync_playwright
 
     medidas = []
@@ -113,11 +125,15 @@ def medir(url: str, perguntas: list[dict], tempo_limite_ms: int = 60_000) -> lis
                 raise RuntimeError(f"{item['id']}: texto com risco imediato")
             pagina.fill("#texto", item["texto"])
             pagina.click("#enviar")
-            pagina.wait_for_function(
-                f"window.__exibicao.length > {posicao} && window.__exibicao[{posicao}].exibida !== null",
-                timeout=tempo_limite_ms,
-            )
-            pagina.wait_for_function("!document.getElementById('enviar').disabled", timeout=tempo_limite_ms)
+            try:
+                pagina.wait_for_function(
+                    f"window.__exibicao.length > {posicao} && window.__exibicao[{posicao}].exibida !== null",
+                    timeout=tempo_limite_ms,
+                )
+                pagina.wait_for_function("!document.getElementById('enviar').disabled", timeout=tempo_limite_ms)
+            except TempoEsgotado:
+                navegador.close()
+                raise MedicaoInterrompida(f"{item['id']} não foi exibida em {tempo_limite_ms / 1000:g} s", medidas) from None
             m = pagina.evaluate(f"window.__exibicao[{posicao}]")
             http_s = (m["http_fim"] - m["http_inicio"]) / 1000 if m.get("http_inicio") is not None else None
             medidas.append({
@@ -131,26 +147,38 @@ def medir(url: str, perguntas: list[dict], tempo_limite_ms: int = 60_000) -> lis
     return medidas
 
 
-def main(argumentos: list[str] | None = None) -> int:
+def _gravar_exibicao(pasta: Path, conteudo: dict) -> None:
+    (pasta / "exibicao.json").write_text(json.dumps(conteudo, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main(argumentos: list[str] | None = None, medir_no_navegador=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--rodada", type=Path, required=True, help="Pasta da rodada, com o resultado.json")
-    parser.add_argument("--url", default=URL_PADRAO)
+    parser.add_argument("--url", help="Endereço do site (padrão: o da rodada; outro endereço é recusado)")
     args = parser.parse_args(argumentos)
+    medir_no_navegador = medir_no_navegador or medir
 
     arquivo = args.rodada / "resultado.json"
     resultado = json.loads(arquivo.read_text(encoding="utf-8"))
     if "exibicao" in resultado:
         print(f"{arquivo} já tem a medição de exibição", file=sys.stderr)
         return 1
+    url = args.url or resultado["url"]
+    if url.rstrip("/") != resultado["url"].rstrip("/"):
+        print(f"a rodada foi em {resultado['url']}: a exibição precisa ser medida no mesmo endereço, não em {url}", file=sys.stderr)
+        return 1
     conjunto = yaml.safe_load(ARQUIVO_CONJUNTO.read_text(encoding="utf-8"))
     data = datetime.now().astimezone()
-    medidas = medir(args.url, conjunto["perguntas"][:NUMERO_DE_PERGUNTAS])
+    cabecalho = {"data": data.isoformat(timespec="seconds"), "url": url, "tela": TELA}
+    try:
+        medidas = medir_no_navegador(url, conjunto["perguntas"][:NUMERO_DE_PERGUNTAS])
+    except MedicaoInterrompida as erro:
+        _gravar_exibicao(args.rodada, {**cabecalho, "interrompida": str(erro), "medidas": erro.medidas})
+        print(f"Medição interrompida: {erro}. {len(erro.medidas)} medida(s) em exibicao.json; resultado.json sem mudança",
+              file=sys.stderr)
+        return 1
     resumo = resumir(medidas)
-    (args.rodada / "exibicao.json").write_text(
-        json.dumps({"data": data.isoformat(timespec="seconds"), "url": args.url, "tela": TELA, **resumo, "medidas": medidas},
-                   ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    _gravar_exibicao(args.rodada, {**cabecalho, **resumo, "medidas": medidas})
     atualizado = aplicar_ao_resultado(resultado, resumo, data)
     arquivo.write_text(json.dumps(atualizado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nDiferença média exibição − HTTP: {resumo['diferenca_media_s']} s", end="")

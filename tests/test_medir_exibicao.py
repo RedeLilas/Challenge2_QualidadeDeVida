@@ -2,6 +2,7 @@
 
 A parte do navegador (Playwright contra a URL publicada) não roda aqui: só o cálculo e a gravação.
 """
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -61,3 +62,53 @@ def test_resultado_que_ja_tem_exibicao_nao_e_medido_de_novo(tmp_path, capsys):
     (tmp_path / "resultado.json").write_text('{"exibicao": {}}', encoding="utf-8")
     assert medir_exibicao.main(["--rodada", str(tmp_path)]) == 1
     assert "já tem" in capsys.readouterr().err
+
+
+# --- Correções da revisão do PR #200 --------------------------------------------------------------
+
+
+URL_DA_RODADA = "https://rede-lilas.azurewebsites.net"
+
+
+def rodada(tmp_path):
+    (tmp_path / "resultado.json").write_text(
+        json.dumps({"url": URL_DA_RODADA, "p95_s": 3.0, "meta_p95_s": 10.0, "meta_atingida": True}), encoding="utf-8"
+    )
+    return tmp_path
+
+
+def test_exibicao_em_outro_endereco_e_recusada(tmp_path, capsys):
+    pasta = rodada(tmp_path)
+    chamado = []
+    codigo = medir_exibicao.main(
+        ["--rodada", str(pasta), "--url", "http://127.0.0.1:8000"], medir_no_navegador=lambda *a: chamado.append(a)
+    )
+    assert codigo == 1 and chamado == []
+    assert "mesmo endereço" in capsys.readouterr().err
+
+
+def test_url_padrao_e_a_da_rodada(tmp_path):
+    pasta = rodada(tmp_path)
+    urls = []
+
+    def falso(url, perguntas):
+        urls.append(url)
+        return [medida(5.4, 5.0) for _ in perguntas]
+
+    assert medir_exibicao.main(["--rodada", str(pasta)], medir_no_navegador=falso) == 0
+    assert urls == [URL_DA_RODADA]
+    resultado = json.loads((pasta / "resultado.json").read_text(encoding="utf-8"))
+    assert resultado["exibicao"]["perguntas"] == 10
+
+
+def test_tempo_esgotado_grava_o_parcial_sem_mexer_no_resultado(tmp_path):
+    pasta = rodada(tmp_path)
+    antes = (pasta / "resultado.json").read_text(encoding="utf-8")
+
+    def interrompe(url, perguntas):
+        raise medir_exibicao.MedicaoInterrompida("lat-004 não foi exibida em 60 s", [medida(2.4, 2.0)] * 3)
+
+    assert medir_exibicao.main(["--rodada", str(pasta)], medir_no_navegador=interrompe) == 1
+    parcial = json.loads((pasta / "exibicao.json").read_text(encoding="utf-8"))
+    assert parcial["interrompida"] == "lat-004 não foi exibida em 60 s" and len(parcial["medidas"]) == 3
+    assert (pasta / "resultado.json").read_text(encoding="utf-8") == antes
