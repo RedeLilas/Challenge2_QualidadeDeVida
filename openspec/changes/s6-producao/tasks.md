@@ -1,0 +1,39 @@
+# Tasks
+
+## 1. Roteiro na URL publicada (terça, 01/12)
+
+- [ ] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha
+- [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1
+
+## 2. Tempo de resposta (terça e quinta)
+
+- [ ] 2.1 Criar `avaliacao/conjuntos/latencia.yaml` com 50 perguntas fictícias e `scripts/medir_latencia.py` como no design (3 aquecimentos descartados, mediana, p95 e máximo), com validação que reprova pergunta com risco; verificação: teste em `tests/` cobre o cálculo do p95, a validação do conjunto com uma frase de risco e o formato do arquivo de resultado, e uma rodada de ensaio com 5 perguntas contra o servidor local termina (terça)
+- [ ] 2.2 Rodar a medição oficial contra a URL publicada e medir o tempo de exibição em 10 perguntas com Playwright, como no design; verificação: `avaliacao/rodadas/s6-latencia-<data>/resultado.json` tem todos os campos da spec, e o design registra o p95 e se a meta de 10 s foi atingida (quinta)
+
+## 3. Tempo até o 190 no celular (quinta, 03/12)
+
+- [ ] 3.1 Medir no iPhone e no Android, na URL publicada, 10 frases de risco por texto e 3 casos por áudio, com gravação de tela a 60 fps, como no design (vem de `s2-alerta-risco-190` 2.3); verificação: o design tem uma tabela com data, aparelho, navegador, entrada e tempo de cada medição, e o maior tempo é de no máximo 2 s, ou a causa está registrada
+
+## 4. PWA instalável (quinta, 03/12)
+
+- [ ] 4.1 Instalar a PWA no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"), conferir o nome e o ícone na tela inicial, a abertura em tela cheia e o uso sem conexão, e decidir qual `theme_color` vale (manifest ou página); verificação: o design registra as capturas descritas em texto (nome exibido, ícone e cor), e nenhum texto exibido menciona violência, mulher ou denúncia
+
+## 5. Acessibilidade (sexta, 04/12)
+
+- [ ] 5.1 Criar o teste com axe-core (marca `navegador`) nas telas conversa, perfil, triagem, benefícios e rede, como no design; verificação: `uv run pytest -m navegador` roda o teste e lista as violações A/AA por tela
+- [ ] 5.2 Fazer o roteiro manual (teclado no computador, VoiceOver no iPhone, TalkBack no Android, zoom de 200%) e classificar cada achado como "bloqueia" ou "S7"; verificação: o design tem a lista de achados com a classificação, e cada achado "S7" tem uma issue no milestone da S7
+- [ ] 5.3 Corrigir as violações que bloqueiam o uso; verificação: o teste da tarefa 5.1 passa sem violação nas telas corrigidas, e a suíte de risco/190 passa
+
+## 6. Correções do roteiro (sexta, 04/12)
+
+- [ ] 6.1 Corrigir as falhas críticas das tarefas 1.1 e 1.2 (as que afetam o alerta de 190, a saída rápida, a conversa ou o perfil) e mover as demais para a S7; verificação: cada issue crítica fechada tem PR com teste, a suíte de risco/190 passa, e as demais estão no milestone da S7
+
+## 7. Publicação e fechamento (sexta, 04/12)
+
+- [ ] 7.1 Publicar a versão final depois do merge da `s6-ajustes-perfil` e das tarefas 5.3 e 6.1, uma mudança de configuração por vez, e repetir os passos 1, 7, 8, 9 e 11 do roteiro na URL; verificação: o design registra a versão da imagem publicada e o smoke test, e o passo 6 do roteiro, repetido, mostra o comportamento novo da lista de RAs
+- [ ] 7.2 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate --all`, e atualizar o `ROADMAP.md` com as duas métricas da S6; verificação: os dois passam e o ROADMAP tem os valores medidos
+
+## Workflow follow-up
+
+- Arquivar a `s6-producao` depois da `s6-ajustes-perfil`, já que a publicação final inclui as duas.
+- Se o p95 ou o tempo até o 190 ficar acima da meta, registrar no ROADMAP o valor, a causa provável e a ação na S7.
