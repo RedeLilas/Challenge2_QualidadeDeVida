@@ -71,11 +71,11 @@ var Rede = (function () {
     "transmissíveis (Lei 12.845/2013, art. 3º, IV e V). Se foi nas últimas 72 horas, apoie-a para ir o quanto antes " +
     "ao pronto-socorro de um hospital público, se ela quiser, porque esses remédios dependem do tempo.";
 
-  // 00000-000, 00.000-000 ou 8 dígitos seguidos, sem fazer parte de um número maior.
-  // Sem lookbehind: o Safari antes do iOS 16.4 não lê essa sintaxe e o arquivo inteiro falharia.
   // Opção do perfil e do formulário para quem não mora no DF (o texto salvo não muda: perfis antigos).
   var FORA_DO_DF = "Moro fora do Distrito Federal";
 
+  // 00000-000, 00.000-000 ou 8 dígitos seguidos, sem fazer parte de um número maior.
+  // Sem lookbehind: o Safari antes do iOS 16.4 não lê essa sintaxe e o arquivo inteiro falharia.
   var PADRAO_CEP = /(^|[^\d.])(\d{2}\.?\d{3}-?\d{3})(?![\d-])/g;
 
   function digitosCep(valor) {
@@ -125,15 +125,18 @@ var Rede = (function () {
     return String(servico.horario || "").indexOf("24 horas") !== -1;
   }
 
-  // Ordena sem mudar a lista recebida. Ordem: saúde (só com violência sexual recente), a RA escolhida
-  // (ex.: o CRAS do Varjão para quem mora no Varjão), a RA de ordenação, as que ordenam como ela,
-  // vizinhas da maior fronteira para a menor, o resto.
+  // Ordena sem mudar a lista recebida. Ordem: saúde (só com violência sexual recente), mesma RA
+  // (a própria antes das que ordenam como ela), vizinhas da maior fronteira para a menor, o resto.
+  // Com propriaRaPrimeiro (a tela de serviços, s6-ajustes-perfil 2.3), os serviços da RA escolhida vêm
+  // antes de todos (ex.: o CRAS do Varjão antes do Plano Piloto). A conversa não usa essa opção: ela
+  // mostra só 3 serviços, e os plantões 24 horas da RA de ordenação não podem sair da resposta.
   // Em cada grupo, os plantões 24 horas vêm primeiro; depois, a ordem original.
-  // opcoes: { ra, violencia_sexual_recente (ou violenciaSexualRecente), tipo }. Com tipo, só esse tipo.
+  // opcoes: { ra, violencia_sexual_recente (ou violenciaSexualRecente), tipo, propriaRaPrimeiro }.
+  // Com tipo, só esse tipo.
   function ordenar(servicos, opcoes) {
     var o = opcoes || {};
     var ra = raDoSite(o.ra);
-    var escolhida = ra ? String(o.ra).trim() : null;
+    var escolhida = ra && o.propriaRaPrimeiro ? String(o.ra).trim() : null;
     var sexualRecente = Boolean(
       o.violencia_sexual_recente !== undefined ? o.violencia_sexual_recente : o.violenciaSexualRecente
     );
@@ -144,7 +147,7 @@ var Rede = (function () {
 
     function grupoRa(servico) {
       if (!ra) return 0;
-      if (nomeNoSite(servico.ra) === escolhida) return 0;
+      if (escolhida && nomeNoSite(servico.ra) === escolhida) return 0;
       if (servico.ra === ra) return 1;
       var doSite = raDoSite(servico.ra);
       if (doSite === ra) return 2;

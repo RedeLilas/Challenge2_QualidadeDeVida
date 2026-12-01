@@ -264,7 +264,7 @@ def test_rota_rede_protecao_sem_parametros_e_tela_onde_buscar_ajuda(cliente):
     assert "s.fonte_url" in codigo
     assert "s.data_verificacao" in codigo
     assert "Confirme por telefone antes de ir" in codigo
-    assert "a.ra === raAlvo ? 0 : 1" in codigo
+    assert "nomeDaRaNoSite(a.ra) === raAlvo ? 0 : 1" in codigo
 
 
 def test_tela_espera_mais_que_o_servidor(cliente):
@@ -717,7 +717,7 @@ def tela_da_rede():
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    for funcao in ("formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
         contexto.eval(_funcao_js(codigo, funcao))
     contexto.eval(f"var REGRAS_BENEFICIOS = {(RAIZ / 'regras' / 'beneficios.json').read_text(encoding='utf-8')};")
     return contexto, servicos
@@ -771,22 +771,25 @@ def test_matriz_aviso_primeiro_cartao_e_beneficios(tela_da_rede, valor):
         assert aluguel == ("provavel" if valor == "Outra RA do DF" else "faltam_informacoes")
     elif situacao["caso"] == "ra_com_servico":
         assert f"Região selecionada: {valor}</strong> — No topo, {situacao['proprios']} unidade(s) em {valor}" in tela["aviso"]
-        assert f"Na sua Região Administrativa" in tela["primeiro"]
+        # Depois da própria RA: a RA de ordenação, quando é outra (ex.: Varjão -> Plano Piloto), e as vizinhas.
+        depois = f"as de {situacao['raOrdenacao']} e das RAs vizinhas" if situacao["raOrdenacao"] != valor else "as das RAs vizinhas"
+        assert f"Depois, {depois} e as demais do DF." in tela["aviso"]
+        assert "Na sua Região Administrativa" in tela["primeiro"]
         assert tela["filtro"] == valor  # o filtro abre na RA do perfil
         assert aluguel == "provavel"
     else:
         assert situacao["caso"] == "ra_sem_servico"
-        assert f"Não há unidade em {valor}. No topo," in tela["aviso"]
-        if situacao["raOrdenacao"] != valor:
-            assert f"as de {situacao['raOrdenacao']} e das RAs vizinhas" in tela["aviso"]
-        assert f"Perto de {valor} (" in tela["primeiro"]
+        # O aviso cita a RA do primeiro cartão, a que de fato está no topo (revisão do PR #204).
+        ra_do_primeiro = re.search(rf"Perto de {re.escape(valor)} \(([^)]+)\)", tela["primeiro"]).group(1)
+        ra_do_primeiro = "Estrutural (SCIA)" if ra_do_primeiro == "SCIA/Estrutural" else ra_do_primeiro
+        assert f"Não há unidade em {valor}. No topo, as de {ra_do_primeiro} e das RAs próximas;" in tela["aviso"]
         assert aluguel == "provavel"
 
 
 def test_filtro_escolhido_vale_mais_que_o_perfil(tela_da_rede):
     contexto, _ = tela_da_rede
     tela = _abrir(contexto, FORA_DO_DF, "Água Quente")
-    assert "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs vizinhas" in tela["aviso"]
+    assert "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs próximas" in tela["aviso"]
     assert "Perto de Água Quente (Recanto das Emas)" in tela["primeiro"]
     # "Todas" no filtro volta para o perfil.
     tela = _abrir(contexto, FORA_DO_DF, "todas")
@@ -797,3 +800,51 @@ def test_varjao_ve_o_proprio_servico_primeiro_na_tela(tela_da_rede):
     contexto, _ = tela_da_rede
     tela = _abrir(contexto, "Varjão")
     assert "Na sua Região Administrativa (Varjão)" in tela["primeiro"]
+
+
+def test_aviso_segue_o_filtro_de_tipo(tela_da_rede):
+    # Revisão do PR #204: só DEAM, com Água Quente. Não há DEAM no Recanto das Emas nem nas RAs próximas:
+    # o aviso não cita o Recanto das Emas nem diz que o topo está perto.
+    contexto, servicos = tela_da_rede
+    contexto.eval('PAGINA["filtro-tipo"] = elemento("select"); PAGINA["filtro-tipo"].value = "DEAM";')
+    try:
+        tela = _abrir(contexto, "Água Quente")
+    finally:
+        contexto.eval('PAGINA["filtro-tipo"] = elemento("select");')
+    assert not any(s["tipo"] == "DEAM" and s["ra"] == "Recanto das Emas" for s in servicos)
+    assert tela["cartoes"] == sum(s["tipo"] == "DEAM" for s in servicos)
+    assert "Não há unidade em Água Quente nem nas RAs próximas. No topo, os plantões 24 horas;" in tela["aviso"]
+    assert "Perto de" not in tela["primeiro"] and "Plantão 24 horas" in tela["primeiro"]
+
+
+@pytest.fixture(scope="module")
+def tela_sem_rede(tela_da_rede):
+    # Como se web/rede.js não tivesse carregado (falha de rede ou erro num navegador antigo).
+    _, servicos = tela_da_rede
+    codigo = (RAIZ / "web" / "app.js").read_text(encoding="utf-8")
+    contexto = quickjs.Context()
+    contexto.eval(_DOM_DA_REDE)
+    contexto.eval((RAIZ / "web" / "dados.js").read_text(encoding="utf-8"))
+    contexto.eval("var perfilUsuario = {};")
+    contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
+    contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+        contexto.eval(_funcao_js(codigo, funcao))
+    assert contexto.eval("typeof Rede") == "undefined"
+    return contexto
+
+
+@pytest.mark.parametrize(
+    "valor, aviso, selo",
+    [
+        ("Gama", "No topo, 3 unidade(s) em Gama. Depois, os plantões 24 horas e as demais do DF.", "Na sua Região Administrativa (Gama)"),
+        ("Água Quente", "Não há unidade em Água Quente. No topo, os plantões 24 horas; depois, as demais do DF.", "Plantão 24 horas"),
+        ("Estrutural (SCIA)", "No topo, 1 unidade(s) em Estrutural (SCIA).", "Na sua Região Administrativa (SCIA/Estrutural)"),
+    ],
+)
+def test_tela_sem_rede_js_nao_erra_o_aviso(tela_sem_rede, valor, aviso, selo):
+    # Revisão do PR #204: sem web/rede.js, o aviso dizia "0 unidade(s)" em toda RA, e Estrutural não via
+    # as próprias unidades primeiro (os dados gravam "SCIA/Estrutural").
+    tela = _abrir(tela_sem_rede, valor)
+    assert aviso in tela["aviso"]
+    assert selo in tela["primeiro"]
