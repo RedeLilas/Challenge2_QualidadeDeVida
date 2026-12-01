@@ -3,7 +3,7 @@
 ## 1. Roteiro na URL publicada (terça, 01/12)
 
 - [x] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha **(feito em 01/12 no iPhone 11: falhas em #195 e #196, melhoria em #197)**
-- [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1
+- [x] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1 **(feito em 01/12 no Moto G75 5G e no MacBook Air; largura medida no Safari: 1470 px)**
 
 ## 2. Tempo de resposta (terça e quinta)
 

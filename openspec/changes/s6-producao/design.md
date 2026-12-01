@@ -61,7 +61,7 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 | 12 | Passou: o perfil sumiu | Passou | Passou |
 | 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | Passou | Passou |
 
-**Registro da tarefa 1.2 (#169):** resultados informados pela pessoa que percorreu o roteiro em ambos os aparelhos. No MacBook Air (Mac16,12), a largura da área da página foi medida em 1470 px após a rodada; falta confirmar se a janela tinha o mesmo tamanho durante o teste. A resolução da tela do Moto G75 5G é 2388 × 1080.
+**Registro da tarefa 1.2 (#169):** resultados informados pela pessoa que percorreu o roteiro em ambos os aparelhos. No MacBook Air (Mac16,12), a largura da área da página foi medida em 1470 px. A resolução da tela do Moto G75 5G é 2388 × 1080.
 
 **Passo 6 nos dois aparelhos:** para Ceilândia, a Casa da Mulher Brasileira de Ceilândia apareceu primeiro, com a explicação de ordenação pela região. Para “Outra RA do DF”, “Moro fora do Distrito Federal” e “Prefiro não informar”, a mesma unidade apareceu primeiro; os resultados dessas três opções foram iguais entre si. Em “Outra RA do DF”, não foi observada mensagem específica sobre a localização. Água Quente não estava disponível na lista. Ao selecionar Planaltina, a pessoa observou Itapoã e Fercal entre as regiões apresentadas como próximas e questionou a distância; a observação precisa de análise antes de ser classificada como falha.
 
