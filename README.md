@@ -157,6 +157,20 @@ uv run playwright install chromium
 uv run pytest -m navegador
 ```
 
+## Medir o tempo de resposta
+
+A meta é 95% das respostas em até 10 s no ambiente publicado. O script envia as 50 perguntas fictícias de `avaliacao/conjuntos/latencia.yaml` para `POST /orquestrar`, uma por vez, com o mesmo corpo que a PWA envia. Antes, ele confere `/saude` e descarta 3 perguntas de aquecimento. O resultado (mediana, p95, máximo e o tempo de cada pergunta) vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json`.
+
+```bash
+uv run python -m scripts.medir_latencia --url https://rede-lilas.azurewebsites.net \
+  --versao-imagem <tag ou commit da imagem publicada> --modelo <LLM_MODEL do App Service>
+```
+
+- `--limite 5 --saida <pasta>` faz um ensaio curto, fora de `avaliacao/rodadas/`.
+- O conjunto é recusado se alguma pergunta disparar a regra de risco: com o alerta, a PWA não envia o texto sem o toque em "Continuar".
+- A rodada oficial gasta crédito do DeepSeek (50 perguntas curtas). Rode uma vez e, no máximo, um ensaio antes.
+- No ensaio local com o Ollama, use o `qwen2.5:7b-instruct`. Com modelos que raciocinam antes de responder, como o `gemma4`, as requisições esgotam o tempo, porque o `LLM_THINKING` só vale para o DeepSeek.
+
 ## Base jurídica (RAG)
 
 18 normas federais e distritais, listadas em `dados/fontes/fontes.yaml`, cada uma com um eixo: `juridico`, `beneficios`, `saude` ou `df`.

@@ -52,6 +52,25 @@ A spec mede "do envio da mensagem até a exibição da resposta". O tempo de exi
 
 **Alternativas:** medir tudo com Playwright foi descartado porque é mais lento e mais frágil para 50 perguntas. Medir no servidor foi descartado porque não inclui a rede até o Brasil e iria contra o "sem log de acesso".
 
+#### Como ficou (tarefa 2.1, 01/12)
+
+- **Composição do conjunto:** são 15 jurídicas de `desenvolvimento.yaml`, que já incluem as 10 de `tests/perguntas_juridicas.yaml`. Depois, 22 de `s4/desenvolvimento_beneficios.yaml`. Por fim, 13 de `s4/roteamento.yaml`: 6 de rede, 5 de "tenho direito?" a benefício e 2 de triagem. A r-021 fica de fora por repetir a r-019, e as mensagens fora do tema também ficam de fora, porque não são o uso normal. Os textos são copiados para o conjunto, com a origem de cada um, para o conjunto não mudar se a origem mudar. Um teste confere que cada texto continua igual ao da origem.
+- **Aquecimento:** são 3 perguntas próprias (r-010, r-011 e r-012, jurídicas do roteamento que não estão entre as medidas), enviadas antes das 50 e descartadas. O resultado registra o tempo de cada uma. Elas não se repetem entre as medidas, para um eventual cache do LLM não deixar as primeiras medidas mais rápidas.
+- **p95:** pelo método do posto mais próximo, o valor na posição ⌈0,95 × n⌉ da lista ordenada (com 50 perguntas, a 48ª). Sem interpolação, para o número ser um tempo que aconteceu de verdade.
+- **Falhas:** erro HTTP, erro de rede ou tempo esgotado (60 s) ficam fora das estatísticas, listados à parte. A meta só conta como atingida se não houver nenhuma falha, porque uma resposta que não chega não foi exibida em até 10 s.
+- **Validação:** a regra de risco é a de `app/risco.py`, a mesma de `scripts/validar_conjuntos.py`. O script recusa o conjunto inteiro antes de qualquer envio, e a função de envio confere de novo cada texto. Também recusa ids e textos repetidos, texto vazio ou acima de 2.000 caracteres e contagens diferentes de 50 e 3.
+- **Versão da imagem e modelo:** são passados à mão (`--versao-imagem` e `--modelo`), porque `/saude` só devolve `{"status": "ok"}`.
+- **Resultado:** o arquivo guarda só os ids e os tempos, não os textos, além do SHA-256 do conjunto. Uma rodada não sobrescreve outra: se `resultado.json` já existir na pasta, o script para.
+
+#### Rodada de ensaio (01/12, servidor local)
+
+`uv run python -m scripts.medir_latencia --url http://127.0.0.1:8771 --versao-imagem local --modelo qwen2.5:7b-instruct --limite 5 --saida <pasta temporária>`, com o servidor local no MacBook Air M4 e o LLM no Ollama (`qwen2.5:7b-instruct`). Resultado:
+- os 3 aquecimentos e as 5 perguntas responderam com 200, sem falha;
+- tempos: mediana 14,4 s, p95 17,7 s e máximo 17,7 s;
+- o resultado não vai para o repositório. Os tempos são do LLM local num notebook e não dizem nada sobre o p95 publicado (DeepSeek, Azure).
+
+Achado: com o `gemma4:12b-it-qat`, todas as 8 requisições esgotaram 60 s. Ele é um modelo que raciocina antes de responder, e o Ollama ignora o `LLM_THINKING=disabled`, que só vale para o DeepSeek (`extra_body.thinking`). Como o Ollama continua processando as requisições cortadas, a fila só cresce. Ensaios locais usam o `qwen2.5:7b-instruct`, o mesmo do `.env.example`.
+
 ### Tempo até o 190: gravação de tela no aparelho
 A medição usa 10 frases de risco de `tests/casos_risco.yaml`, digitadas no iPhone e no Android na URL publicada, com a gravação de tela do próprio aparelho ligada. O tempo conta do quadro em que o toque em enviar aparece até o quadro em que o botão "Ligar 190" fica visível.
 
