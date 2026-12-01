@@ -160,3 +160,89 @@ def test_mapeamento_explicito_de_cadunico_e_medida_protetiva(js):
     )
     assert nao_sei["cadunico"] == "prefiro_nao_informar"
 
+
+def test_novas_etapas_de_beneficios_no_formulario_e_opcoes_atualizadas(js):
+    etapas = json.loads(js.eval("JSON.stringify(DadosRedeLilas.ETAPAS_PERFIL)"))
+    campos = [e["campo"] for e in etapas]
+    assert len(etapas) == 13
+    assert campos[-4:] == [
+        "medida_protetiva",
+        "deficiencia",
+        "boletim_ocorrencia",
+        "acompanhamento_psicossocial",
+    ]
+
+    por_campo = {e["campo"]: e for e in etapas}
+    assert "Sim, filho(a) ou dependente com deficiência" not in por_campo["filhos"]["opcoes"]
+    assert por_campo["medida_protetiva"]["opcoes"] == [
+        "Sim, já tenho medida protetiva concedida pelo juiz",
+        "Já pedi medida protetiva e aguardo decisão",
+        "Não pedi medida protetiva",
+        "Prefiro não informar",
+    ]
+    assert por_campo["deficiencia"]["opcoes"] == [
+        "Sim, eu tenho deficiência",
+        "Sim, um(a) dependente tem deficiência",
+        "Não",
+        "Prefiro não informar",
+    ]
+
+
+def test_conversao_de_perfil_antigo_e_derivacao_de_moradia(js):
+    # Perfil antigo com 10 etapas: filho com deficiência + opção ambígua de medida/BO
+    perfil_antigo = {
+        "ra": "Ceilândia",
+        "moradia": "Preciso sair de casa com urgência para me proteger",
+        "renda": "Até R$ 600 por mês",
+        "pessoas_casa": "3 pessoas",
+        "filhos": "Sim, filho(a) ou dependente com deficiência",
+        "idade": "30 a 59 anos",
+        "estado_civil": "Casada ou em união estável",
+        "cadunico": "Sim, está atualizado (nos últimos 2 anos)",
+        "inss": "Trabalho com carteira assinada (CLT)",
+        "medida_protetiva": "Já pedi medida protetiva ou fiz Boletim de Ocorrência",
+    }
+    js.eval(f"localStorage.setItem(Perfil.CHAVE, {json.dumps(json.dumps(perfil_antigo))});")
+
+    lido = json.loads(js.eval("JSON.stringify(Perfil.ler())"))
+    assert js.eval("Perfil.completo(Perfil.ler())") is True
+    assert lido["filhos"] == "Prefiro não informar"
+    assert lido["deficiencia"] == "Sim, um(a) dependente tem deficiência"
+    assert lido["medida_protetiva"] == "Já pedi medida protetiva e aguardo decisão"
+    assert lido["boletim_ocorrencia"] == ""
+
+    aval = json.loads(js.eval("JSON.stringify(Perfil.paraAvaliacaoBeneficios(Perfil.ler()))"))
+    assert aval["deficiencia"] is True
+    assert aval["medida_protetiva"] is False
+    assert aval["boletim_ocorrencia"] == "prefiro_nao_informar"
+    assert aval["acompanhamento_psicossocial"] == "prefiro_nao_informar"
+    assert aval["necessidade_moradia"] is True
+
+    # Perfil antigo com "Ainda não fiz BO nem pedi medida protetiva"
+    perfil_sem_bo = {
+        **perfil_antigo,
+        "filhos": "Não tenho filhos ou dependentes",
+        "medida_protetiva": "Ainda não fiz BO nem pedi medida protetiva",
+        "moradia": "Moro em imóvel próprio em segurança",
+    }
+    js.eval(f"localStorage.setItem(Perfil.CHAVE, {json.dumps(json.dumps(perfil_sem_bo))});")
+    lido_sem_bo = json.loads(js.eval("JSON.stringify(Perfil.ler())"))
+    assert lido_sem_bo["medida_protetiva"] == "Não pedi medida protetiva"
+    assert lido_sem_bo["boletim_ocorrencia"] == "Não"
+
+    aval_sem_bo = json.loads(js.eval("JSON.stringify(Perfil.paraAvaliacaoBeneficios(Perfil.ler()))"))
+    assert aval_sem_bo["medida_protetiva"] is False
+    assert aval_sem_bo["boletim_ocorrencia"] is False
+    assert aval_sem_bo["necessidade_moradia"] is False
+
+    # Demais derivações de moradia
+    alugado = json.loads(
+        js.eval('JSON.stringify(Perfil.paraAvaliacaoBeneficios({ moradia: "Moro em imóvel alugado ou cedido sem o agressor" }))')
+    )
+    assert alugado["necessidade_moradia"] is True
+    nao_inf = json.loads(
+        js.eval('JSON.stringify(Perfil.paraAvaliacaoBeneficios({ moradia: "Prefiro não informar" }))')
+    )
+    assert nao_inf["necessidade_moradia"] == "prefiro_nao_informar"
+
+
