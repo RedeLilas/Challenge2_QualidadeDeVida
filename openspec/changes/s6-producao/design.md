@@ -1,0 +1,98 @@
+# Design
+
+## Context
+
+- **Ambiente publicado:** Azure App Service Linux B3 em brazilsouth, com Docker, desde 24/11 (https://rede-lilas.azurewebsites.net). Partida a frio medida em 25/11: `/saude` em 6,1 s, Whisper em ~14 s e índice em ~38 s. O Always On está ligado, e o servidor roda sem log de acesso.
+- **Rotas que a PWA usa:** `POST /orquestrar` (conversa), `POST /transcrever` (áudio), `GET /rede-protecao` e `GET /cep-ra`. O alerta de 190 roda só no navegador (`web/risco.js` com `regras/`), antes de qualquer envio.
+- **Verificações já feitas:** o roteiro curto da `s5-deploy` (3.3) passou no iPhone 13 e num Android em 25/11, com respostas em menos de 10 s. `tests/test_layout_celular.py` (marca `navegador`) mede o cabeçalho e o chat em 5 larguras, num servidor local. A issue #160 conferiu a responsividade na URL.
+- **Manifest e título:** já usam o nome "Anotações" e a descrição "Anotações rápidas." O `theme_color` do manifest (`#1e4597`, azul) difere do `theme-color` da página (`#6d48a8`, lilás). A tarefa 4.1 decide qual vale.
+- **Conjuntos fictícios existentes:** `tests/casos_risco.yaml` (frases de risco e de não risco), `tests/perguntas_juridicas.yaml`, `tests/orquestrar_exemplos.json` e os conjuntos de `avaliacao/conjuntos/`.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Medir as duas metas da S6 com método repetível e declarado.
+- Achar os problemas de uso na URL publicada antes do SUS da S7.
+- Deixar cada medição com data, aparelho e versão da imagem.
+
+**Non-Goals:**
+- Teste de carga ou de concorrência: a medição é sequencial, uma pergunta por vez.
+- Otimizar a latência nesta semana. Se o p95 passar de 10 s, o relatório registra a causa provável, e a otimização vai para a S7.
+- Corrigir todas as violações WCAG. Só as que bloqueiam o uso entram na S6.
+
+## Decisions
+
+### Roteiro ponta a ponta: uma tabela no design, uma issue por falha
+O roteiro fica na seção "Roteiro na URL publicada (S6)" deste design. Cada aparelho tem uma coluna, e cada passo tem uma linha com o resultado esperado. Os passos:
+
+1. Abrir a URL e ver a conversa pronta para digitar.
+2. Preencher o perfil inteiro e conferir que fica salvo depois de recarregar.
+3. Fazer a triagem até o resultado, com o aviso de limite.
+4. Abrir Benefícios e conferir os 4 benefícios com citação.
+5. Abrir Direitos e Leis.
+6. Na rede, escolher uma RA da lista (Ceilândia) e conferir a ordem. Depois conferir, uma de cada vez, "Outra RA do DF", "Moro fora do DF", "Prefiro não informar" e uma RA fora da lista do formulário (Água Quente). Registrar o que aparece no topo e se há aviso.
+7. Fazer uma pergunta jurídica por texto e conferir a citação.
+8. Fazer uma pergunta por áudio (caso A1).
+9. Enviar uma frase de risco, ver o alerta de 190 e usar "Continuar com minha pergunta".
+10. Usar o modo "ajudando outra pessoa".
+11. Usar a saída rápida em três telas diferentes.
+12. Apagar os dados e conferir que o perfil sumiu.
+13. Sem conexão (modo avião): abrir a PWA, enviar uma frase de risco e conferir o aviso de conexão.
+
+A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o número da issue entra no roteiro. O passo 6 registra o comportamento atual. A mudança `s6-ajustes-perfil` corrige o que for preciso, e o roteiro de sexta repete esse passo.
+
+**Alternativa:** só testes automatizados no Chromium. Foi descartada porque não pega o teclado do iPhone, o microfone de verdade nem a instalação.
+
+### Latência: script Python com `httpx` contra `POST /orquestrar`
+`scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
+
+O conjunto tem 50 perguntas fictícias: as perguntas de `tests/perguntas_juridicas.yaml` e as de desenvolvimento dos conjuntos de avaliação, mais pedidos de benefícios e de rede. Ele fica em `avaliacao/conjuntos/latencia.yaml`. A validação do conjunto roda a regra de risco em cada pergunta e falha se alguma disparar. Uma frase de risco não chega ao servidor sem o "Continuar" e, portanto, não mede o caminho normal.
+
+A spec mede "do envio da mensagem até a exibição da resposta". O tempo de exibição no navegador é medido à parte, em 10 perguntas, com Playwright na URL. Se a diferença média passar de 300 ms, o script soma essa diferença ao resultado e declara isso.
+
+**Alternativas:** medir tudo com Playwright foi descartado porque é mais lento e mais frágil para 50 perguntas. Medir no servidor foi descartado porque não inclui a rede até o Brasil e iria contra o "sem log de acesso".
+
+### Tempo até o 190: gravação de tela no aparelho
+A medição usa 10 frases de risco de `tests/casos_risco.yaml`, digitadas no iPhone e no Android na URL publicada, com a gravação de tela do próprio aparelho ligada. O tempo conta do quadro em que o toque em enviar aparece até o quadro em que o botão "Ligar 190" fica visível.
+
+**Taxa de quadros:** o iPhone grava a 60 fps (~16,7 ms por quadro). O Android costuma gravar a 30 fps (~33 ms por quadro). Cada medição registra a taxa real do vídeo, conferida no arquivo, e o tempo é o número de quadros vezes a duração de um quadro. As duas taxas servem para a meta de 2 s.
+
+**Áudio:** quando a transcrição tem risco, ela não vai para a caixa de texto. `tratarTranscricao` (`web/app.js`) mostra direto o balão da usuária e o alerta. O balão "Transcrevendo…" sai logo antes, na mesma tarefa do navegador. A "chegada da transcrição" visível é, portanto, o quadro em que "Transcrevendo…" some. O tempo conta desse quadro até o botão "Ligar 190" visível. O resultado esperado é de um quadro ou menos. Um tempo maior indica que o alerta deixou de ser desenhado junto com a transcrição e precisa de issue. A medição usa 3 casos falados de `tests/audios/`.
+
+Como referência, um teste Playwright com a CPU limitada a 4× mede o intervalo do texto por `performance.now()`.
+
+As gravações ficam só no aparelho de quem mediu e são apagadas depois. Só os tempos entram no design.
+
+**Alternativa:** cronômetro manual. Foi descartado porque o erro humano (~200 ms) é grande perto da meta de 2 s.
+
+### Acessibilidade: axe-core no Chromium + roteiro manual
+O teste automatizado injeta o `axe.min.js` (versão fixa, guardada em `tests/vendor/` com a licença MPL-2.0) pela página do Playwright, nas telas conversa, perfil, triagem, benefícios e rede, com as tags `wcag2a`, `wcag2aa`, `wcag21a` e `wcag21aa`. O teste fica na marca `navegador`, fora da suíte padrão, como os de layout.
+
+**Alternativas:** o pacote `axe-playwright-python` foi descartado porque traz mais uma dependência para uma única chamada. O Lighthouse foi descartado porque exige Node.
+
+O roteiro manual cobre teclado no computador, VoiceOver no iPhone, TalkBack no Android e zoom de 200%. Classificação dos achados: **bloqueia** (impede usar o alerta de 190, a saída rápida, a conversa ou o perfil) é corrigido na S6; o resto vira issue da S7.
+
+### Publicação final: uma mudança de configuração por vez
+A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.
+
+### Ordem de corte da S6
+A mesma ordem do ROADMAP, que vale para as duas mudanças da semana:
+1. Correções WCAG que não bloqueiam o uso (vão para a S7).
+2. A medição de exibição no navegador (fica só o tempo HTTP, declarado).
+3. As 4 perguntas no formulário (na `s6-ajustes-perfil`; o cartão atual fica até a S7).
+4. O áudio na medição do 190 (fica o texto, declarado).
+
+**Nunca cortar:** a medição do 190 por texto, a rodada do p95, o alerta de 190, a saída rápida, a ausência de histórico e a citação de fontes.
+
+## Risks / Trade-offs
+
+- [A rodada de latência gasta créditos do DeepSeek] → 50 perguntas curtas custam poucos centavos. Rodar uma vez oficial e no máximo uma de ensaio.
+- [Partida a frio no meio da rodada] → O Always On está ligado. O script confere `/saude` antes e descarta os aquecimentos.
+- [O p95 depende da hora do dia e do DeepSeek] → A rodada registra o horário, e o relatório declara a variação. Se o p95 passar da meta, uma segunda rodada em outro horário é registrada, sem descartar a primeira.
+- [A gravação de tela atrasa o aparelho] → O efeito só aumenta o tempo medido, o que é o lado conservador.
+- [Correções na sexta podem quebrar o alerta] → Todo PR com correção roda a suíte de risco/190 antes do merge.
+- [O axe-core não pega tudo] → O roteiro manual com teclado e leitores de tela complementa a auditoria.
+
+## Migration Plan
+
+Sem migração de dados. Rollback: republicar a imagem anterior no App Service, que fica guardada no Azure Container Registry.

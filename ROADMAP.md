@@ -132,9 +132,18 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 **Entregável do curso:** aplicação funcional.
 **Pronto quando:** **tempo até o 190 ≤ 2 s** e **95% das respostas em até 10 s** no ambiente publicado.
 
-| Mudança (propor na terça, 01/12) | Status |
+| Mudança (proposta na terça, 01/12) | Status |
 | :--- | :--- |
-| `s6-producao`: LLM de produção conforme a decisão de LGPD, deploy final, PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, medição de latência; medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição) | Planejada |
+| `s6-producao`: roteiro ponta a ponta na URL publicada (iPhone, Android e computador), medição de latência (p95), medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição), PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, correções críticas e publicação final | Proposta em 01/12 (0/12) |
+| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 35 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (0/9) |
+
+**Ordem de corte da S6:**
+1. Correções WCAG que não bloqueiam o uso (vão para a S7)
+2. Medição do tempo de exibição no navegador (fica só o tempo HTTP, declarado)
+3. As 4 perguntas no formulário (o cartão atual fica até a S7)
+4. Áudio na medição do 190 (fica o texto, declarado)
+
+**Nunca cortar:** medição do 190 por texto, rodada do p95, alerta de 190, saída rápida, ausência de histórico e citação de fontes.
 
 ### S7: Testes e refinamento (ter 08, qui 10, sex 11/12)
 
@@ -216,3 +225,7 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 24/11 | Plataforma de deploy e uso de Docker: decisão na quinta (26/11), como primeira tarefa da `s5-deploy`. Achado de 09/11 conferido: Spaces Docker no HF exigem o PRO (US$ 9/mês) |
 | 24/11 | Plataforma decidida antes de quinta (#120, #131): Azure App Service Linux B3 em brazilsouth, com Docker, pago pelo crédito do Azure for Students; plano B: HF Spaces com PRO, com a mesma imagem. Revisável. Imagem no Azure Container Registry Basic, puxada por identidade gerenciada; sem logs HTTP nem da aplicação |
 | 25/11 | Partida a frio no Azure: do container iniciado, `/saude` em 6,1 s, Whisper em ~14 s e índice (vetores do build) em ~38 s; 1,4 a 1,6 GB em uso de 7 GB. Publicar com uma mudança de configuração por vez |
+| 01/12 | S6 com duas mudanças: `s6-producao` (testes, medições e publicação final) e `s6-ajustes-perfil` (perfil, RAs, CEP e benefícios) |
+| 01/12 | CEP sai do formulário e da tela de rede: ele só dizia se o endereço era do DF. Descartados: API externa (o CEP sairia do aparelho, contra a decisão de 17/11) e tabela CEP → RA (sem fonte oficial). A retirada de CEP na conversa continua |
+| 01/12 | Formulário e filtro da rede com as 35 RAs do DF; sai "Outra RA do DF"; "Moro fora do DF" mostra o Ligue 180 na tela de rede |
+| 01/12 | As 4 perguntas da tela de Benefícios vão para o formulário: deficiência, boletim de ocorrência e acompanhamento psicossocial viram etapas, sem bloquear Benefícios; a necessidade de moradia vem da etapa "Moradia" |
