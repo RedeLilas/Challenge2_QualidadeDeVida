@@ -71,6 +71,32 @@ A spec mede "do envio da mensagem até a exibição da resposta". O tempo de exi
 - tempos: mediana 14,4 s, p95 17,7 s e máximo 17,7 s;
 - o resultado não vai para o repositório. Os tempos são do LLM local num notebook e não dizem nada sobre o p95 publicado (DeepSeek, Azure).
 
+#### Rodada oficial (01/12, URL publicada): meta atingida
+
+A rodada foi adiantada de quinta para terça (01/12), porque a imagem publicada só muda na publicação final (tarefa 7.1).
+
+- **Ambiente:** https://rede-lilas.azurewebsites.net, Azure App Service B3 em brazilsouth com Always On, imagem `1ba6c19`, `LLM_MODEL=deepseek-flash` e `LLM_THINKING=disabled` (lidos no App Service com `az`, sem ler a chave). O cliente foi o MacBook Air M4, numa rede de Brasília.
+- **Comando:** `uv run python -m scripts.medir_latencia --url https://rede-lilas.azurewebsites.net --versao-imagem 1ba6c19 --modelo deepseek-flash`, às 14:38. Resultado em `avaliacao/rodadas/s6-latencia-2026-12-01/resultado.json`.
+- **HTTP (50 perguntas, 3 aquecimentos descartados de 2,2 a 2,6 s):**
+  - nenhuma falha;
+  - **mediana 2,32 s, p95 3,68 s e máximo 4,00 s**;
+  - a meta de 10 s foi atingida com folga.
+
+| Agente | Perguntas | Mediana | Máximo |
+| :--- | ---: | ---: | ---: |
+| Jurídico | 14 | 3,16 s | 4,00 s |
+| Benefícios | 26 | 2,34 s | 3,69 s |
+| Triagem | 3 | 1,60 s | 1,61 s |
+| Rede | 6 | 0,03 s | 1,18 s |
+| Fora do tema | 1 | 1,01 s | 1,01 s |
+
+- **Quem decidiu a classificação:** 31 pela regra e 19 pelo LLM, nenhuma pela reserva.
+- **Exibição no navegador** (`scripts/medir_exibicao.py`, Chromium com tela de iPhone 13 e service worker bloqueado, 10 primeiras perguntas do conjunto, às 14:40; resultado em `exibicao.json` e no bloco `exibicao` de `resultado.json`):
+  - as 10 respostas foram exibidas, com mediana de 2,39 s na tela contra 2,03 s no HTTP;
+  - a diferença média ficou em 0,63 s (máxima de 1,26 s), acima de 0,3 s, então ela é somada: **p95 com a exibição = 4,31 s**, e a meta continua atingida;
+  - a diferença vem da própria tela (`web/app.js`, `enviar`): ela espera 180 ms antes do envio, mantém "Escrevendo resposta…" por pelo menos 1,1 s e faz uma transição de 180 ms. As respostas lentas ganham ~0,36 s. As rápidas (rede, 0,03 s no HTTP) aparecem em ~1,28 s, pelo mínimo de 1,1 s. É uma escolha de interface, não demora do servidor. Ela não ameaça a meta e não muda nesta semana.
+- **Achado de qualidade (não de latência):** na rodada, a lat-005 ("meu companheiro controla todo o meu dinheiro e não me deixa trabalhar", dv-002, violência patrimonial e psicológica) foi classificada pelo LLM como `fora_do_tema`. Na medição de exibição, minutos depois, a mesma pergunta recebeu resposta, ou seja, a classificação variou de uma chamada para outra. Uma pergunta do tema recusada como fora do tema conta como erro (spec `avaliacao`, "Recusa dentro do tema conta como erro"). O achado fica para uma issue.
+
 Achado: com o `gemma4:12b-it-qat`, todas as 8 requisições esgotaram 60 s. Ele é um modelo que raciocina antes de responder, e o Ollama ignora o `LLM_THINKING=disabled`, que só vale para o DeepSeek (`extra_body.thinking`). Como o Ollama continua processando as requisições cortadas, a fila só cresce. Ensaios locais usam o `qwen2.5:7b-instruct`, o mesmo do `.env.example`.
 
 ### Tempo até o 190: gravação de tela no aparelho
