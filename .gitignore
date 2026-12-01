@@ -20,5 +20,8 @@ dados/indice/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 
+# Playwright MCP: capturas e snapshots das verificações no navegador
+.playwright-mcp/
+
 # Ensaios da medição de latência (scripts/medir_latencia.py --limite): nunca versionados
 avaliacao/rodadas/*-ensaio/

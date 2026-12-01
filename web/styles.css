@@ -1693,12 +1693,16 @@ a {
 }
 .chat-head-info span {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 5px;
   font-size: 10.5px;
+  line-height: 15px;
   color: #6b617d;
 }
 .chat-head-info i {
+  display: inline-block;
+  flex: none;
+  margin-top: 4px; /* centro da primeira linha: (15 - 7) / 2 */
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -1716,6 +1720,9 @@ a {
   line-height: 1.2;
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  /* O chat tem 395 px: sem limite, o botão fica numa linha só e espreme o título ao lado. */
+  flex-shrink: 0;
+  max-width: 128px;
 }
 
 .helping-toggle:hover {
@@ -2316,6 +2323,12 @@ footer {
   }
   .chat-head-info span {
     display: block;
+  }
+  /* Fora do flex, a bolinha perde o gap: a margem faz esse papel. */
+  .chat-head-info i {
+    margin-top: 0;
+    margin-right: 5px;
+    vertical-align: 1px;
   }
   .helping-toggle {
     flex-shrink: 0;

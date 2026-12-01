@@ -135,7 +135,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | Mudança (proposta na terça, 01/12) | Status |
 | :--- | :--- |
 | `s6-producao`: roteiro ponta a ponta na URL publicada (iPhone, Android e computador), medição de latência (p95), medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição), PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, correções críticas e publicação final | Proposta em 01/12 (0/12) |
-| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 35 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (0/9) |
+| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 37 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (2/10) |
 
 **Ordem de corte da S6:**
 1. Correções WCAG que não bloqueiam o uso (vão para a S7)
@@ -229,3 +229,4 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 01/12 | CEP sai do formulário e da tela de rede: ele só dizia se o endereço era do DF. Descartados: API externa (o CEP sairia do aparelho, contra a decisão de 17/11) e tabela CEP → RA (sem fonte oficial). A retirada de CEP na conversa continua |
 | 01/12 | Formulário e filtro da rede com as 35 RAs do DF; sai "Outra RA do DF"; "Moro fora do DF" mostra o Ligue 180 na tela de rede |
 | 01/12 | As 4 perguntas da tela de Benefícios vão para o formulário: deficiência, boletim de ocorrência e acompanhamento psicossocial viram etapas, sem bloquear Benefícios; a necessidade de moradia vem da etapa "Moradia" |
+| 01/12 | Lista oficial conferida (#171): o DF tem 37 RAs, não 35. 26 de Setembro (XXXVI) e Ponte Alta (XXXVII) foram criadas pelas Leis Distritais 7.918 e 7.917, de 03/07/2026; ordenam como Taguatinga e Gama, pela Administração que transfere o acervo. Formulário, filtro, conversa e servidor passam a ter as 37 |
