@@ -192,3 +192,34 @@ def test_conteudo_centralizado_ao_lado_do_menu_no_computador(navegador, endereco
         assert sobra_esquerda == 0, f"o conteúdo saiu do lugar em {largura}px: {m}"
     else:
         assert abs(sobra_esquerda - sobra_direita) <= 12, f"sobra só de um lado em {largura}px: {m}"
+
+
+# Bolinha de "online" no cabeçalho do chat (#170). Até 720 px, o texto ao lado vira bloco e a
+# bolinha (um <i> vazio) ficava inline, com largura 0. Acima disso, o texto quebra em várias linhas
+# e o flex espremia a bolinha, que ficava oval (3,5 x 7 px).
+BOLINHA = TELAS + [(768, 1024), (1024, 768), (1440, 900)]
+
+
+@pytest.mark.parametrize("largura, altura", BOLINHA, ids=[f"{l}px" for l, _ in BOLINHA])
+def test_bolinha_do_cabecalho_do_chat_redonda(navegador, endereco, largura, altura):
+    movel = largura < 1024
+    contexto = navegador.new_context(
+        viewport={"width": largura, "height": altura}, is_mobile=movel, has_touch=movel, service_workers="block"
+    )
+    pagina = contexto.new_page()
+    pagina.goto(endereco)
+    pagina.wait_for_load_state("networkidle")
+    pagina.click("#chat-trigger")
+    pagina.wait_for_timeout(400)
+    bolinha = pagina.evaluate(
+        """() => {
+          const b = document.querySelector(".chat-head-info i").getBoundingClientRect();
+          const t = document.querySelector(".chat-head-info strong").getBoundingClientRect();
+          return { largura: b.width, altura: b.height, titulo: t.height };
+        }"""
+    )
+    contexto.close()
+    # O título numa linha só: quando ele quebrava, o flex espremia a bolinha.
+    assert bolinha["titulo"] <= 24, f"o título do chat quebra em {largura}px: {bolinha}"
+    assert bolinha["largura"] >= 6, f"a bolinha some em {largura}px: {bolinha}"
+    assert abs(bolinha["largura"] - bolinha["altura"]) < 0.5, f"a bolinha fica oval em {largura}px: {bolinha}"

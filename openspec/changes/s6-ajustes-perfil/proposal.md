@@ -6,10 +6,10 @@ O uso da versão publicada mostrou quatro problemas no perfil e nas telas que de
 
 1. **Bolinha verde esticada.** O ponto de "online" no cabeçalho do chat fica oval em telas estreitas.
 2. **CEP sem função prática.** O campo CEP do formulário só confere se o endereço é do DF. A RA continua vindo da lista, e a lista já tem "Moro fora do DF". Em 17/11 a equipe não achou fonte oficial de CEP por RA, e uma API externa mandaria o CEP para fora do aparelho, contra a decisão de 17/11.
-3. **RAs faltando.** O formulário lista 12 RAs, e o filtro da tela de rede lista 17. O DF tem 35. Quem mora numa RA fora da lista (ex.: Água Quente) precisa escolher "Outra RA do DF". Com essa opção, a rede aparece sem ordem por região e sem aviso, embora a ordenação já saiba tratar as 35 RAs. Quem escolhe "Moro fora do DF" não vê o aviso do Ligue 180 na tela de rede: hoje esse aviso só aparece por CEP de fora do DF.
+3. **RAs faltando.** O formulário lista 12 RAs, e o filtro da tela de rede lista 17. O DF tem 37: as duas últimas, 26 de Setembro e Ponte Alta, foram criadas em 03/07/2026 (Leis Distritais 7.918 e 7.917). Quem mora numa RA fora da lista (ex.: Água Quente) precisa escolher "Outra RA do DF". Com essa opção, a rede aparece sem ordem por região e sem aviso, embora a ordenação já saiba tratar as 35 RAs. Quem escolhe "Moro fora do DF" não vê o aviso do Ligue 180 na tela de rede: hoje esse aviso só aparece por CEP de fora do DF.
 4. **Quatro perguntas soltas em Benefícios.** Elas aparecem só na tela de Benefícios, depois do formulário. Três repetem campos do formulário (deficiência ≈ filhos, BO ≈ medida protetiva, necessidade de moradia ≈ moradia) e podem contradizê-lo. Só o acompanhamento psicossocial é nova. As respostas não são salvas, ao contrário do resto do perfil.
 
-Decisões da equipe em 01/12: remover o CEP do formulário, listar as 35 RAs e levar as perguntas que faltam para o formulário.
+Decisões da equipe em 01/12: remover o CEP do formulário, listar todas as RAs oficiais e levar as perguntas que faltam para o formulário.
 
 Métricas do ROADMAP: **acurácia de elegibilidade ≥ 90%**, medida de novo porque as respostas mudam de lugar, e o **SUS ≥ 70** da S7, porque a mudança reduz perguntas repetidas e opções vagas.
 
@@ -17,11 +17,11 @@ Métricas do ROADMAP: **acurácia de elegibilidade ≥ 90%**, medida de novo por
 
 - Bolinha do cabeçalho do chat redonda em qualquer largura.
 - **BREAKING (perfil salvo):** sai o campo CEP do formulário e da tela de rede. A retirada de CEP no texto da conversa continua, com a tabela de faixas do DF. Perfis antigos com CEP salvo são convertidos no aparelho.
-- O formulário e o filtro da rede passam a listar as **35 RAs oficiais**, mais "Moro fora do DF" e "Prefiro não informar". Sai "Outra RA do DF". Perfis antigos com essa opção são tratados como sem RA na rede e como do DF nos benefícios.
+- O formulário e o filtro da rede passam a listar as **37 RAs oficiais**, mais "Moro fora do DF" e "Prefiro não informar". Sai "Outra RA do DF". Perfis antigos com essa opção são tratados como sem RA na rede e como do DF nos benefícios.
 - Tela de rede com aviso para cada caso: "Moro fora do DF" mostra o aviso do Ligue 180. Sem RA, a tela pede a RA e mostra os plantões 24 horas primeiro. Com uma RA sem serviço próprio, a tela explica que mostra a RA mais próxima.
 - **Quatro perguntas no formulário:** entram as etapas de deficiência (da usuária ou de dependente), boletim de ocorrência (separado da medida protetiva) e acompanhamento psicossocial. A necessidade de moradia passa a vir da etapa "Moradia". O cartão de perguntas da tela de Benefícios sai.
 - As novas etapas não são obrigatórias para abrir Benefícios. Sem resposta, o benefício afetado mostra "faltam informações" com um atalho para a etapa.
-- Testes: matriz com as 37 opções de RA (rede e benefícios), conversão de perfis antigos, novas etapas e nova medição de elegibilidade.
+- Testes: matriz com as 39 opções de RA (rede e benefícios), conversão de perfis antigos, novas etapas e nova medição de elegibilidade.
 
 ## Capabilities
 
@@ -31,7 +31,7 @@ Nenhuma.
 
 ### Modified Capabilities
 
-- `rede-atendimento`: busca só por RA, com as 35 RAs e avisos para "fora do DF" e "sem RA". O CEP fica só na conversa, onde é retirado do texto.
+- `rede-atendimento`: busca só por RA, com as 37 RAs e avisos para "fora do DF" e "sem RA". O CEP fica só na conversa, onde é retirado do texto.
 - `privacidade-seguranca`: o perfil perde o CEP e ganha moradia, boletim de ocorrência, deficiência e acompanhamento psicossocial, todos guardados só no aparelho e apagáveis.
 - `beneficios`: as respostas da avaliação vêm só do perfil, sem perguntas fora do formulário.
 
