@@ -135,7 +135,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | Mudança (proposta na terça, 01/12) | Status |
 | :--- | :--- |
 | `s6-producao`: roteiro ponta a ponta na URL publicada (iPhone, Android e computador), medição de latência (p95), medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição), PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, correções críticas e publicação final | Proposta em 01/12 (0/12) |
-| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 37 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (5/10) |
+| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 37 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (6/10) |
 
 **Ordem de corte da S6:**
 1. Correções WCAG que não bloqueiam o uso (vão para a S7)
