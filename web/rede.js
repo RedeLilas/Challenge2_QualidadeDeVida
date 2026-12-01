@@ -50,6 +50,10 @@ var Rede = (function () {
     "Fercal": "Sobradinho",
     "Jardim Botânico": "São Sebastião",
     "Arapoanga": "Planaltina",
+    // RAs criadas em 03/07/2026 (Leis Distritais 7.917 e 7.918): ordenam como a RA que transfere o acervo
+    // (s6-ajustes-perfil, tarefa 2.1). Vicente Pires, de onde sai 26 de Setembro, já ordena como Taguatinga.
+    "Ponte Alta": "Gama",
+    "26 de Setembro": "Taguatinga",
     // Mesmo lugar, nomes diferentes: a lista oficial escreve "SCIA/Estrutural", e o site, "Estrutural (SCIA)".
     "SCIA/Estrutural": "Estrutural (SCIA)",
   };
@@ -172,6 +176,7 @@ var Rede = (function () {
     cepParaRa: cepParaRa,
     tirarCep: tirarCep,
     ordenar: ordenar,
+    raDoSite: raDoSite,
     textoSaude: textoSaude,
   };
 })();

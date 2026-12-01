@@ -4,6 +4,7 @@ Faixas, CEPs e serviços são fictícios ou públicos (faixas dos Correios); nen
 """
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -16,10 +17,16 @@ FAIXAS = [
     {"cep_inicio": "70000-000", "cep_fim": "72799-999"},
     {"cep_inicio": "73000-000", "cep_fim": "73699-999"},
 ]
-RAS_DO_SITE = re.findall(
+# As 37 RAs da lista do site (web/dados.js), na ordem em que aparecem.
+RAS_DF = re.findall(
     r'"([^"]+)"', re.search(r"var RAS_DF = \[(.*?)\];", (RAIZ / "web" / "dados.js").read_text(encoding="utf-8"), re.S).group(1)
 )
-RAS_DO_SITE = [ra for ra in RAS_DO_SITE if ra not in ("Outra RA do DF", "Prefiro não informar")]
+# As 17 RAs com serviços e vizinhas conferidas no mapa do IPEDF (17/11); as outras 20 ordenam como uma delas.
+RAS_COM_VIZINHAS = [
+    "Plano Piloto", "Ceilândia", "Taguatinga", "Samambaia", "Gama", "Planaltina", "Sobradinho", "Brazlândia",
+    "Paranoá", "Núcleo Bandeirante", "Santa Maria", "Recanto das Emas", "Águas Claras", "Guará",
+    "São Sebastião", "Itapoã", "Estrutural (SCIA)",
+]
 
 
 @pytest.fixture(scope="module")
@@ -172,22 +179,51 @@ def test_entrada_vazia(js):
 # --- tabelas conferidas no mapa ---
 
 
-def test_vizinhas_cobrem_as_17_ras_do_site_e_sao_simetricas(js):
+def test_vizinhas_cobrem_as_17_ras_com_servicos_e_sao_simetricas(js):
     vizinhas = chamar(js, "Rede.VIZINHAS")
-    assert sorted(vizinhas) == sorted(RAS_DO_SITE)
+    assert sorted(vizinhas) == sorted(RAS_COM_VIZINHAS)
     for ra, lista in vizinhas.items():
         assert lista and len(lista) == len(set(lista)) and ra not in lista
         for outra in lista:
-            assert outra in RAS_DO_SITE
+            assert outra in RAS_COM_VIZINHAS
             assert ra in vizinhas[outra], f"{ra} -> {outra} sem volta"
 
 
 def test_toda_ra_oficial_tem_lugar_na_ordenacao(js):
     ordenacao = chamar(js, "Rede.RA_ORDENACAO")
-    assert all(destino in RAS_DO_SITE for destino in ordenacao.values())
+    assert all(destino in RAS_COM_VIZINHAS for destino in ordenacao.values())
     nomes_do_site = {"Estrutural (SCIA)": "SCIA/Estrutural"}
-    cobertas = {nomes_do_site.get(ra, ra) for ra in RAS_DO_SITE} | set(ordenacao)
+    cobertas = {nomes_do_site.get(ra, ra) for ra in RAS_COM_VIZINHAS} | set(ordenacao)
     assert cobertas == RAS_OFICIAIS_DF
+
+
+# --- lista de RAs do site (s6-ajustes-perfil, tarefa 2.2) ---
+
+
+def test_lista_do_site_tem_as_37_ras_oficiais(js):
+    assert len(RAS_DF) == len(set(RAS_DF)) == 37
+    nomes_do_site = {"Estrutural (SCIA)": "SCIA/Estrutural"}
+    assert {nomes_do_site.get(ra, ra) for ra in RAS_DF} == RAS_OFICIAIS_DF
+    assert "Outra RA do DF" not in RAS_DF and "Prefiro não informar" not in RAS_DF
+
+
+def test_toda_ra_da_lista_ordena_como_uma_ra_com_servicos(js):
+    for ra in RAS_DF:
+        assert chamar(js, f"Rede.raDoSite({json.dumps(ra)})") in RAS_COM_VIZINHAS, ra
+
+
+def test_lista_em_ordem_pelo_nome_por_extenso_com_26_de_setembro_no_fim():
+    def chave(nome):
+        nome = "Vinte e Seis de Setembro" if nome == "26 de Setembro" else nome
+        return unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower()
+
+    assert RAS_DF == sorted(RAS_DF, key=chave)
+    assert RAS_DF[-1] == "26 de Setembro" and RAS_DF[0] == "Água Quente"
+
+
+@pytest.mark.parametrize("ra, ordena", [("Ponte Alta", "Gama"), ("26 de Setembro", "Taguatinga"), ("Água Quente", "Recanto das Emas")])
+def test_ras_novas_ordenam_como_a_ra_do_acervo(js, ra, ordena):
+    assert chamar(js, f"Rede.raDoSite({json.dumps(ra)})") == ordena
 
 
 # --- texto de saúde (tarefa 2.2) ---

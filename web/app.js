@@ -413,7 +413,38 @@ function renderizarWizard() {
 
   const valorAtual = perfilUsuario[etapa.campo] || "";
 
+  // "select_E_opcoes" (etapa Localização): as 37 RAs num select nativo, e as opções especiais
+  // ("Moro fora do Distrito Federal" e "Prefiro não informar") em botões abaixo dele.
+  const opcoesDoSelect =
+    etapa.tipo === "select_E_opcoes" ? etapa.opcoes.filter((opcao) => DadosRedeLilas.RAS_DF.includes(opcao)) : [];
+  let campoSelect = null;
+  if (opcoesDoSelect.length) {
+    campoSelect = document.createElement("div");
+    campoSelect.className = "filter-field wizard-select";
+    const rotulo = document.createElement("label");
+    rotulo.htmlFor = "wizard-select-ra";
+    rotulo.textContent = "Região Administrativa";
+    const select = document.createElement("select");
+    select.id = "wizard-select-ra";
+    const vazia = document.createElement("option");
+    vazia.value = "";
+    vazia.textContent = "Escolha sua RA";
+    select.append(vazia);
+    opcoesDoSelect.forEach((opcao) => {
+      const op = document.createElement("option");
+      op.value = opcao;
+      op.textContent = opcao;
+      select.append(op);
+    });
+    select.value = opcoesDoSelect.includes(valorAtual) ? valorAtual : "";
+    select.addEventListener("change", () => {
+      if (select.value) selecionarOpcaoPerfil(etapa.campo, select.value);
+    });
+    campoSelect.append(rotulo, select);
+  }
+
   etapa.opcoes.forEach((opcao) => {
+    if (opcoesDoSelect.includes(opcao)) return;
     const botaoOpcao = document.createElement("button");
     botaoOpcao.type = "button";
     const selecionado = valorAtual === opcao;
@@ -426,39 +457,9 @@ function renderizarWizard() {
     gradeOpcoes.append(botaoOpcao);
   });
 
-  painel.append(titulo, sub, gradeOpcoes);
-
-  // Na etapa 1 (ra), também permite informar o CEP diretamente (conforme spec de privacidade-seguranca)
-  if (etapa.campo === "ra") {
-    const cepBox = document.createElement("div");
-    cepBox.style.cssText = "margin-top: 14px; padding-top: 12px; border-top: 1px solid #ece4f8; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;";
-    const cepAtual = /^\d{5}-?\d{3}$/.test(valorAtual) ? valorAtual : "";
-    cepBox.innerHTML = `
-      <label for="wizard-cep-input" style="font-size: 13px; font-weight: 700; color: #4a3d60;">Ou digite seu CEP (opcional):</label>
-      <input id="wizard-cep-input" type="text" inputmode="numeric" maxlength="9" placeholder="Ex.: 72215-110" value="${cepAtual}" style="padding: 8px 12px; border-radius: 10px; border: 1px solid #d5c7ec; font-size: 14px; width: 150px;">
-      <button type="button" class="secondary-button" id="wizard-cep-btn" style="padding: 8px 14px; font-size: 12.5px;">Usar CEP</button>
-    `;
-    painel.append(cepBox);
-
-    const inputCep = cepBox.querySelector("#wizard-cep-input");
-    const btnCep = cepBox.querySelector("#wizard-cep-btn");
-    const aplicarCep = () => {
-      const limpo = String(inputCep.value || "").replace(/\D/g, "");
-      if (limpo.length === 8) {
-        const formatado = `${limpo.slice(0, 5)}-${limpo.slice(5)}`;
-        selecionarOpcaoPerfil("ra", formatado);
-      } else {
-        mostrarToast("Digite um CEP válido com 8 números (ex.: 72215-110).");
-      }
-    };
-    btnCep?.addEventListener("click", aplicarCep);
-    inputCep?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        aplicarCep();
-      }
-    });
-  }
+  painel.append(titulo, sub);
+  if (campoSelect) painel.append(campoSelect);
+  painel.append(gradeOpcoes);
 
   const btnAnterior = document.getElementById("wizard-prev-btn");
   btnAnterior.disabled = etapaAtualWizard === 0;
@@ -825,9 +826,6 @@ function formatarFonteUrl(url) {
     .split("/")[0];
 }
 
-// O perfil pode guardar um CEP no lugar da RA. O CEP não indica a RA: os Correios não separam o DF
-// por RA (s4-rede-atendimento, opção (a)). Ele só diz se a pessoa está no DF.
-const PADRAO_CEP_SOLTO = /^\d{2}\.?\d{3}-?\d{3}$/;
 const RAS_SEM_LOCAL = ["Prefiro não informar", "prefiro_nao_informar", "Outra RA do DF", "Moro fora do Distrito Federal"];
 
 function ordenarLocaisSemRede(servicos, raAlvo, tipo) {
@@ -846,7 +844,6 @@ function ordenarLocaisSemRede(servicos, raAlvo, tipo) {
 function renderizarLocais() {
   const selectRa = document.getElementById("filtro-ra");
   const selectTipo = document.getElementById("filtro-tipo");
-  const campoCep = document.getElementById("filtro-cep");
   const avisoRa = document.getElementById("places-ra-notice");
   const container = document.getElementById("places-list");
   if (!container || !selectRa || !selectTipo) return;
@@ -870,8 +867,9 @@ function renderizarLocais() {
   if (opTodos && servicosRedeDF.length) opTodos.textContent = `Todos os serviços (${servicosRedeDF.length} unidades)`;
 
   const valorPerfil = String(perfilUsuario.ra || "").trim();
-  const perfilTemCep = PADRAO_CEP_SOLTO.test(valorPerfil);
-  const raPerfil = valorPerfil && !perfilTemCep && !RAS_SEM_LOCAL.includes(valorPerfil) ? valorPerfil : "";
+  const raPerfil = valorPerfil && !RAS_SEM_LOCAL.includes(valorPerfil) ? valorPerfil : "";
+  // O CEP saiu do formulário e desta tela em 01/12/2026 (s6-ajustes-perfil): fora do DF vem da opção do perfil.
+  const foraDoDF = valorPerfil === "Moro fora do Distrito Federal";
 
   // Se a usuária ainda não mexeu manualmente no select, seleciona a RA do perfil dela (se existir no select)
   if (!selectRa.dataset.escolhidoManual) {
@@ -882,10 +880,7 @@ function renderizarLocais() {
   const tipoFiltro = selectTipo.value || "todos";
   const raAlvo = selectRa.value !== "todas" ? selectRa.value : raPerfil;
 
-  // CEP digitado nesta tela ou guardado no perfil: conferido só no aparelho e nunca mostrado de volta.
-  const cep = (campoCep && campoCep.value.trim()) || (perfilTemCep ? valorPerfil : "");
   const temRede = typeof Rede !== "undefined" && typeof Rede.ordenar === "function";
-  const dentroDF = cep && temRede ? Rede.cepParaRa(cep, faixasCepDF).dentroDF : null;
 
   const tipo = tipoFiltro === "todos" ? null : tipoFiltro;
   const filtrados = temRede
@@ -903,14 +898,11 @@ function renderizarLocais() {
 
   if (avisoRa) {
     avisoRa.hidden = false;
-    if (dentroDF === false) {
+    if (foraDoDF && !raAlvo) {
+      // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
       avisoRa.innerHTML =
-        "<strong>Esse CEP não é do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
-        "Para orientação em qualquer lugar do Brasil, ligue 180 (gratuito, 24 horas).";
-    } else if (dentroDF === true && !raAlvo) {
-      avisoRa.innerHTML =
-        "<strong>O CEP não indica a Região Administrativa.</strong> Escolha sua RA acima para ver primeiro os locais mais próximos. " +
-        "Enquanto isso, os plantões 24 horas aparecem primeiro.";
+        "<strong>Você informou que mora fora do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
+        'Para orientação em qualquer lugar do Brasil, ligue <a href="tel:180">180</a> (gratuito, 24 horas).';
     } else if (raAlvo) {
       const naRegiao = filtrados.filter((s) => grupo(s) === "mesma").length;
       avisoRa.innerHTML = naRegiao
@@ -960,7 +952,6 @@ document.getElementById("filtro-ra")?.addEventListener("change", (e) => {
   renderizarLocais();
 });
 document.getElementById("filtro-tipo")?.addEventListener("change", renderizarLocais);
-document.getElementById("filtro-cep")?.addEventListener("input", renderizarLocais);
 
 // =========================================================================
 // AUTOAVALIAÇÃO DE RISCO (FONAR — web/triagem.js + regras/triagem_fonar.json)
