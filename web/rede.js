@@ -71,6 +71,9 @@ var Rede = (function () {
     "transmissíveis (Lei 12.845/2013, art. 3º, IV e V). Se foi nas últimas 72 horas, apoie-a para ir o quanto antes " +
     "ao pronto-socorro de um hospital público, se ela quiser, porque esses remédios dependem do tempo.";
 
+  // Opção do perfil e do formulário para quem não mora no DF (o texto salvo não muda: perfis antigos).
+  var FORA_DO_DF = "Moro fora do Distrito Federal";
+
   // 00000-000, 00.000-000 ou 8 dígitos seguidos, sem fazer parte de um número maior.
   // Sem lookbehind: o Safari antes do iOS 16.4 não lê essa sintaxe e o arquivo inteiro falharia.
   var PADRAO_CEP = /(^|[^\d.])(\d{2}\.?\d{3}-?\d{3})(?![\d-])/g;
@@ -106,6 +109,11 @@ var Rede = (function () {
     return { texto: limpo, dentroDF: primeiro === null ? null : cepParaRa(primeiro, tabela).dentroDF };
   }
 
+  // Nome da RA no site: os dados da rede usam "SCIA/Estrutural", e a lista, "Estrutural (SCIA)".
+  function nomeNoSite(ra) {
+    return ra === "SCIA/Estrutural" ? "Estrutural (SCIA)" : ra;
+  }
+
   function raDoSite(ra) {
     if (!ra) return null;
     if (Object.prototype.hasOwnProperty.call(VIZINHAS, ra)) return ra;
@@ -119,11 +127,16 @@ var Rede = (function () {
 
   // Ordena sem mudar a lista recebida. Ordem: saúde (só com violência sexual recente), mesma RA
   // (a própria antes das que ordenam como ela), vizinhas da maior fronteira para a menor, o resto.
+  // Com propriaRaPrimeiro (a tela de serviços, s6-ajustes-perfil 2.3), os serviços da RA escolhida vêm
+  // antes de todos (ex.: o CRAS do Varjão antes do Plano Piloto). A conversa não usa essa opção: ela
+  // mostra só 3 serviços, e os plantões 24 horas da RA de ordenação não podem sair da resposta.
   // Em cada grupo, os plantões 24 horas vêm primeiro; depois, a ordem original.
-  // opcoes: { ra, violencia_sexual_recente (ou violenciaSexualRecente), tipo }. Com tipo, só esse tipo.
+  // opcoes: { ra, violencia_sexual_recente (ou violenciaSexualRecente), tipo, propriaRaPrimeiro }.
+  // Com tipo, só esse tipo.
   function ordenar(servicos, opcoes) {
     var o = opcoes || {};
     var ra = raDoSite(o.ra);
+    var escolhida = ra && o.propriaRaPrimeiro ? String(o.ra).trim() : null;
     var sexualRecente = Boolean(
       o.violencia_sexual_recente !== undefined ? o.violencia_sexual_recente : o.violenciaSexualRecente
     );
@@ -134,11 +147,12 @@ var Rede = (function () {
 
     function grupoRa(servico) {
       if (!ra) return 0;
-      if (servico.ra === ra) return 0;
+      if (escolhida && nomeNoSite(servico.ra) === escolhida) return 0;
+      if (servico.ra === ra) return 1;
       var doSite = raDoSite(servico.ra);
-      if (doSite === ra) return 1;
+      if (doSite === ra) return 2;
       var posicao = vizinhas.indexOf(doSite);
-      return posicao === -1 ? 1000 : 2 + posicao;
+      return posicao === -1 ? 1000 : 3 + posicao;
     }
 
     return lista
@@ -164,6 +178,29 @@ var Rede = (function () {
       });
   }
 
+  // Caso da tela de serviços para a RA do perfil ou do filtro (s6-ajustes-perfil, tarefa 2.3), com os
+  // serviços que a tela vai mostrar (já filtrados pelo tipo):
+  // - "ra_com_servico": há serviço na própria RA;
+  // - "ra_sem_servico": não há; a lista começa pela RA de ordenação (ex.: Água Quente -> Recanto das Emas);
+  // - "fora_do_df": "Moro fora do Distrito Federal";
+  // - "sem_ra": vazio, "Prefiro não informar", o valor antigo "Outra RA do DF" ou um nome desconhecido.
+  function situacao(ra, servicos) {
+    var valor = String(ra == null ? "" : ra).trim();
+    if (valor === FORA_DO_DF) return { caso: "fora_do_df", ra: null, raOrdenacao: null, vizinhas: [] };
+    var ordenacao = raDoSite(valor);
+    if (!ordenacao || nomeNoSite(valor) !== valor) return { caso: "sem_ra", ra: null, raOrdenacao: null, vizinhas: [] };
+    var proprios = (Array.isArray(servicos) ? servicos : []).filter(function (s) {
+      return s && nomeNoSite(s.ra) === valor;
+    }).length;
+    return {
+      caso: proprios ? "ra_com_servico" : "ra_sem_servico",
+      ra: valor,
+      raOrdenacao: ordenacao,
+      vizinhas: VIZINHAS[ordenacao].slice(),
+      proprios: proprios,
+    };
+  }
+
   // Aceita textoSaude(true) e textoSaude({ ajudando: true }), como chama web/conversa.js.
   function textoSaude(opcoes) {
     var ajudando = opcoes && typeof opcoes === "object" ? opcoes.ajudando : opcoes;
@@ -177,6 +214,9 @@ var Rede = (function () {
     tirarCep: tirarCep,
     ordenar: ordenar,
     raDoSite: raDoSite,
+    nomeNoSite: nomeNoSite,
+    situacao: situacao,
+    FORA_DO_DF: FORA_DO_DF,
     textoSaude: textoSaude,
   };
 })();
