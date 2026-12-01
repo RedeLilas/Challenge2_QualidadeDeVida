@@ -19,3 +19,6 @@ dados/indice/
 .impeccable/review/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+
+# Playwright MCP: capturas e snapshots das verificações no navegador
+.playwright-mcp/
