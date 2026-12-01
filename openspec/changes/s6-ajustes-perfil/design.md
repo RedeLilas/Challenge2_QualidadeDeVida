@@ -55,7 +55,7 @@
 
 As três passam a ter as 35 RAs. `Rede.ordenar` já traduz cada uma para a RA de ordenação, e "moro em Água Quente" escrito no chat passa a ser reconhecido. Regras para os nomes:
 - **Nome mais longo primeiro.** "Riacho Fundo II" é procurado antes de "Riacho Fundo", e "Sobradinho II" antes de "Sobradinho". Na resposta local, a busca percorre as RAs da maior para a menor. No `roteamento.json`, o padrão da RA curta exclui o sufixo, como o de Sobradinho já faz (`(?! ?(ii|2)\b)`).
-- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul" e "Lago Norte") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente" não pode virar RA.
+- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul", "Lago Norte", "Estrutural" e "Gama") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente", "violência estrutural" e "uma gama de serviços" não podem virar RA. "Estrutural" e "Gama" já são reconhecidos sem pista no `roteamento.json` de hoje, e esta mudança corrige isso. O efeito de um erro é pequeno: só muda a ordem da lista de serviços.
 - Um teste com frases fictícias cobre cada um desses casos.
 
 **Alternativa:** manter o servidor com 17 RAs e só o formulário com 35. Foi descartada porque o chat não reconheceria as 18 RAs novas, e a regra de lista igual nos testes teria de ser quebrada.
@@ -105,7 +105,7 @@ Textos conferidos com `dados/leis/lei-8742-1993.jsonl`, `dados/leis/lei-df-6623-
 
 - [13 etapas deixam o formulário mais longo e podem baixar o SUS] → As etapas novas têm 3 ou 4 opções e não são obrigatórias para abrir Benefícios e Rede.
 - [Perfis antigos ficam com respostas ambíguas] → As conversões estão definidas acima, e cada caso tem teste. Na dúvida, o valor fica "não informado", e o benefício afetado mostra "faltam informações".
-- [Remover o cartão pode mudar resultados de elegibilidade] → A medição atual (`scripts/medir_s4.py`) chama `Beneficios.avaliar` com o perfil já convertido e não testa a conversão do formulário. Na tarefa 3.4, cada caso parte das respostas como o formulário salva e passa por `Perfil.paraAvaliacaoBeneficios` antes de `Beneficios.avaliar`, com o mesmo gabarito dos 80 casos. Uma queda abaixo de 90% bloqueia o merge.
+- [Remover o cartão pode mudar resultados de elegibilidade] → A medição atual (`scripts/medir_s4.py`) chama `Beneficios.avaliar` com o perfil já convertido e não testa a conversão do formulário. Na tarefa 3.4, os campos que esta mudança mexe (moradia, deficiência, boletim, acompanhamento psicossocial e medida protetiva) entram como respostas do formulário e passam por `Perfil.paraAvaliacaoBeneficios` antes de `Beneficios.avaliar`, com o mesmo gabarito dos 80 casos. Renda, idade e número de pessoas ficam numéricos: a conversão já aceita número, e as faixas do formulário não representam os valores de limite de 17 dos 20 perfis. Uma queda abaixo de 90% bloqueia o merge.
 - [Nomes de RA que são palavras comuns geram RA falsa na conversa] → Pista de lugar obrigatória e teste com frases que não são RA.
 - [Lista de 35 RAs com nome diferente da lista do `rede.js`] → Um teste confere que toda RA da lista tem ordenação e que as duas telas usam a mesma lista.
 - [A remoção do CEP quebra testes antigos de CEP na tela de rede] → Esses testes são trocados pelos da matriz de RAs. Os testes de CEP na conversa continuam.
