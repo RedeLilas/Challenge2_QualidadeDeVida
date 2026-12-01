@@ -197,10 +197,6 @@ var Conversa = (function () {
       "uf",
       "cep",
       "idosa",
-      "deficiencia",
-      "boletim_ocorrencia",
-      "acompanhamento_psicossocial",
-      "necessidade_moradia",
     ];
     for (var j = 0; j < chavesDiretas.length; j++) {
       var chave = chavesDiretas[j];
@@ -208,14 +204,26 @@ var Conversa = (function () {
         copia[chave] = perfil[chave];
       }
     }
+    var chavesBooleanas = [
+      "cadunico",
+      "medida_protetiva",
+      "deficiencia",
+      "boletim_ocorrencia",
+      "acompanhamento_psicossocial",
+      "necessidade_moradia",
+    ];
+    for (var k = 0; k < chavesBooleanas.length; k++) {
+      var chaveBool = chavesBooleanas[k];
+      if (
+        typeof perfil[chaveBool] === "boolean" ||
+        perfil[chaveBool] === "prefiro_nao_informar" ||
+        (copia[chaveBool] === undefined && perfil[chaveBool] !== undefined)
+      ) {
+        copia[chaveBool] = perfil[chaveBool];
+      }
+    }
     if (copia.ra === undefined && perfil.ra !== undefined) {
       copia.ra = perfil.ra;
-    }
-    if (typeof perfil.cadunico === "boolean" || perfil.cadunico === "prefiro_nao_informar") {
-      copia.cadunico = perfil.cadunico;
-    }
-    if (typeof perfil.medida_protetiva === "boolean" || perfil.medida_protetiva === "prefiro_nao_informar") {
-      copia.medida_protetiva = perfil.medida_protetiva;
     }
     if (typeof perfil.idade === "number") {
       copia.idade = perfil.idade;

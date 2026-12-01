@@ -281,30 +281,6 @@ var DadosRedeLilas = (function () {
     },
   ];
 
-  // Perguntas específicas exibidas na tela de Benefícios (mantidas apenas em memória, nunca salvas no localStorage)
-  var PERGUNTAS_ESPECIFICAS_BENEFICIOS = [
-    {
-      campo: "deficiencia",
-      pergunta: "Há pessoa com deficiência na casa (você ou dependente)?",
-      detalhe: "Critério do BPC/LOAS (Lei 8.742/1993, art. 20).",
-    },
-    {
-      campo: "boletim_ocorrencia",
-      pergunta: "Você já registrou Boletim de Ocorrência (BO)?",
-      detalhe: "Critério do Aluguel Social do DF (Lei Distrital 6.623/2020, art. 1º, § 2º).",
-    },
-    {
-      campo: "acompanhamento_psicossocial",
-      pergunta: "Está em acompanhamento psicossocial na rede (CEAM, Casa da Mulher Brasileira ou CRAS/CREAS)?",
-      detalhe: "Requisito da Portaria SMDF 49/2026 para o Aluguel Social do DF.",
-    },
-    {
-      campo: "necessidade_moradia",
-      pergunta: "Precisa sair emergencialmente do lar ou permanecer em imóvel alugado sem recursos próprios?",
-      detalhe: "Requisito de vulnerabilidade habitacional (Portaria SMDF 49/2026, art. 5º, IV).",
-    },
-  ];
-
   // Metadados complementares de apresentação para os 4 benefícios avaliados por Beneficios.avaliar()
   var DETALHES_BENEFICIOS = {
     aluguel_social_df: {
@@ -558,7 +534,6 @@ var DadosRedeLilas = (function () {
   return {
     RAS_DF: RAS_DF,
     ETAPAS_PERFIL: ETAPAS_PERFIL,
-    PERGUNTAS_ESPECIFICAS_BENEFICIOS: PERGUNTAS_ESPECIFICAS_BENEFICIOS,
     DETALHES_BENEFICIOS: DETALHES_BENEFICIOS,
     DIREITOS_LEIS: DIREITOS_LEIS,
     respostaLocalChat: respostaLocalChat,
