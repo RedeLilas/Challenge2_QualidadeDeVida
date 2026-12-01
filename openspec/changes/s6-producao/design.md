@@ -52,8 +52,14 @@ A spec mede "do envio da mensagem até a exibição da resposta". O tempo de exi
 
 **Alternativas:** medir tudo com Playwright foi descartado porque é mais lento e mais frágil para 50 perguntas. Medir no servidor foi descartado porque não inclui a rede até o Brasil e iria contra o "sem log de acesso".
 
-### Tempo até o 190: gravação de tela a 60 fps no aparelho
-A medição usa 10 frases de risco de `tests/casos_risco.yaml`, digitadas no iPhone e no Android na URL publicada, com a gravação de tela do próprio aparelho ligada. O tempo conta do quadro em que o toque em enviar aparece até o quadro em que o botão "Ligar 190" fica visível, a cerca de 16,7 ms por quadro. No áudio, a medição usa 3 casos falados de `tests/audios/`, e o tempo conta do quadro em que a transcrição aparece na caixa até o botão visível. Como referência, um teste Playwright com a CPU limitada a 4× mede o mesmo intervalo por `performance.now()`.
+### Tempo até o 190: gravação de tela no aparelho
+A medição usa 10 frases de risco de `tests/casos_risco.yaml`, digitadas no iPhone e no Android na URL publicada, com a gravação de tela do próprio aparelho ligada. O tempo conta do quadro em que o toque em enviar aparece até o quadro em que o botão "Ligar 190" fica visível.
+
+**Taxa de quadros:** o iPhone grava a 60 fps (~16,7 ms por quadro). O Android costuma gravar a 30 fps (~33 ms por quadro). Cada medição registra a taxa real do vídeo, conferida no arquivo, e o tempo é o número de quadros vezes a duração de um quadro. As duas taxas servem para a meta de 2 s.
+
+**Áudio:** quando a transcrição tem risco, ela não vai para a caixa de texto. `tratarTranscricao` (`web/app.js`) mostra direto o balão da usuária e o alerta. O balão "Transcrevendo…" sai logo antes, na mesma tarefa do navegador. A "chegada da transcrição" visível é, portanto, o quadro em que "Transcrevendo…" some. O tempo conta desse quadro até o botão "Ligar 190" visível. O resultado esperado é de um quadro ou menos. Um tempo maior indica que o alerta deixou de ser desenhado junto com a transcrição e precisa de issue. A medição usa 3 casos falados de `tests/audios/`.
+
+Como referência, um teste Playwright com a CPU limitada a 4× mede o intervalo do texto por `performance.now()`.
 
 As gravações ficam só no aparelho de quem mediu e são apagadas depois. Só os tempos entram no design.
 
@@ -70,9 +76,11 @@ O roteiro manual cobre teclado no computador, VoiceOver no iPhone, TalkBack no A
 A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.
 
 ### Ordem de corte da S6
+A mesma ordem do ROADMAP, que vale para as duas mudanças da semana:
 1. Correções WCAG que não bloqueiam o uso (vão para a S7).
 2. A medição de exibição no navegador (fica só o tempo HTTP, declarado).
-3. O áudio na medição do 190 (fica o texto, declarado).
+3. As 4 perguntas no formulário (na `s6-ajustes-perfil`; o cartão atual fica até a S7).
+4. O áudio na medição do 190 (fica o texto, declarado).
 
 **Nunca cortar:** a medição do 190 por texto, a rodada do p95, o alerta de 190, a saída rápida, a ausência de histórico e a citação de fontes.
 

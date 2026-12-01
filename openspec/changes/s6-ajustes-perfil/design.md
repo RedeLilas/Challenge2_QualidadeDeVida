@@ -43,8 +43,22 @@
 - O formulário usa um `select` nativo para as 35 RAs, que funciona bem com o teclado do celular e com leitor de tela. "Moro fora do DF" e "Prefiro não informar" ficam como botões abaixo do select.
 - "Outra RA do DF" sai da lista. No perfil antigo, `Rede.raDoSite` já devolve `null` para esse valor (tela de rede sem RA). Nos benefícios, `lerMoradiaDF` já devolve `true` (DF). Nenhuma conversão é necessária, e a tarefa 2.3 cobre esse caso com teste.
 - O texto salvo da opção de fora do DF continua "Moro fora do Distrito Federal", para não quebrar perfis salvos nem `Perfil.paraAvaliacaoBeneficios`.
+- `raValida` (`web/conversa.js`) continua tratando "Outra RA do DF" como sem RA, por causa dos perfis antigos.
 
 **Alternativa:** campo de busca com autocompletar. Foi descartado porque é mais código e mais risco de acessibilidade do que um `select` nativo.
+
+### RAs na conversa e no servidor: as mesmas 35
+`RAS_DF` não é usada só pelo formulário. Três lugares dependem dela, e os testes exigem que as listas sejam iguais:
+- `RAS_DO_SITE` em `app/orquestrador.py`: as RAs que o LLM pode devolver em `campos.ra`, citadas nas instruções de classificação (`tests/test_orquestrar_contrato.py`, `tests/test_classificacao_llm.py`).
+- `ras` em `regras/roteamento.json`: os padrões de texto de cada RA na decisão por regra (`tests/test_roteamento_regra.py`).
+- A resposta local da conversa em `web/dados.js`, que procura o nome da RA no texto.
+
+As três passam a ter as 35 RAs. `Rede.ordenar` já traduz cada uma para a RA de ordenação, e "moro em Água Quente" escrito no chat passa a ser reconhecido. Regras para os nomes:
+- **Nome mais longo primeiro.** "Riacho Fundo II" é procurado antes de "Riacho Fundo", e "Sobradinho II" antes de "Sobradinho". Na resposta local, a busca percorre as RAs da maior para a menor. No `roteamento.json`, o padrão da RA curta exclui o sufixo, como o de Sobradinho já faz (`(?! ?(ii|2)\b)`).
+- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul" e "Lago Norte") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente" não pode virar RA.
+- Um teste com frases fictícias cobre cada um desses casos.
+
+**Alternativa:** manter o servidor com 17 RAs e só o formulário com 35. Foi descartada porque o chat não reconheceria as 18 RAs novas, e a regra de lista igual nos testes teria de ser quebrada.
 
 ### Avisos da tela de rede
 | Situação | Aviso | Ordem |
@@ -77,9 +91,14 @@ Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas 
 
 - [13 etapas deixam o formulário mais longo e podem baixar o SUS] → As etapas novas têm 3 ou 4 opções e não são obrigatórias para abrir Benefícios e Rede.
 - [Perfis antigos ficam com respostas ambíguas] → As conversões estão definidas acima, e cada caso tem teste. Na dúvida, o valor fica "não informado", e o benefício afetado mostra "faltam informações".
-- [Remover o cartão pode mudar resultados de elegibilidade] → A tarefa 3.4 roda de novo a medição da S4 (80 casos). Uma queda abaixo de 90% bloqueia o merge.
+- [Remover o cartão pode mudar resultados de elegibilidade] → A medição atual (`scripts/medir_s4.py`) chama `Beneficios.avaliar` com o perfil já convertido e não testa a conversão do formulário. Na tarefa 3.4, cada caso parte das respostas como o formulário salva e passa por `Perfil.paraAvaliacaoBeneficios` antes de `Beneficios.avaliar`, com o mesmo gabarito dos 80 casos. Uma queda abaixo de 90% bloqueia o merge.
+- [Nomes de RA que são palavras comuns geram RA falsa na conversa] → Pista de lugar obrigatória e teste com frases que não são RA.
 - [Lista de 35 RAs com nome diferente da lista do `rede.js`] → Um teste confere que toda RA da lista tem ordenação e que as duas telas usam a mesma lista.
 - [A remoção do CEP quebra testes antigos de CEP na tela de rede] → Esses testes são trocados pelos da matriz de RAs. Os testes de CEP na conversa continuam.
+
+## Ordem de corte
+
+É o item 3 da ordem de corte da S6, no ROADMAP. Se a semana apertar, as tarefas 3.2 a 3.4 (as 4 perguntas no formulário) vão para a S7, e o cartão atual da tela de Benefícios fica como está. A tarefa 3.1 (textos) fica pronta para a S7. A bolinha e a parte de RAs e CEP (tarefas 1 e 2) não são cortadas. A remoção do CEP depende dos avisos da tarefa 2.3: sem o aviso do Ligue 180 para "Moro fora do DF", o CEP não sai.
 
 ## Migration Plan
 

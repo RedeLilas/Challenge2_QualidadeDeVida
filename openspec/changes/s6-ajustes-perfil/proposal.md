@@ -37,8 +37,10 @@ Nenhuma.
 
 ## Impact
 
-- **Arquivos alterados:** `web/dados.js` (lista de RAs, etapas e textos), `web/perfil.js` (campos, conversão de perfis antigos, mapeamento para benefícios), `web/app.js` (tela de rede, remoção do cartão de perguntas), `web/index.html` (campo CEP da rede, cartão de benefícios), `web/styles.css` (bolinha), `web/rede.js` (só se a lista de RAs exigir), testes em `tests/test_rede_js.py`, `tests/test_perfil.py`, `tests/test_pwa.py`, `tests/test_beneficios.py` e `tests/test_layout_celular.py`.
-- **Sem mudança no servidor:** `/cep-ra` e `dados/cep_ra_df.csv` continuam para a conversa.
+- **Arquivos alterados no navegador:** `web/dados.js` (lista de RAs, etapas, textos e busca de RA na resposta local da conversa), `web/perfil.js` (campos, conversão de perfis antigos, mapeamento para benefícios), `web/app.js` (tela de rede, remoção do cartão de perguntas), `web/conversa.js` (`raValida`, que trata "Outra RA do DF"), `web/index.html` (campo CEP da rede, cartão de benefícios), `web/styles.css` (bolinha), `web/rede.js` (só se a lista de RAs exigir).
+- **Arquivos alterados no servidor:** `app/orquestrador.py` (`RAS_DO_SITE`, a lista de RAs que o LLM pode devolver, e as instruções de classificação) e `regras/roteamento.json` (`ras`, os padrões de cada RA). Os testes exigem que essas listas sejam iguais a `RAS_DF`.
+- **Testes:** `tests/test_rede_js.py`, `tests/test_perfil.py`, `tests/test_pwa.py`, `tests/test_beneficios.py`, `tests/test_layout_celular.py`, `tests/test_orquestrar_contrato.py`, `tests/test_roteamento_regra.py`, `tests/test_classificacao_llm.py` e `scripts/medir_s4.py` (medição a partir das respostas do formulário).
+- **Sem mudança:** `/cep-ra` e `dados/cep_ra_df.csv`, que continuam para a conversa.
 - **Privacidade (LGPD):** menos dado no formulário (sai o CEP). Entram deficiência (dado de saúde, sensível pelo art. 5º, II, da LGPD), boletim e acompanhamento psicossocial. Esses dados passam a ser guardados no aparelho, como o resto do perfil: antes, as respostas se perdiam ao sair da tela. Todos têm "Prefiro não informar", saem com "Apagar dados" e com a saída rápida, e nunca vão ao servidor nem ao LLM.
 - **Segurança da usuária:** o alerta de 190, a saída rápida e a ausência de histórico não mudam. Quem mora fora do DF passa a ver o Ligue 180 também na tela de rede.
 - **Fora desta mudança:** busca automática de RA por CEP ou GPS; distância em quilômetros; novos serviços na rede; mudanças nas regras de benefícios em `regras/beneficios.json`; os testes e medições da `s6-producao`.

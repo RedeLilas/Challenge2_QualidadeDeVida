@@ -12,7 +12,7 @@
 
 ## 3. Tempo até o 190 no celular (quinta, 03/12)
 
-- [ ] 3.1 Medir no iPhone e no Android, na URL publicada, 10 frases de risco por texto e 3 casos por áudio, com gravação de tela a 60 fps, como no design (vem de `s2-alerta-risco-190` 2.3); verificação: o design tem uma tabela com data, aparelho, navegador, entrada e tempo de cada medição, e o maior tempo é de no máximo 2 s, ou a causa está registrada
+- [ ] 3.1 Medir no iPhone e no Android, na URL publicada, 10 frases de risco por texto e 3 casos por áudio, com gravação de tela, como no design (vem de `s2-alerta-risco-190` 2.3). No texto, o tempo conta do toque em enviar até o botão "Ligar 190" visível. No áudio, conta do quadro em que "Transcrevendo…" some até o botão visível; o esperado é de um quadro ou menos; verificação: o design tem uma tabela com data, aparelho, navegador, taxa de quadros real do vídeo, entrada e tempo de cada medição, e o maior tempo é de no máximo 2 s, ou a causa está registrada
 
 ## 4. PWA instalável (quinta, 03/12)
 

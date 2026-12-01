@@ -33,7 +33,7 @@ O tempo de resposta SHALL ser medido contra a URL publicada, com um conjunto fix
 - **THEN** a validação do conjunto falha antes da rodada
 
 ### Requirement: Medição do tempo até o 190 no celular
-O tempo até o 190 SHALL ser medido em pelo menos um iPhone e um Android de verdade, na URL publicada, com frases fictícias de risco dos casos versionados. Por texto, o tempo MUST contar do toque em enviar até o botão "Ligar 190" visível. Por áudio, o tempo MUST contar da chegada da transcrição até o botão visível. Cada medição MUST registrar data, aparelho, navegador, entrada (texto ou áudio) e o tempo.
+O tempo até o 190 SHALL ser medido em pelo menos um iPhone e um Android de verdade, na URL publicada, com frases fictícias de risco dos casos versionados. Por texto, o tempo MUST contar do toque em enviar até o botão "Ligar 190" visível. Por áudio, o tempo MUST contar da chegada da transcrição (o fim do aviso de que o áudio está sendo transcrito) até o botão visível. Cada medição MUST registrar data, aparelho, navegador, taxa de quadros da gravação, entrada (texto ou áudio) e o tempo.
 
 #### Scenario: Medição por texto
 - **WHEN** a equipe envia uma frase fictícia de risco imediato no celular e mede o tempo
@@ -52,4 +52,4 @@ Antes do fechamento da S6, a equipe SHALL percorrer na URL publicada um roteiro 
 
 #### Scenario: Opções especiais de RA
 - **WHEN** o roteiro chega à rede de atendimento
-- **THEN** ele confere a lista mostrada para "Outra RA do DF", "Moro fora do DF", "Prefiro não informar" e uma RA que não está na lista do formulário
+- **THEN** ele confere a lista e o aviso mostrados para cada opção especial da lista de RAs (como "Moro fora do DF" e "Prefiro não informar") e para uma RA sem serviço próprio (ex.: Água Quente)
