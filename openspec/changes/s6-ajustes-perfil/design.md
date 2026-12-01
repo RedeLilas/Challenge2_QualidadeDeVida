@@ -87,6 +87,20 @@ As três passam a ter as 35 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 ### Privacidade das etapas novas
 Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas novas ficam no mesmo `localStorage` neutro do perfil, com "Prefiro não informar", e saem com "Apagar dados" e com a saída rápida. Nunca vão ao servidor nem ao LLM: `normalizarPerfilParaBeneficios` roda só no navegador, e o envio da conversa não leva o perfil. A tarefa 3.3 cobre isso com teste.
 
+### Textos das novas etapas e ajustes (tarefa 3.1)
+
+Textos conferidos com `dados/leis/lei-8742-1993.jsonl`, `dados/leis/lei-df-6623-2020.jsonl` e `dados/leis/portaria-sm-df-49-2026.jsonl`:
+
+| Etapa | Campos de interface (`web/dados.js`) | Norma conferida |
+| :--- | :--- | :--- |
+| **`filhos`** *(ajuste)* | **Ajuda:** "Inclua crianças, adolescentes ou outros dependentes que moram com você."<br>**Opções:** `"Sim, crianças de 0 a 6 anos"`, `"Sim, filhos de 7 a 17 anos"`, `"Sim, filhos maiores de 18 anos"`, `"Não tenho filhos ou dependentes"`, `"Prefiro não informar"` *(sai `"Sim, filho(a) ou dependente com deficiência"`)* | Lei 14.601/2023; Lei Distrital 7.009/2021 |
+| **`medida_protetiva`** *(ajuste)* | **Pergunta:** "Você já possui Medida Protetiva de Urgência?"<br>**Ajuda:** "Você pode pedir medida protetiva na DEAM ou na Defensoria apenas com o seu depoimento, sem precisar de boletim de ocorrência (Lei 14.550/2023)."<br>**Motivo:** "A medida protetiva dá acesso ao Auxílio-Aluguel da Lei Maria da Penha e ao Aluguel Social do DF (Portaria SMDF 49/2026, art. 5º, I)."<br>**Opções:** `"Sim, já tenho medida protetiva concedida pelo juiz"`, `"Já pedi medida protetiva e aguardo decisão"`, `"Não pedi medida protetiva"`, `"Prefiro não informar"` | Lei 11.340/2006 (art. 19, §§ 4º a 6º, incluídos pela Lei 14.550/2023); Portaria SMDF 49/2026 (art. 5º, I) |
+| **`deficiencia`** *(nova)* | **Aba:** "Deficiência"<br>**Pergunta:** "Você ou algum dependente que mora com você tem deficiência?"<br>**Ajuda:** "Considera impedimento de longo prazo (físico, mental, intelectual ou sensorial) que dificulte a participação plena no dia a dia. Informação privada, guardada só neste aparelho."<br>**Motivo:** "Ajuda a verificar elegibilidade ao BPC/LOAS (1 salário mínimo mensal), previsto na Lei 8.742/1993, art. 20, caput e §§ 1º e 2º."<br>**Opções:** `"Sim, eu tenho deficiência"`, `"Sim, um(a) dependente tem deficiência"`, `"Não"`, `"Prefiro não informar"` | Lei 8.742/1993 (LOAS), art. 20, caput e §§ 1º e 2º |
+| **`boletim_ocorrencia`** *(nova)* | **Aba:** "Boletim de Ocorrência"<br>**Pergunta:** "Você já registrou Boletim de Ocorrência (BO)?"<br>**Ajuda:** "Se não tiver BO, você ainda pode pedir medida protetiva apenas com o seu depoimento e buscar atendimento de saúde ou acolhimento normalmente."<br>**Motivo:** "A Lei Distrital 6.623/2020 (art. 1º, § 2º) garante o acesso ao Aluguel Social do DF às vítimas de violência doméstica desde o registro do Boletim de Ocorrência."<br>**Opções:** `"Sim"`, `"Não"`, `"Prefiro não informar"` | Lei Distrital 6.623/2020, art. 1º, § 2º (acrescido pela Lei Distrital 7.879/2026) |
+| **`acompanhamento_psicossocial`** *(nova)* | **Aba:** "Acompanhamento"<br>**Pergunta:** "Você está em acompanhamento psicossocial na rede de atendimento?"<br>**Ajuda:** "Inclui atendimento com psicóloga ou assistente social no CEAM, Casa da Mulher Brasileira, CRAS ou CREAS."<br>**Motivo:** "O acompanhamento psicossocial em equipamento da Secretaria da Mulher ou da Rede de Proteção é um dos critérios para o Aluguel Social do DF (Portaria SMDF 49/2026, art. 5º, II)."<br>**Opções:** `"Sim"`, `"Não"`, `"Prefiro não informar"` | Portaria SMDF 49/2026, art. 5º, II |
+
+> **Observação para a etapa `idade` (tarefa 3.2):** atualizar também o `motivo` de `idade` em `web/dados.js`, que hoje diz *"A condição de deficiência é perguntada separadamente na tela de Benefícios."*, para indicar que a pergunta foi trazida para o próprio formulário.
+
 ## Risks / Trade-offs
 
 - [13 etapas deixam o formulário mais longo e podem baixar o SUS] → As etapas novas têm 3 ou 4 opções e não são obrigatórias para abrir Benefícios e Rede.
