@@ -8,8 +8,10 @@ perguntas, aquecimentos descartados, mediana, p95, máximo e o tempo de cada per
 textos estão no conjunto).
 
 O p95 é o do método do posto mais próximo: o valor na posição ⌈0,95 × n⌉ da lista ordenada (com 50
-perguntas, a 48ª). Perguntas que falham (erro HTTP, rede ou tempo esgotado) não entram nas
-estatísticas, são listadas à parte, e a meta só é dada como atingida sem nenhuma falha.
+perguntas, a 48ª). Perguntas que falham (erro HTTP, rede, tempo esgotado ou resposta que não é JSON)
+não entram nas estatísticas, são listadas à parte, e a meta só é dada como atingida sem nenhuma
+falha. Se a rodada for interrompida (Ctrl+C ou erro inesperado), o que já foi medido é gravado como
+resultado parcial. O ensaio (--limite) vai para s6-latencia-<data>-ensaio/, nunca para a pasta oficial.
 
 O conjunto é fictício, e nenhum texto pode disparar a regra de risco imediato: com o alerta, a PWA
 não envia o texto sem o toque em "Continuar", então essa pergunta não mediria o caminho normal.
@@ -27,6 +29,7 @@ import math
 import statistics
 import sys
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -145,7 +148,12 @@ def enviar(cliente: httpx.Client, texto: str, relogio: Callable[[], float] = tim
     segundos = round(relogio() - inicio, 3)
     if resposta.status_code != 200:
         return {"status": resposta.status_code, "segundos": segundos}
-    dados = resposta.json()
+    try:
+        dados = resposta.json()
+    except ValueError:  # ex.: página HTML do App Service com 200 durante a partida a frio
+        return {"status": "resposta_invalida", "segundos": segundos}
+    if not isinstance(dados, dict):
+        return {"status": "resposta_invalida", "segundos": segundos}
     return {
         "status": 200,
         "segundos": segundos,
@@ -159,8 +167,13 @@ def conferir_saude(cliente: httpx.Client) -> None:
         resposta = cliente.get("/saude")
     except httpx.HTTPError as erro:
         raise ErroMedicao(f"/saude não respondeu ({type(erro).__name__})") from None
-    if resposta.status_code != 200 or resposta.json() != {"status": "ok"}:
-        raise ErroMedicao(f"/saude respondeu {resposta.status_code}")
+    try:
+        corpo = resposta.json()
+    except ValueError:
+        corpo = None
+    if resposta.status_code != 200 or corpo != {"status": "ok"}:
+        detalhe = "" if corpo is not None else ", sem JSON"
+        raise ErroMedicao(f"/saude respondeu {resposta.status_code}{detalhe}")
 
 
 def medir(
@@ -169,17 +182,21 @@ def medir(
     limite: int | None = None,
     relogio: Callable[[], float] = time.perf_counter,
     progresso: Callable[[str], None] = lambda _linha: None,
+    medicoes: dict | None = None,
 ) -> dict:
+    """Preenche `medicoes` a cada resposta: se a rodada for interrompida, o que já foi medido fica."""
+    if medicoes is None:
+        medicoes = {"aquecimentos": [], "perguntas": []}
     conferir_saude(cliente)
-    aquecimentos = []
     for item in conjunto["aquecimento"]:
-        aquecimentos.append({"id": item["id"], **enviar(cliente, item["texto"], relogio)})
-        progresso(f"aquecimento {item['id']}: {aquecimentos[-1]['segundos']} s ({aquecimentos[-1]['status']})")
-    perguntas = []
+        medicoes["aquecimentos"].append({"id": item["id"], **enviar(cliente, item["texto"], relogio)})
+        ultima = medicoes["aquecimentos"][-1]
+        progresso(f"aquecimento {item['id']}: {ultima['segundos']} s ({ultima['status']})")
     for item in conjunto["perguntas"][:limite]:
-        perguntas.append({"id": item["id"], **enviar(cliente, item["texto"], relogio)})
-        progresso(f"{item['id']}: {perguntas[-1]['segundos']} s ({perguntas[-1]['status']})")
-    return {"aquecimentos": aquecimentos, "perguntas": perguntas}
+        medicoes["perguntas"].append({"id": item["id"], **enviar(cliente, item["texto"], relogio)})
+        ultima = medicoes["perguntas"][-1]
+        progresso(f"{item['id']}: {ultima['segundos']} s ({ultima['status']})")
+    return medicoes
 
 
 # --- Resultado ----------------------------------------------------------------------------------
@@ -194,18 +211,27 @@ def montar_resultado(
     modelo: str,
     conjunto_bytes: bytes,
     ensaio: bool,
+    interrompida: str | None = None,
 ) -> dict:
     perguntas = medicoes["perguntas"]
-    validas = [p["segundos"] for p in perguntas if p["status"] == 200]
+    respondidas = [p for p in perguntas if p["status"] == 200]
+    validas = [p["segundos"] for p in respondidas]
     falhas = [{"id": p["id"], "status": p["status"], "segundos": p["segundos"]} for p in perguntas if p["status"] != 200]
     estatisticas = resumir(validas)
     p95 = estatisticas["p95_s"]
+    agentes = sorted({str(p.get("agente")) for p in respondidas})
+    por_agente = {
+        agente: {"quantidade": len(tempos), **resumir(tempos)}
+        for agente in agentes
+        for tempos in [[p["segundos"] for p in respondidas if str(p.get("agente")) == agente]]
+    }
     return {
         "data": data.isoformat(timespec="seconds"),
         "url": url,
         "versao_imagem": versao_imagem,
         "modelo": modelo,
         "ensaio": ensaio,
+        "interrompida": interrompida,
         "conjunto": {
             "arquivo": str(ARQUIVO_CONJUNTO.relative_to(RAIZ)),
             "sha256": hashlib.sha256(conjunto_bytes).hexdigest(),
@@ -222,10 +248,21 @@ def montar_resultado(
         },
         **estatisticas,
         "meta_p95_s": META_P95_S,
-        "meta_atingida": bool(validas) and not falhas and p95 <= META_P95_S,
+        "meta_atingida": bool(validas) and not falhas and not interrompida and p95 <= META_P95_S,
         "falhas": falhas,
+        # Por agente: as de rede, triagem e "tenho direito?" só classificam no servidor e são mais
+        # rápidas. "reserva" em decidido_por: a classificação pelo LLM falhou, e a resposta conta.
+        "por_agente": por_agente,
+        "por_decisao": dict(sorted(Counter(str(p.get("decidido_por")) for p in respondidas).items())),
         "perguntas": perguntas,
     }
+
+
+def _limite(valor: str) -> int:
+    numero = int(valor)
+    if not 1 <= numero <= NUMERO_DE_PERGUNTAS:
+        raise argparse.ArgumentTypeError(f"precisa estar entre 1 e {NUMERO_DE_PERGUNTAS}")
+    return numero
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -233,22 +270,36 @@ def main(argumentos: list[str] | None = None) -> int:
     parser.add_argument("--url", default="http://127.0.0.1:8000", help="Endereço do servidor (padrão: local)")
     parser.add_argument("--versao-imagem", required=True, help="Tag ou commit da imagem publicada ('local' no ensaio)")
     parser.add_argument("--modelo", required=True, help="LLM_MODEL configurado no servidor")
-    parser.add_argument("--limite", type=int, help="Mede só as N primeiras perguntas (ensaio)")
-    parser.add_argument("--saida", type=Path, help="Pasta do resultado (padrão: avaliacao/rodadas/s6-latencia-<data>/)")
+    parser.add_argument("--limite", type=_limite, help="Mede só as N primeiras perguntas (ensaio, de 1 a 50)")
+    parser.add_argument(
+        "--saida", type=Path,
+        help="Pasta do resultado (padrão: avaliacao/rodadas/s6-latencia-<data>/, ou s6-latencia-<data>-ensaio/ com --limite)",
+    )
     parser.add_argument("--tempo-limite", type=float, default=TEMPO_LIMITE_S, help="Segundos por pergunta")
     args = parser.parse_args(argumentos)
 
     conjunto_bytes = ARQUIVO_CONJUNTO.read_bytes()
+    ensaio = args.limite is not None
+    data = datetime.now().astimezone()
+    # O ensaio nunca ocupa a pasta da rodada oficial do dia.
+    pasta = args.saida or PASTA_RODADAS / f"s6-latencia-{data:%Y-%m-%d}{'-ensaio' if ensaio else ''}"
+    medicoes = {"aquecimentos": [], "perguntas": []}
+    interrompida = None
     try:
         conjunto = carregar_conjunto()
-        data = datetime.now().astimezone()
-        pasta = args.saida or PASTA_RODADAS / f"s6-latencia-{data:%Y-%m-%d}"
         if (pasta / "resultado.json").exists():
             raise ErroMedicao(f"{pasta}/resultado.json já existe: uma rodada não sobrescreve outra")
         with httpx.Client(base_url=args.url.rstrip("/"), timeout=args.tempo_limite) as cliente:
-            medicoes = medir(cliente, conjunto, args.limite, progresso=print)
+            medir(cliente, conjunto, args.limite, progresso=print, medicoes=medicoes)
     except ErroMedicao as erro:
         print(f"Medição não feita: {erro}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        interrompida = "interrompida pelo teclado"
+    except Exception as erro:  # o que já foi medido (e pago no LLM) não se perde
+        interrompida = f"erro inesperado ({type(erro).__name__})"
+    if interrompida and not medicoes["aquecimentos"]:
+        print(f"Medição não feita: {interrompida}, antes de qualquer envio", file=sys.stderr)
         return 1
     resultado = montar_resultado(
         medicoes,
@@ -257,7 +308,8 @@ def main(argumentos: list[str] | None = None) -> int:
         versao_imagem=args.versao_imagem,
         modelo=args.modelo,
         conjunto_bytes=conjunto_bytes,
-        ensaio=args.limite is not None,
+        ensaio=ensaio,
+        interrompida=interrompida,
     )
     pasta.mkdir(parents=True, exist_ok=True)
     (pasta / "resultado.json").write_text(json.dumps(resultado, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -266,8 +318,10 @@ def main(argumentos: list[str] | None = None) -> int:
         f"mediana {resultado['mediana_s']} s, p95 {resultado['p95_s']} s, máximo {resultado['maximo_s']} s; "
         f"meta de {META_P95_S:g} s {'atingida' if resultado['meta_atingida'] else 'NÃO atingida'}"
     )
+    if interrompida:
+        print(f"Rodada {interrompida}: resultado parcial gravado, sem valor de rodada oficial", file=sys.stderr)
     print(f"Resultado: {pasta / 'resultado.json'}")
-    return 0
+    return 1 if interrompida else 0
 
 
 if __name__ == "__main__":

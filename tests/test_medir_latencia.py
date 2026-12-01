@@ -4,6 +4,7 @@ Nenhum teste chama um servidor de verdade: o /orquestrar é imitado com httpx.Mo
 relógio é falso. A rodada de ensaio contra o servidor local fica registrada no design.
 """
 import copy
+import re
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -254,3 +255,98 @@ def test_rodada_nao_sobrescreve_outra(tmp_path, capsys):
     assert codigo == 1
     assert "já existe" in capsys.readouterr().err
     assert (tmp_path / "resultado.json").read_text(encoding="utf-8") == "{}"
+
+
+# --- Correções da revisão do PR #193 --------------------------------------------------------------
+
+
+def grupo(item):
+    origem = item["origem"]
+    return "juridica" if origem.startswith("desenvolvimento.yaml") else "beneficios" if "beneficios" in origem else "roteamento"
+
+
+def test_tipos_de_pergunta_intercalados(conjunto):
+    # Uma variação do LLM no meio da rodada não pode coincidir com um bloco de um tipo só.
+    grupos = [grupo(item) for item in conjunto["perguntas"]]
+    assert set(grupos[:5]) == {"juridica", "beneficios", "roteamento"}  # o ensaio de 5 já mistura
+    maior_sequencia = max(len(m.group()) for m in re.finditer(r"(.)\1*", "".join(g[0] for g in grupos)))
+    assert maior_sequencia <= 2
+    assert {g: grupos.count(g) for g in set(grupos)} == {"juridica": 15, "beneficios": 22, "roteamento": 13}
+
+
+def test_resposta_200_que_nao_e_json_vira_falha():
+    def html(pedido):
+        return httpx.Response(200, text="<html>Service Unavailable</html>")
+
+    cliente = httpx.Client(transport=httpx.MockTransport(html), base_url="http://servidor-falso")
+    assert medir_latencia.enviar(cliente, "o que é medida protetiva?", Relogio())["status"] == "resposta_invalida"
+
+
+def test_saude_sem_json_e_erro_de_medicao():
+    cliente = httpx.Client(transport=httpx.MockTransport(lambda _p: httpx.Response(200, text="<html></html>")), base_url="http://x")
+    with pytest.raises(medir_latencia.ErroMedicao, match="sem JSON"):
+        medir_latencia.conferir_saude(cliente)
+
+
+@pytest.mark.parametrize("limite", ["0", "-1", "51"])
+def test_limite_fora_de_1_a_50_e_recusado(limite, capsys):
+    with pytest.raises(SystemExit) as saida:
+        medir_latencia.main(["--versao-imagem", "x", "--modelo", "y", "--limite", limite])
+    assert saida.value.code == 2
+    assert "entre 1 e 50" in capsys.readouterr().err
+
+
+def test_ensaio_sem_saida_nao_usa_a_pasta_oficial(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(medir_latencia, "PASTA_RODADAS", tmp_path)
+    data = datetime.now().astimezone()
+    pasta_do_ensaio = tmp_path / f"s6-latencia-{data:%Y-%m-%d}-ensaio"
+    pasta_do_ensaio.mkdir()
+    (pasta_do_ensaio / "resultado.json").write_text("{}", encoding="utf-8")
+    assert medir_latencia.main(["--versao-imagem", "x", "--modelo", "y", "--limite", "5"]) == 1
+    assert "-ensaio/resultado.json já existe" in capsys.readouterr().err
+
+
+def interromper_depois_de(n, excecao):
+    def medir_falso(cliente, conjunto, limite=None, progresso=None, medicoes=None, **_):
+        for item in conjunto["aquecimento"][:n]:
+            medicoes["aquecimentos"].append({"id": item["id"], "status": 200, "segundos": 2.0})
+        for item in conjunto["perguntas"][:n]:
+            medicoes["perguntas"].append({"id": item["id"], "status": 200, "segundos": 2.0})
+        raise excecao
+
+    return medir_falso
+
+
+@pytest.mark.parametrize("excecao", [KeyboardInterrupt(), RuntimeError("falha fictícia")], ids=["ctrl_c", "erro"])
+def test_rodada_interrompida_grava_o_que_ja_foi_medido(tmp_path, monkeypatch, excecao):
+    monkeypatch.setattr(medir_latencia, "medir", interromper_depois_de(3, excecao))
+    codigo = medir_latencia.main(["--versao-imagem", "x", "--modelo", "y", "--saida", str(tmp_path)])
+    assert codigo == 1
+    r = json.loads((tmp_path / "resultado.json").read_text(encoding="utf-8"))
+    assert r["interrompida"] and r["meta_atingida"] is False
+    assert r["numero_perguntas"] == 3 and r["aquecimentos_descartados"]["quantidade"] == 3
+
+
+def test_interrompida_antes_de_enviar_nao_grava(tmp_path, monkeypatch):
+    monkeypatch.setattr(medir_latencia, "medir", interromper_depois_de(0, KeyboardInterrupt()))
+    assert medir_latencia.main(["--versao-imagem", "x", "--modelo", "y", "--saida", str(tmp_path)]) == 1
+    assert not (tmp_path / "resultado.json").exists()
+
+
+def test_resultado_separa_por_agente_e_por_decisao():
+    medicoes = {
+        "aquecimentos": [],
+        "perguntas": [
+            {"id": "lat-001", "status": 200, "segundos": 6.0, "agente": "juridico", "decidido_por": "regra"},
+            {"id": "lat-002", "status": 200, "segundos": 8.0, "agente": "juridico", "decidido_por": "llm"},
+            {"id": "lat-003", "status": 200, "segundos": 1.0, "agente": "rede", "decidido_por": "reserva"},
+            {"id": "lat-004", "status": 503, "segundos": 0.2},
+        ],
+    }
+    r = resultado(medicoes)
+    assert r["por_agente"] == {
+        "juridico": {"quantidade": 2, "mediana_s": 7.0, "p95_s": 8.0, "maximo_s": 8.0},
+        "rede": {"quantidade": 1, "mediana_s": 1.0, "p95_s": 1.0, "maximo_s": 1.0},
+    }
+    assert r["por_decisao"] == {"llm": 1, "regra": 1, "reserva": 1}
+    assert r["interrompida"] is None

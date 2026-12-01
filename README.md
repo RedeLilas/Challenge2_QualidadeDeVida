@@ -166,7 +166,8 @@ uv run python -m scripts.medir_latencia --url https://rede-lilas.azurewebsites.n
   --versao-imagem <tag ou commit da imagem publicada> --modelo <LLM_MODEL do App Service>
 ```
 
-- `--limite 5 --saida <pasta>` faz um ensaio curto, fora de `avaliacao/rodadas/`.
+- `--limite 5` faz um ensaio curto. Ele grava em `avaliacao/rodadas/s6-latencia-<data>-ensaio/` (ou na pasta de `--saida`), nunca na pasta da rodada oficial. As pastas `-ensaio` ficam fora do git (`.gitignore`).
+- Se a rodada for interrompida (Ctrl+C ou erro inesperado), o que já foi medido é gravado como resultado parcial, marcado como interrompido.
 - O conjunto é recusado se alguma pergunta disparar a regra de risco: com o alerta, a PWA não envia o texto sem o toque em "Continuar".
 - A rodada oficial gasta crédito do DeepSeek (50 perguntas curtas). Rode uma vez e, no máximo, um ensaio antes.
 - No ensaio local com o Ollama, use o `qwen2.5:7b-instruct`. Com modelos que raciocinam antes de responder, como o `gemma4`, as requisições esgotam o tempo, porque o `LLM_THINKING` só vale para o DeepSeek.
