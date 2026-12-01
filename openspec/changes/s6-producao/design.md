@@ -54,7 +54,7 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 | 5 | Passou | Passou | Passou |
 | 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | Ver observações abaixo | Ver observações abaixo |
 | 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | Passou: resposta com citação | Passou: resposta com citação |
-| 8 | Passou: o caso A1 foi transcrito | Resposta ao caso A1 recebida; gravação e transcrição a confirmar | Resposta ao caso A1 recebida; gravação e transcrição a confirmar |
+| 8 | Passou: o caso A1 foi transcrito | Passou: áudio gravado e transcrito, com resposta | Passou: áudio gravado e transcrito, com resposta |
 | 9 | Passou: o alerta de 190 aparece | Passou: alerta e continuação | Passou: alerta e continuação |
 | 10 | Passou: as respostas vêm em terceira pessoa | Passou: resposta para pessoa ajudada | Passou: resposta para pessoa ajudada |
 | 11 | Passou: nas três telas, o Voltar não reabre o app | Passou nas três telas | Passou nas três telas |
