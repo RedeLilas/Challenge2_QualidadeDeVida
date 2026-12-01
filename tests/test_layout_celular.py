@@ -4,14 +4,7 @@ Marca `navegador`: fica fora da suíte padrão, porque precisa do Chromium do Pl
 Uma vez por máquina: `uv run playwright install chromium`. Depois: `uv run pytest -m navegador`.
 O app sobe num servidor local sem os modelos (sem lifespan): só a interface é medida.
 """
-import socket
-import threading
-import time
-
 import pytest
-import uvicorn
-
-from app.main import app
 
 pytestmark = pytest.mark.navegador
 
@@ -34,35 +27,6 @@ MEDIR = """() => {
     nomeApagar: document.getElementById("apagar-dados").innerText.trim() || document.getElementById("apagar-dados").textContent.trim(),
   };
 }"""
-
-
-@pytest.fixture(scope="module")
-def endereco():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        porta = s.getsockname()[1]
-    servidor = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=porta, lifespan="off", log_level="warning"))
-    thread = threading.Thread(target=servidor.run, daemon=True)
-    thread.start()
-    for _ in range(100):
-        if servidor.started:
-            break
-        time.sleep(0.05)
-    yield f"http://127.0.0.1:{porta}/"
-    servidor.should_exit = True
-    thread.join(5)
-
-
-@pytest.fixture(scope="module")
-def navegador():
-    sync_api = pytest.importorskip("playwright.sync_api")
-    with sync_api.sync_playwright() as p:
-        try:
-            chromium = p.chromium.launch()
-        except Exception as erro:  # navegador não instalado nesta máquina
-            pytest.skip(f"Chromium do Playwright indisponível ({type(erro).__name__}): rode `uv run playwright install chromium`")
-        yield chromium
-        chromium.close()
 
 
 def abrir(navegador, endereco, largura, altura):
