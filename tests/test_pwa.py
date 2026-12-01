@@ -219,12 +219,67 @@ def test_perfil_e_respostas_de_beneficios_nunca_saem_do_aparelho(cliente):
     html = cliente.get("/").text
     assert 'src="/beneficios.js"' in html
     assert 'src="/triagem.js"' in html
-    assert 'id="benefits-specific-questions"' in html
-    assert "Beneficios.avaliar(regrasDeBeneficios, entradaPerfil, especificas)" in app_js
+    assert 'id="benefits-specific-questions"' not in html
+    assert "Beneficios.avaliar(regrasDeBeneficios, entradaPerfil)" in app_js
     assert "Triagem.avaliar(regrasDeTriagem, respostasFonar)" in app_js
     assert "ordemRespostasFonar.pop()" in app_js
-    assert 'respostasEspecificasBeneficios.acompanhamento_psicossocial || "prefiro_nao_informar"' in app_js
     assert "CRAS mais próximo" in html
+
+
+def test_beneficios_usa_so_perfil_com_atalho_e_sem_cartao_proprio(cliente):
+    # s6-ajustes-perfil, tarefa 3.3 (#178)
+    html = cliente.get("/").text
+    app_js = cliente.get("/app.js").text
+    dados_js = cliente.get("/dados.js").text
+
+    assert "benefits-specific-questions" not in html
+    assert "PERGUNTAS_ESPECIFICAS_BENEFICIOS" not in dados_js
+    assert "renderizarPerguntasEspecificasBeneficios" not in app_js
+    assert "obterEspecificasBeneficios" not in app_js
+    assert "Responder no formulário" in app_js
+    assert "abrirEtapaFormulario" in app_js
+
+    # Mudar boletim_ocorrencia no formulário recalcula o Aluguel Social DF e Apagar dados limpa tudo
+    js = quickjs.Context()
+    js.eval("var _s = {}; var localStorage = { getItem: k => _s[k] || null, setItem: (k, v) => _s[k] = String(v), removeItem: k => delete _s[k] };")
+    js.eval(dados_js)
+    js.eval(cliente.get("/perfil.js").text)
+    js.eval(cliente.get("/beneficios.js").text)
+    regras = (RAIZ / "regras" / "beneficios.json").read_text(encoding="utf-8")
+    js.eval(f"var REGRAS = {regras};")
+
+    base_perfil = {
+        "ra": "Ceilândia",
+        "moradia": "Preciso sair de casa com urgência para me proteger",
+        "renda": "Até R$ 218 por mês",
+        "pessoas_casa": "2 pessoas",
+        "filhos": "Não tenho filhos ou dependentes",
+        "idade": "30 a 59 anos",
+        "estado_civil": "Solteira (namoro ou ex-namorado)",
+        "cadunico": "Sim, está atualizado (nos últimos 2 anos)",
+        "inss": "Desempregada / sem renda própria",
+        "medida_protetiva": "Não pedi medida protetiva",
+        "deficiencia": "Não",
+        "boletim_ocorrencia": "Não",
+        "acompanhamento_psicossocial": "Sim",
+    }
+    js.eval(f"Perfil.salvar({json.dumps(base_perfil)});")
+    antes = json.loads(
+        js.eval('JSON.stringify(Beneficios.avaliar(REGRAS, Perfil.paraAvaliacaoBeneficios(Perfil.ler())).find(b => b.id === "aluguel_social_df"))')
+    )
+    assert antes["status"] != "provavel"
+
+    base_perfil["boletim_ocorrencia"] = "Sim"
+    js.eval(f"Perfil.salvar({json.dumps(base_perfil)});")
+    depois = json.loads(
+        js.eval('JSON.stringify(Beneficios.avaliar(REGRAS, Perfil.paraAvaliacaoBeneficios(Perfil.ler())).find(b => b.id === "aluguel_social_df"))')
+    )
+    assert depois["status"] == "provavel"
+
+    vazio = json.loads(js.eval("JSON.stringify(Perfil.apagar())"))
+    assert vazio["deficiencia"] == ""
+    assert vazio["boletim_ocorrencia"] == ""
+    assert vazio["acompanhamento_psicossocial"] == ""
 
 
 def test_bloqueio_de_beneficios_e_locais_sem_perfil_e_liberacao_de_triagem_e_conversa(cliente):
