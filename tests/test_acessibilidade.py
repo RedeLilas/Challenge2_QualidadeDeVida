@@ -67,7 +67,10 @@ def _abrir_tela(pagina, endereco, tela):
     elif tela == "perfil":
         pagina.click('[data-nav="screening"]')
     elif tela == "perfil_etapa_opcoes":
-        pagina.evaluate('abrirEtapaFormulario("renda", "benefits");')
+        pagina.click('[data-nav="screening"]')
+        # Avança duas etapas (ra -> moradia -> renda) pela interface para auditar os botões de opções
+        pagina.click("#wizard-next-btn")
+        pagina.click("#wizard-next-btn")
     elif tela == "triagem":
         pagina.click('[data-nav="fonar"]')
     elif tela == "beneficios":
