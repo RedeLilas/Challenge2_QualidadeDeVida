@@ -4,6 +4,7 @@ import typing
 from pathlib import Path
 
 import pytest
+import quickjs
 
 from app.orquestrador import (
     ARQUIVO_ROTEAMENTO,
@@ -15,6 +16,7 @@ from app.orquestrador import (
     varias_perguntas,
 )
 
+RAIZ = Path(__file__).resolve().parents[1]
 ROTEAMENTO = json.loads(ARQUIVO_ROTEAMENTO.read_text(encoding="utf-8"))
 EXEMPLOS = json.loads((Path(__file__).parent / "orquestrar_exemplos.json").read_text(encoding="utf-8"))["exemplos"]
 
@@ -127,32 +129,77 @@ def test_exemplos_do_contrato_batem_com_a_regra(exemplo):
 # --- 2.2: campos do texto -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "texto, ra",
-    [
-        ("moro em ceilandia, onde tem delegacia?", "Ceilândia"),
-        ("sou da ASA SUL", "Plano Piloto"),
-        ("moro em são sebastião", "São Sebastião"),
-        ("moro na estrutural", "Estrutural (SCIA)"),
-        ("moro em sobradinho", "Sobradinho"),
-    ],
-)
-def test_ra_da_lista_do_site(texto, ra):
+# s6-ajustes-perfil, tarefa 2.2: as 37 RAs do DF, nome mais longo primeiro, e pista de lugar nos
+# nomes que também são palavras comuns. Frases fictícias. A mesma tabela roda na resposta local
+# (web/dados.js) em test_ra_do_texto_igual_no_navegador.
+FRASES_RA = [
+    ("moro em ceilandia, onde tem delegacia?", "Ceilândia"),
+    ("sou da ASA SUL", "Plano Piloto"),
+    ("moro em são sebastião", "São Sebastião"),
+    ("moro em sobradinho", "Sobradinho"),
+    ("moro no sol nascente", "Sol Nascente/Pôr do Sol"),
+    ("moro em vicente pires", "Vicente Pires"),
+    ("moro em arniqueiras", "Arniqueira"),
+    # Nome mais longo primeiro.
+    ("moro no Riacho Fundo II", "Riacho Fundo II"),
+    ("moro no Riacho Fundo", "Riacho Fundo"),
+    ("sou de Sobradinho 2", "Sobradinho II"),
+    # Pista de lugar: uma frase que vira RA e uma que não vira, para cada nome comum.
+    ("moro em Água Quente", "Água Quente"),
+    ("preciso de água quente", None),
+    ("fui na UPA por causa da água quente", None),
+    ("moro no Gama", "Gama"),
+    ("onde tem delegacia no Gama?", "Gama"),
+    ("hospital regional do gama", "Gama"),
+    ("uma gama de serviços", None),
+    ("moro na estrutural", "Estrutural (SCIA)"),
+    ("isso é violência estrutural?", None),
+    ("moro no 26 de Setembro", "26 de Setembro"),
+    ("fui agredida no dia 26 de setembro", None),
+    ("moro na Ponte Alta", "Ponte Alta"),
+    ("ele ameaçou me jogar de uma ponte alta", None),
+    ("moro no Cruzeiro", "Cruzeiro"),
+    ("ele foi fazer um cruzeiro", None),
+    ("moro no Jardim Botânico", "Jardim Botânico"),
+    ("fomos passear no jardim botânico", None),
+    ("moro perto do SIA", "SIA"),
+    ("minha amiga Sia mandou mensagem", None),
+    ("moro no Lago Sul", "Lago Sul"),
+    ("o lago sul estava cheio", None),
+    ("moro no Lago Norte", "Lago Norte"),
+    ("o lago norte estava cheio", None),
+    ("moro no Pôr do Sol", "Sol Nascente/Pôr do Sol"),
+    ("vimos o pôr do sol juntos", None),
+    # Fora do DF ou mais de uma RA: fica nula.
+    ("moro em goiânia", None),
+    ("moro em ceilandia mas trabalho em taguatinga", None),
+]
+
+
+@pytest.mark.parametrize("texto, ra", FRASES_RA)
+def test_ra_do_texto(texto, ra):
     assert campos_do_texto(texto).ra == ra
 
 
-@pytest.mark.parametrize(
-    "texto",
-    [
-        "moro no sol nascente",
-        "moro em vicente pires",
-        "moro em sobradinho 2",
-        "moro em goiânia",
-        "moro em ceilandia mas trabalho em taguatinga",
-    ],
-)
-def test_ra_fora_da_lista_ou_ambigua_fica_nula(texto):
-    assert campos_do_texto(texto).ra is None
+def test_todo_nome_com_pista_tem_frase_que_vira_ra_e_frase_que_nao_vira():
+    com_pista = {ra for ra, padroes in ROTEAMENTO["ras"].items() if any("{pista}" in p for p in padroes)}
+    positivas = {ra for _, ra in FRASES_RA if ra}
+    assert com_pista <= positivas
+    assert sum(1 for _, ra in FRASES_RA if ra is None) >= len(com_pista)
+
+
+@pytest.mark.parametrize("texto, ra", FRASES_RA)
+def test_ra_do_texto_igual_no_navegador(texto, ra):
+    contexto = quickjs.Context()
+    contexto.eval((RAIZ / "web" / "dados.js").read_text(encoding="utf-8"))
+    assert contexto.eval(f"DadosRedeLilas.raDoTexto({json.dumps(texto)})") == ra
+
+
+def test_padroes_de_ra_do_navegador_sao_os_do_servidor():
+    contexto = quickjs.Context()
+    contexto.eval((RAIZ / "web" / "dados.js").read_text(encoding="utf-8"))
+    assert json.loads(contexto.eval("JSON.stringify(DadosRedeLilas.PADROES_RA)")) == ROTEAMENTO["ras"]
+    assert contexto.eval("DadosRedeLilas.PISTA_DE_LUGAR") == ROTEAMENTO["pista_de_lugar"]
 
 
 @pytest.mark.parametrize(

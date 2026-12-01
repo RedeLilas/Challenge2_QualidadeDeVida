@@ -54,7 +54,7 @@ COLUNAS_CEP = ["cep_inicio", "cep_fim", "fonte_url", "data_verificacao"]
 # O nome ficou do plano anterior (CEP -> RA): os Correios não separam o DF por RA (consulta de 17/11/2026).
 DOMINIO_CORREIOS = "correios.com.br"
 
-# Lista oficial das 35 Regiões Administrativas do Distrito Federal
+# Lista oficial das 37 Regiões Administrativas do Distrito Federal (conferida em 01/12/2026; ver o design da s6-ajustes-perfil)
 RAS_OFICIAIS_DF = {
     "Plano Piloto",
     "Gama",
@@ -91,6 +91,9 @@ RAS_OFICIAIS_DF = {
     "Arniqueira",
     "Arapoanga",
     "Água Quente",
+    # Leis Distritais 7.918 e 7.917, de 03/07/2026 (DODF nº 67).
+    "26 de Setembro",
+    "Ponte Alta",
 }
 
 COLUNAS_NORMAS = [

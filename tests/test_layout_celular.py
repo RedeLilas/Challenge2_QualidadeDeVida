@@ -116,7 +116,7 @@ def test_campos_com_16px_para_o_iphone_nao_dar_zoom(navegador, endereco, largura
     contexto, pagina = abrir(navegador, endereco, largura, altura)
     pagina.click("#chat-trigger")
     tamanhos = pagina.evaluate(
-        """() => ["#texto", "#filtro-ra", "#filtro-tipo", "#filtro-cep"].map((seletor) => [
+        """() => ["#texto", "#filtro-ra", "#filtro-tipo"].map((seletor) => [
           seletor, parseFloat(getComputedStyle(document.querySelector(seletor)).fontSize),
         ])"""
     )
