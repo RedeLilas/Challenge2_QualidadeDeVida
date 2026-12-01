@@ -17,6 +17,9 @@ var Perfil = (function () {
     "cadunico",
     "inss",
     "medida_protetiva",
+    "deficiencia",
+    "boletim_ocorrencia",
+    "acompanhamento_psicossocial",
   ];
 
   // Campos obrigatórios na spec de privacidade-seguranca (s3-frontend-e-perfil)
@@ -44,6 +47,9 @@ var Perfil = (function () {
       cadunico: "",
       inss: "",
       medida_protetiva: "",
+      deficiencia: "",
+      boletim_ocorrencia: "",
+      acompanhamento_psicossocial: "",
     };
   }
 
@@ -62,6 +68,36 @@ var Perfil = (function () {
     return String(valor).trim();
   }
 
+  // Converte opções antigas (de 10 etapas) para o formato atual de 13 etapas, sem perder dados
+  // nem inventar respostas quando a opção antiga era ambígua.
+  function migrarPerfilAntigo(dados) {
+    if (!dados || typeof dados !== "object") return dados;
+    var copia = {};
+    var chaves = Object.keys(dados);
+    for (var i = 0; i < chaves.length; i++) {
+      copia[chaves[i]] = dados[chaves[i]];
+    }
+
+    if (copia.filhos === "Sim, filho(a) ou dependente com deficiência") {
+      if (!copia.deficiencia) {
+        copia.deficiencia = "Sim, um(a) dependente tem deficiência";
+      }
+      copia.filhos = "Prefiro não informar";
+    }
+
+    if (copia.medida_protetiva === "Já pedi medida protetiva ou fiz Boletim de Ocorrência") {
+      // Opção antiga ambígua: medida fica como aguardando decisão e BO permanece não informado
+      copia.medida_protetiva = "Já pedi medida protetiva e aguardo decisão";
+    } else if (copia.medida_protetiva === "Ainda não fiz BO nem pedi medida protetiva") {
+      copia.medida_protetiva = "Não pedi medida protetiva";
+      if (!copia.boletim_ocorrencia) {
+        copia.boletim_ocorrencia = "Não";
+      }
+    }
+
+    return copia;
+  }
+
   function ler(storage) {
     var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
     if (!s) return vazio();
@@ -77,7 +113,7 @@ var Perfil = (function () {
           base[campo] = normalizarCampo(lido[campo]);
         }
       }
-      return base;
+      return migrarPerfilAntigo(base);
     } catch (_e) {
       return vazio();
     }
@@ -160,7 +196,7 @@ var Perfil = (function () {
   // Converte o perfil salvo (com rótulos amigáveis ou valores diretos) para o formato numérico/booleano
   // esperado pelo módulo oficial Beneficios.avaliar(REGRAS, entrada, especificas).
   function paraAvaliacaoBeneficios(dados) {
-    var p = dados || {};
+    var p = migrarPerfilAntigo(dados || {});
 
     // 1. Localização / RA
     var raUtil = valorUtil(p, "ra");
@@ -239,12 +275,14 @@ var Perfil = (function () {
       }
     }
 
-    // 6. Medida protetiva (mapeamento explícito de cada opção)
+    // 6. Medida protetiva (mapeamento explícito de opções atuais e antigas)
     var mpuBruta = valorUtil(p, "medida_protetiva");
     var medidaProtetiva = NAO_INFORMADO;
     if (mpuBruta !== null) {
       var mapaMedida = {
         "Sim, já tenho medida protetiva concedida pelo juiz": true,
+        "Já pedi medida protetiva e aguardo decisão": false,
+        "Não pedi medida protetiva": false,
         "Já pedi medida protetiva ou fiz Boletim de Ocorrência": false,
         "Ainda não fiz BO nem pedi medida protetiva": false,
         sim: true,
@@ -259,6 +297,86 @@ var Perfil = (function () {
       }
     }
 
+    // 7. Deficiência (etapa própria no formulário)
+    var defBruta = valorUtil(p, "deficiencia");
+    var deficiencia = NAO_INFORMADO;
+    if (defBruta !== null) {
+      var mapaDeficiencia = {
+        "Sim, eu tenho deficiência": true,
+        "Sim, um(a) dependente tem deficiência": true,
+        "Não": false,
+        sim: true,
+        true: true,
+        nao: false,
+        "não": false,
+        false: false,
+      };
+      var chaveDef = mapaDeficiencia[defBruta] !== undefined ? defBruta : defBruta.toLowerCase();
+      if (mapaDeficiencia[chaveDef] !== undefined) {
+        deficiencia = mapaDeficiencia[chaveDef];
+      }
+    }
+
+    // 8. Boletim de Ocorrência
+    var boBruto = valorUtil(p, "boletim_ocorrencia");
+    var boletimOcorrencia = NAO_INFORMADO;
+    if (boBruto !== null) {
+      var mapaSimNao = {
+        Sim: true,
+        "Não": false,
+        sim: true,
+        true: true,
+        nao: false,
+        "não": false,
+        false: false,
+      };
+      var chaveBo = mapaSimNao[boBruto] !== undefined ? boBruto : boBruto.toLowerCase();
+      if (mapaSimNao[chaveBo] !== undefined) {
+        boletimOcorrencia = mapaSimNao[chaveBo];
+      }
+    }
+
+    // 9. Acompanhamento psicossocial
+    var acompBruto = valorUtil(p, "acompanhamento_psicossocial");
+    var acompanhamento = NAO_INFORMADO;
+    if (acompBruto !== null) {
+      var mapaAcomp = {
+        Sim: true,
+        "Não": false,
+        sim: true,
+        true: true,
+        nao: false,
+        "não": false,
+        false: false,
+      };
+      var chaveAcomp = mapaAcomp[acompBruto] !== undefined ? acompBruto : acompBruto.toLowerCase();
+      if (mapaAcomp[chaveAcomp] !== undefined) {
+        acompanhamento = mapaAcomp[chaveAcomp];
+      }
+    }
+
+    // 10. Necessidade de moradia (derivada de `moradia` ou informada diretamente)
+    var necessidadeMoradia = NAO_INFORMADO;
+    var necDireta = valorUtil(p, "necessidade_moradia");
+    if (necDireta !== null) {
+      var necLower = necDireta.toLowerCase();
+      if (necLower === "sim" || necLower === "true") necessidadeMoradia = true;
+      else if (necLower === "nao" || necLower === "não" || necLower === "false") necessidadeMoradia = false;
+    } else {
+      var moradiaBruta = valorUtil(p, "moradia");
+      if (moradiaBruta !== null) {
+        if (
+          moradiaBruta.indexOf("Preciso sair") === 0 ||
+          moradiaBruta.indexOf("Já saí") === 0 ||
+          moradiaBruta.indexOf("Moro em imóvel alugado") === 0
+        ) {
+          necessidadeMoradia = true;
+        } else if (moradiaBruta.indexOf("Moro em imóvel próprio") === 0) {
+          necessidadeMoradia = false;
+        }
+      }
+    }
+
     return {
       ra: localizacao,
       localizacao: localizacao,
@@ -267,6 +385,10 @@ var Perfil = (function () {
       cadunico: cadunico,
       idade: idade,
       medida_protetiva: medidaProtetiva,
+      deficiencia: deficiencia,
+      boletim_ocorrencia: boletimOcorrencia,
+      acompanhamento_psicossocial: acompanhamento,
+      necessidade_moradia: necessidadeMoradia,
     };
   }
 
