@@ -43,6 +43,24 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 **Alternativa:** só testes automatizados no Chromium. Foi descartada porque não pega o teclado do iPhone, o microfone de verdade nem a instalação.
 
+#### Roteiro na URL publicada (S6)
+
+| Passo | iPhone 11, Safari (01/12) | Android, Chrome | Computador |
+|---|---|---|---|
+| 1 | Passou | | |
+| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | | |
+| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | | |
+| 4 | Passou: os 4 benefícios com citação | | |
+| 5 | Passou | | |
+| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | | |
+| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | | |
+| 8 | Passou: o caso A1 foi transcrito | | |
+| 9 | Passou: o alerta de 190 aparece | | |
+| 10 | Passou: as respostas vêm em terceira pessoa | | |
+| 11 | Passou: nas três telas, o Voltar não reabre o app | | |
+| 12 | Passou: o perfil sumiu | | |
+| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | | |
+
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
 
@@ -85,6 +103,20 @@ Como referência, um teste Playwright com a CPU limitada a 4× mede o intervalo 
 As gravações ficam só no aparelho de quem mediu e são apagadas depois. Só os tempos entram no design.
 
 **Alternativa:** cronômetro manual. Foi descartado porque o erro humano (~200 ms) é grande perto da meta de 2 s.
+
+### PWA instalável: nome, ícone e cor
+Instalação feita em 01/12 na URL publicada (tarefa 4.1):
+
+| | iPhone 11, Safari ("Adicionar à Tela de Início") | Android (modelo não identificado), Chrome |
+|---|---|---|
+| Nome exibido | "Anotações" | "Anotações" |
+| Ícone | quadrado azul com uma forma branca, como um app de notas | o mesmo |
+| Cor da barra de cima com o app aberto | lilás | lilás |
+| Tela cheia | sim | sim |
+| Sem conexão | funciona | funciona |
+| Algum texto menciona violência, mulher ou denúncia | não | não |
+
+**Decisão sobre o `theme_color`:** ficam os dois como estão. O azul do manifest (`#1e4597`), o mesmo do ícone, vale para a instalação e para a lista de apps. O lilás da página (`#6d48a8`) vale com o app aberto, quando a tela já mostra o conteúdo. Nenhum código muda antes da publicação final.
 
 ### Acessibilidade: axe-core no Chromium + roteiro manual
 O teste automatizado injeta o `axe.min.js` (versão fixa, guardada em `tests/vendor/` com a licença MPL-2.0) pela página do Playwright, nas telas conversa, perfil, triagem, benefícios e rede, com as tags `wcag2a`, `wcag2aa`, `wcag21a` e `wcag21aa`. O teste fica na marca `navegador`, fora da suíte padrão, como os de layout.

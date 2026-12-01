@@ -2,7 +2,7 @@
 
 ## 1. Roteiro na URL publicada (terça, 01/12)
 
-- [ ] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha
+- [x] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha **(feito em 01/12 no iPhone 11: falhas em #195 e #196, melhoria em #197)**
 - [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1
 
 ## 2. Tempo de resposta (terça e quinta)
@@ -16,7 +16,7 @@
 
 ## 4. PWA instalável (quinta, 03/12)
 
-- [ ] 4.1 Instalar a PWA no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"), conferir o nome e o ícone na tela inicial, a abertura em tela cheia e o uso sem conexão, e decidir qual `theme_color` vale (manifest ou página); verificação: o design registra as capturas descritas em texto (nome exibido, ícone e cor), e nenhum texto exibido menciona violência, mulher ou denúncia
+- [x] 4.1 Instalar a PWA no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"), conferir o nome e o ícone na tela inicial, a abertura em tela cheia e o uso sem conexão, e decidir qual `theme_color` vale (manifest ou página); verificação: o design registra as capturas descritas em texto (nome exibido, ícone e cor), e nenhum texto exibido menciona violência, mulher ou denúncia **(feito em 01/12 no iPhone 11 e num Android: nome "Anotações" e ícone discretos; o `theme_color` fica como está, sem mudança de código)**
 
 ## 5. Acessibilidade (sexta, 04/12)
 
