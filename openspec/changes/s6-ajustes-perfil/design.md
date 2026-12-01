@@ -2,7 +2,9 @@
 
 ## Context
 
-- **Bolinha:** `.chat-head-info i` (`web/styles.css`) tem 7 × 7 px, mas fica dentro de um `span` flex sem `flex: none`. Em tela estreita, o texto ao lado quebra, o flex encolhe a largura do `<i>`, e a bolinha vira oval.
+- **Bolinha:** `.chat-head-info i` (`web/styles.css`) tem 7 × 7 px declarados, mas o tamanho real depende da largura da tela (medição de 01/12, tarefa 1.1):
+  - **Acima de 720 px:** o `span` é flex, e o `<i>` não tem `flex: none`. O botão "Estou ajudando outra pessoa" ocupava uma linha só e espremia o título (2 linhas) e o subtítulo (3 linhas). O flex encolhia a bolinha para 3,5 × 7 px, e ela ficava oval.
+  - **Até 720 px:** o `span` vira `display: block`, e o `<i>` vazio fica `inline`, com largura 0. A bolinha não aparecia.
 - **CEP hoje:** a etapa "Localização" (`web/dados.js`, `ETAPAS_PERFIL[0]`) aceita RA ou CEP. O CEP fica salvo no campo `ra` do perfil. A tela de rede tem o campo `filtro-cep`. `Rede.cepParaRa` só devolve `dentroDF`, pelas 2 faixas de `dados/cep_ra_df.csv` (`GET /cep-ra`). Na conversa, `Rede.tirarCep` troca o CEP por `[CEP]` antes do envio.
 - **RAs hoje:** existem três listas diferentes.
   - O formulário tem 12 RAs mais "Outra RA do DF", "Moro fora do Distrito Federal" e "Prefiro não informar".
@@ -27,8 +29,13 @@
 
 ## Decisions
 
-### Bolinha: `flex: none` e proporção fixa
-`.chat-head-info i` recebe `flex: none` e `aspect-ratio: 1`. Um teste em `tests/test_layout_celular.py` (marca `navegador`) confere largura igual à altura nas 5 larguras de celular que o arquivo já usa.
+### Bolinha: `inline-block`, `flex: none` e botão de ajuda com largura máxima
+- `.chat-head-info i` recebe `display: inline-block` e `flex: none`: fica com 7 × 7 px dentro e fora do flex.
+- Até 720 px, a bolinha ganha uma margem à direita, porque o `gap` do flex deixa de valer.
+- Acima de 720 px, a bolinha fica alinhada ao centro da primeira linha do subtítulo.
+- `.helping-toggle` recebe `flex-shrink: 0` e `max-width: 128px` em todas as larguras, como já tinha no celular. O botão quebra em 2 linhas, e o título "Assistente Rede Lilás" volta a caber numa linha.
+
+**Verificação:** um teste em `tests/test_layout_celular.py` (marca `navegador`) confere, nas 5 larguras de celular e em 768, 1024 e 1440 px, que a bolinha tem pelo menos 6 px, largura igual à altura e o título numa linha só. A alternativa do `aspect-ratio: 1` sozinho foi descartada: não resolve a largura 0 de um `<i>` inline.
 
 ### CEP: sai do formulário e da tela de rede, fica na conversa
 - A etapa "Localização" passa a perguntar só a RA. O texto de ajuda sobre CEP sai.

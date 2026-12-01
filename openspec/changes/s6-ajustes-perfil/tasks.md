@@ -2,7 +2,7 @@
 
 ## 1. Bolinha do chat (terça, 01/12)
 
-- [ ] 1.1 Corrigir `.chat-head-info i` com `flex: none` e `aspect-ratio: 1`, como no design; verificação: novo teste em `tests/test_layout_celular.py` (marca `navegador`) confere largura igual à altura da bolinha nas 5 larguras de celular, e a captura em 320 px mostra a bolinha redonda
+- [x] 1.1 Corrigir a bolinha `.chat-head-info i` e a largura do botão "Estou ajudando outra pessoa", como no design; verificação: novo teste em `tests/test_layout_celular.py` (marca `navegador`) confere largura igual à altura da bolinha nas 5 larguras de celular e em 768, 1024 e 1440 px, e a captura em 320 px mostra a bolinha redonda **(01/12: até 720 px a bolinha tinha largura 0 e não aparecia; acima disso ficava com 3,5 × 7 px. Depois da correção, 7 × 7 px em todas as larguras, com o título numa linha só. `uv run pytest -m navegador`: 31 passando; suíte padrão: 1.127 passando; risco/190: 228 passando)**
 
 ## 2. Localização: RAs e CEP (terça e quinta)
 
