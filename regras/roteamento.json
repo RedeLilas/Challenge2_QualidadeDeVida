@@ -16,6 +16,7 @@
     "\\b(recebo|receberia|ganharia) (algum|alguma|algo)\\b"
   ],
   "auxilio_aluguel": [
+    "\\bauxilio[- ]?aluguel (previsto|prevista|garantido|da|na)( na| da)? (lei )?maria da penha\\b",
     "\\bauxilio[- ]?aluguel\\b(?! social)",
     "\\baluguel da (lei )?maria da penha\\b",
     "\\baluguel do juiz\\b"
@@ -37,7 +38,11 @@
       "\\bprocesso\\b",
       "\\bjuiz(a)?\\b",
       "\\bboletim de ocorrencia\\b",
-      "\\bdenunciar\\b"
+      "\\bdenunciar\\b",
+      "\\bcontrola\\b.{0,25}\\b(dinheiro|salario|cartao)\\b",
+      "\\bnao (me )?deixa (eu )?(trabalhar|estudar)\\b",
+      "\\b(quebrou|quebra|destruiu|destroi|rasgou|rasga) (as |os )?(minhas|meus) (coisas|documentos|roupas)\\b",
+      "\\bme (humilha|humilhou|humilhando)\\b"
     ],
     "beneficios": [
       "\\bbeneficios?\\b",
@@ -50,6 +55,7 @@
       "\\bprato cheio\\b",
       "\\bcartao (de )?comida\\b",
       "\\baluguel social\\b",
+      "\\baluguel do (governo do df|gdf)\\b",
       "\\bcesta basica\\b"
     ],
     "triagem": [
@@ -78,7 +84,7 @@
     ]
   },
   "beneficios": {
-    "aluguel_social_df": ["\\baluguel social\\b"],
+    "aluguel_social_df": ["\\baluguel social\\b", "\\baluguel do (governo do df|gdf)\\b"],
     "auxilio_aluguel": [
       "\\bauxilio[- ]?aluguel\\b(?! social)",
       "\\baluguel da (lei )?maria da penha\\b",

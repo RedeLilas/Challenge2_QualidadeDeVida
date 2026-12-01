@@ -231,3 +231,60 @@ def test_beneficio_do_texto(texto, beneficio):
 )
 def test_violencia_sexual_recente(texto, esperado):
     assert campos_do_texto(texto).violencia_sexual_recente is esperado
+
+
+# --- Issue #202: pergunta do tema classificada como fora do tema na rodada de latência de 01/12 -----
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002 (lat-005)
+        "ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?",  # dv-001
+        "meu companheiro controla todo o meu dinheiro",  # tests/casos_risco.yaml, nao_risco
+        "ele não me deixa trabalhar",
+        "meu marido controla meu salário",
+        "ele rasgou meus documentos",
+        "ele me humilha na frente dos meus filhos",
+    ],
+)
+def test_descricao_de_violencia_vai_para_o_juridico_pela_regra(texto):
+    # Sem palavra-chave, a dv-002 ia para o LLM, que numa das chamadas a recusou como fora do tema.
+    decisao = por_regra(texto)
+    assert decisao is not None and decisao.agente == "juridico"
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu chefe controla meu horário",
+        "a escola não deixa entrar de chinelo",
+        "quebrou o celular da loja",
+    ],
+)
+def test_padroes_novos_nao_pegam_frases_fora_do_tema(texto):
+    assert por_regra(texto) is None
+
+
+@pytest.mark.parametrize(
+    "texto, agente, tipo",
+    [
+        ("Tenho direito ao auxílio-aluguel previsto na Lei Maria da Penha?", "beneficios", "direito"),  # r-007 (lat-033)
+        ("o que é o auxílio-aluguel previsto na lei maria da penha?", "juridico", None),
+        ("como funciona o auxílio aluguel da maria da penha?", "juridico", None),
+    ],
+)
+def test_auxilio_aluguel_citando_a_lei_maria_da_penha(texto, agente, tipo):
+    # "previsto na Lei Maria da Penha" sai do texto junto com o apelido: "lei" e "maria da penha" não contam
+    # mais como o jurídico, e "tenho direito?" vai para a regra de benefícios, como o roteamento da S4 espera.
+    decisao = por_regra(texto)
+    assert (decisao.agente, decisao.tipo) == (agente, tipo)
+    assert decisao.campos.beneficio == "auxilio_aluguel"
+
+
+def test_aluguel_do_governo_do_df_nao_vai_sozinho_para_o_juridico():
+    # bd-016 (lat-036): as normas são do Aluguel Social do DF. A regra mandava para o jurídico por "medida
+    # protetiva"; agora casa também os benefícios, e o LLM escolhe.
+    texto = "precisa ter medida protetiva pra pedir aquela ajuda de aluguel do governo do df?"
+    assert por_regra(texto) is None
+    assert campos_do_texto(texto).beneficio == "aluguel_social_df"
