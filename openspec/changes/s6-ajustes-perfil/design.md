@@ -75,6 +75,17 @@ As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 | "Moro fora do DF" | Lista cobre só o DF + Ligue 180 (mesmo texto do CEP de fora) | plantões 24 h primeiro |
 | Sem RA, "Prefiro não informar" ou "Outra RA do DF" | "Escolha sua RA para ver primeiro os locais mais próximos" | plantões 24 h primeiro |
 
+#### Como ficou (tarefa 2.3, 01/12)
+
+- **Quem decide o caso é `Rede.situacao(ra, servicos)`** (`web/rede.js`), com os serviços que a tela vai mostrar, já filtrados pelo tipo. Os quatro casos são `ra_com_servico`, `ra_sem_servico`, `fora_do_df` e `sem_ra`. "Com serviço próprio" vem dos dados (`dados/rede_protecao_df.csv`), não da lista de vizinhas. Assim, 8 RAs que ordenam como outra têm serviço próprio: Arapoanga, Arniqueira, Candangolândia, Fercal, Riacho Fundo, Riacho Fundo II, Sobradinho II e Varjão. E Águas Claras, que tem vizinhas, não tem nenhum. Com o filtro de tipo, o caso vale para o tipo escolhido. Um nome desconhecido e o nome dos dados "SCIA/Estrutural" contam como sem RA.
+- **A própria RA vem primeiro** (`Rede.ordenar`). Antes, quem morava no Varjão via as 12 unidades do Plano Piloto (a RA de ordenação) antes do CRAS do Varjão. Agora a ordem é a RA escolhida, a RA de ordenação, as que ordenam como ela, as vizinhas e o resto. Para as 17 RAs com vizinhas, nada muda.
+- **Selo dos cartões:** "Na sua Região Administrativa" só para os serviços da própria RA. Os da RA de ordenação, das que ordenam como ela e das vizinhas ganham "Perto de X". Antes, o CRAS do Sol Nascente aparecia como "Na sua Região Administrativa" para quem mora em Ceilândia, e o aviso de Ceilândia contava 9 unidades em vez de 8.
+- **Textos:** quando a RA não tem serviço e ordena como outra, o aviso diz "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs vizinhas (Gama, Samambaia, Núcleo Bandeirante); depois, as demais do DF." Quando ela mesma é a RA de ordenação (Águas Claras), diz "No topo, as das RAs mais próximas (...)". O primeiro serviço de Águas Claras fica em Arniqueira, que ordena como Águas Claras e não é exatamente uma vizinha. Sem RA, o aviso diz "Escolha sua RA para ver primeiro os locais mais próximos. Por enquanto, os plantões 24 horas vêm primeiro." O aviso de fora do DF continua o de antes. A RA escolhida no filtro vale mais que a do perfil, e "Todas" volta para o perfil.
+- **Matriz:**
+  - `tests/test_rede_js.py` cobre as 40 opções com os serviços reais: o caso, a RA de ordenação e o primeiro serviço da lista.
+  - `tests/test_pwa.py` roda a `renderizarLocais` de `web/app.js` num DOM falso, com as 40 opções e o perfil sem RA. Para cada uma, confere o aviso, o primeiro cartão e o Aluguel Social do DF para o caso e-001 da S4. Ele dá "provável" para as 37 RAs e para o valor antigo "Outra RA do DF", "não se aplica" para fora do DF e "faltam informações" sem RA.
+  - Cache do service worker: `interface-v25`.
+
 ### Quatro perguntas: três etapas novas e uma derivação
 | Pergunta atual | Destino no formulário |
 | :--- | :--- |

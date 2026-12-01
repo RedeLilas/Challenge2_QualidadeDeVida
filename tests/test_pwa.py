@@ -661,8 +661,139 @@ def test_etapa_localizacao_usa_select_nativo_e_botoes_especiais(cliente):
     assert "cep" not in corpo.lower()
 
 
-def test_rede_mostra_ligue_180_para_quem_mora_fora_do_df(cliente):
-    codigo = cliente.get("/app.js").text
-    corpo = _funcao_js(codigo, "renderizarLocais")
-    assert 'valorPerfil === "Moro fora do Distrito Federal"' in corpo
-    assert 'href="tel:180"' in corpo and "só serviços do DF" in corpo
+# --- Matriz das opções de RA na tela de serviços (s6-ajustes-perfil, tarefa 2.3) ---------------------
+# Roda a renderizarLocais de web/app.js com web/rede.js, web/dados.js e os serviços reais, num DOM
+# falso mínimo. Para cada uma das 40 opções (37 RAs, "Moro fora do Distrito Federal", "Prefiro não
+# informar" e o valor antigo "Outra RA do DF"), mais o perfil sem RA: o aviso, o primeiro cartão e o
+# Aluguel Social do DF, que depende de morar no DF. O caso e a ordem ficam em tests/test_rede_js.py.
+
+_DOM_DA_REDE = r"""
+function elemento(tag) {
+  return {
+    tag: tag, value: "", textContent: "", innerHTML: "", className: "", hidden: false, dataset: {},
+    options: [], filhos: [],
+    append: function (x) { this.filhos.push(x); if (this.tag === "select") this.options.push(x); },
+    replaceChildren: function () { this.filhos = []; },
+    querySelector: function () { return null; },
+  };
+}
+var PAGINA = {
+  "filtro-ra": elemento("select"), "filtro-tipo": elemento("select"),
+  "places-ra-notice": elemento("p"), "places-list": elemento("div"),
+};
+var document = {
+  getElementById: function (id) { return PAGINA[id] || null; },
+  createElement: elemento,
+};
+function abrirComPerfil(valorRa, raDoFiltro) {
+  PAGINA["filtro-ra"] = elemento("select");
+  perfilUsuario = valorRa === undefined ? {} : { ra: valorRa };
+  renderizarLocais();
+  if (raDoFiltro !== undefined) {
+    PAGINA["filtro-ra"].value = raDoFiltro;
+    PAGINA["filtro-ra"].dataset.escolhidoManual = "1";
+    renderizarLocais();
+  }
+  var cartoes = PAGINA["places-list"].filhos;
+  return {
+    aviso: PAGINA["places-ra-notice"].innerHTML,
+    avisoOculto: PAGINA["places-ra-notice"].hidden,
+    cartoes: cartoes.length,
+    primeiro: cartoes[0].innerHTML,
+    filtro: PAGINA["filtro-ra"].value,
+  };
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def tela_da_rede():
+    codigo = (RAIZ / "web" / "app.js").read_text(encoding="utf-8")
+    servicos = main.rede_protecao()
+    contexto = quickjs.Context()
+    contexto.eval(_DOM_DA_REDE)
+    for nome in ("rede.js", "dados.js", "perfil.js", "beneficios.js"):
+        contexto.eval((RAIZ / "web" / nome).read_text(encoding="utf-8"))
+    contexto.eval("var perfilUsuario = {};")
+    contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
+    contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    for funcao in ("formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+        contexto.eval(_funcao_js(codigo, funcao))
+    contexto.eval(f"var REGRAS_BENEFICIOS = {(RAIZ / 'regras' / 'beneficios.json').read_text(encoding='utf-8')};")
+    return contexto, servicos
+
+
+def _ras_df():
+    dados = (RAIZ / "web" / "dados.js").read_text(encoding="utf-8")
+    return re.findall(r'"([^"]+)"', re.search(r"var RAS_DF = \[(.*?)\];", dados, re.S).group(1))
+
+
+RAS_DF_DO_SITE = _ras_df()
+FORA_DO_DF = "Moro fora do Distrito Federal"
+OPCOES_DE_RA = RAS_DF_DO_SITE + [FORA_DO_DF, "Prefiro não informar", "Outra RA do DF", ""]
+
+
+def _abrir(contexto, valor, filtro=None):
+    argumentos = json.dumps(valor) + ("" if filtro is None else ", " + json.dumps(filtro))
+    return json.loads(contexto.eval(f"JSON.stringify(abrirComPerfil({argumentos}))"))
+
+
+def _aluguel_social(contexto, valor):
+    # Caso e-001 da S4 (provável no Aluguel Social do DF), com a localização vinda do perfil.
+    import yaml
+
+    caso = yaml.safe_load((RAIZ / "avaliacao" / "conjuntos" / "s4" / "elegibilidade.yaml").read_text(encoding="utf-8"))["casos"][0]
+    entrada = {k: v for k, v in caso["perfil"].items() if k != "moradia_df"}
+    entrada["localizacao"] = json.loads(contexto.eval(f"JSON.stringify(Perfil.paraAvaliacaoBeneficios({{ra: {json.dumps(valor)}}}).localizacao)"))
+    resultados = json.loads(contexto.eval(f"JSON.stringify(Beneficios.avaliar(REGRAS_BENEFICIOS, {json.dumps(entrada)}))"))
+    return {r["id"]: r["status"] for r in resultados}["aluguel_social_df"]
+
+
+def test_matriz_da_tela_tem_as_opcoes_do_formulario():
+    assert len(RAS_DF_DO_SITE) == 37 and len(OPCOES_DE_RA) == 41
+
+
+@pytest.mark.parametrize("valor", OPCOES_DE_RA, ids=lambda v: v or "perfil_sem_ra")
+def test_matriz_aviso_primeiro_cartao_e_beneficios(tela_da_rede, valor):
+    contexto, servicos = tela_da_rede
+    tela = _abrir(contexto, valor)
+    situacao = json.loads(contexto.eval(f"JSON.stringify(Rede.situacao({json.dumps(valor)}, servicosRedeDF))"))
+    assert tela["cartoes"] == len(servicos) and not tela["avisoOculto"]
+    aluguel = _aluguel_social(contexto, valor)
+    if valor == FORA_DO_DF:
+        assert "mora fora do Distrito Federal" in tela["aviso"] and 'href="tel:180"' in tela["aviso"]
+        assert "Plantão 24 horas" in tela["primeiro"]
+        assert aluguel == "nao_aplicavel"
+    elif situacao["caso"] == "sem_ra":
+        assert "Escolha sua RA para ver primeiro os locais mais próximos" in tela["aviso"]
+        assert "Plantão 24 horas" in tela["primeiro"]
+        # "Outra RA do DF" continua contando como morar no DF; sem resposta, faltam informações.
+        assert aluguel == ("provavel" if valor == "Outra RA do DF" else "faltam_informacoes")
+    elif situacao["caso"] == "ra_com_servico":
+        assert f"Região selecionada: {valor}</strong> — No topo, {situacao['proprios']} unidade(s) em {valor}" in tela["aviso"]
+        assert f"Na sua Região Administrativa" in tela["primeiro"]
+        assert tela["filtro"] == valor  # o filtro abre na RA do perfil
+        assert aluguel == "provavel"
+    else:
+        assert situacao["caso"] == "ra_sem_servico"
+        assert f"Não há unidade em {valor}. No topo," in tela["aviso"]
+        if situacao["raOrdenacao"] != valor:
+            assert f"as de {situacao['raOrdenacao']} e das RAs vizinhas" in tela["aviso"]
+        assert f"Perto de {valor} (" in tela["primeiro"]
+        assert aluguel == "provavel"
+
+
+def test_filtro_escolhido_vale_mais_que_o_perfil(tela_da_rede):
+    contexto, _ = tela_da_rede
+    tela = _abrir(contexto, FORA_DO_DF, "Água Quente")
+    assert "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs vizinhas" in tela["aviso"]
+    assert "Perto de Água Quente (Recanto das Emas)" in tela["primeiro"]
+    # "Todas" no filtro volta para o perfil.
+    tela = _abrir(contexto, FORA_DO_DF, "todas")
+    assert "mora fora do Distrito Federal" in tela["aviso"]
+
+
+def test_varjao_ve_o_proprio_servico_primeiro_na_tela(tela_da_rede):
+    contexto, _ = tela_da_rede
+    tela = _abrir(contexto, "Varjão")
+    assert "Na sua Região Administrativa (Varjão)" in tela["primeiro"]

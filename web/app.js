@@ -841,6 +841,37 @@ function ordenarLocaisSemRede(servicos, raAlvo, tipo) {
     });
 }
 
+function situacaoSemRede(escolhida) {
+  // Só se web/rede.js não carregar: sem ordenação por vizinhas, só a RA escolhida e o fora do DF.
+  if (escolhida === "Moro fora do Distrito Federal") return { caso: "fora_do_df", ra: null, vizinhas: [] };
+  if (!escolhida || RAS_SEM_LOCAL.includes(escolhida)) return { caso: "sem_ra", ra: null, vizinhas: [] };
+  return { caso: "ra_com_servico", ra: escolhida, raOrdenacao: escolhida, vizinhas: [], proprios: 0 };
+}
+
+function textoDoAvisoDaRede(situacao) {
+  const vizinhas = situacao.vizinhas.length ? ` (${situacao.vizinhas.slice(0, 3).join(", ")})` : "";
+  if (situacao.caso === "fora_do_df") {
+    // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
+    return (
+      "<strong>Você informou que mora fora do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
+      'Para orientação em qualquer lugar do Brasil, ligue <a href="tel:180">180</a> (gratuito, 24 horas).'
+    );
+  }
+  if (situacao.caso === "sem_ra") {
+    return "<strong>Escolha sua RA para ver primeiro os locais mais próximos.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
+  }
+  const ra = situacao.ra;
+  if (situacao.caso === "ra_com_servico") {
+    return `<strong>Região selecionada: ${ra}</strong> — No topo, ${situacao.proprios} unidade(s) em ${ra}. Depois, as das RAs vizinhas e as demais do DF.`;
+  }
+  // Sem serviço na própria RA: a lista começa pela RA de ordenação (ex.: Água Quente -> Recanto das Emas).
+  const topo =
+    situacao.raOrdenacao && situacao.raOrdenacao !== ra
+      ? `as de ${situacao.raOrdenacao} e das RAs vizinhas${vizinhas}`
+      : `as das RAs mais próximas${vizinhas}`;
+  return `<strong>Região selecionada: ${ra}</strong> — Não há unidade em ${ra}. No topo, ${topo}; depois, as demais do DF.`;
+}
+
 function renderizarLocais() {
   const selectRa = document.getElementById("filtro-ra");
   const selectTipo = document.getElementById("filtro-tipo");
@@ -868,8 +899,6 @@ function renderizarLocais() {
 
   const valorPerfil = String(perfilUsuario.ra || "").trim();
   const raPerfil = valorPerfil && !RAS_SEM_LOCAL.includes(valorPerfil) ? valorPerfil : "";
-  // O CEP saiu do formulário e desta tela em 01/12/2026 (s6-ajustes-perfil): fora do DF vem da opção do perfil.
-  const foraDoDF = valorPerfil === "Moro fora do Distrito Federal";
 
   // Se a usuária ainda não mexeu manualmente no select, seleciona a RA do perfil dela (se existir no select)
   if (!selectRa.dataset.escolhidoManual) {
@@ -878,39 +907,34 @@ function renderizarLocais() {
   }
 
   const tipoFiltro = selectTipo.value || "todos";
-  const raAlvo = selectRa.value !== "todas" ? selectRa.value : raPerfil;
-
-  const temRede = typeof Rede !== "undefined" && typeof Rede.ordenar === "function";
-
   const tipo = tipoFiltro === "todos" ? null : tipoFiltro;
+  const temRede = typeof Rede !== "undefined" && typeof Rede.situacao === "function";
+  // A RA escolhida no filtro vale mais que a do perfil; "Todas" volta para o perfil.
+  // O CEP saiu do formulário e desta tela em 01/12/2026 (s6-ajustes-perfil): fora do DF vem da opção do perfil.
+  const escolhida = selectRa.value !== "todas" ? selectRa.value : valorPerfil;
+  const doTipo = servicosRedeDF.filter((s) => !tipo || s.tipo === tipo);
+  const situacao = temRede ? Rede.situacao(escolhida, doTipo) : situacaoSemRede(escolhida);
+  const raAlvo = situacao.ra || "";
+
   const filtrados = temRede
     ? Rede.ordenar(servicosRedeDF, { ra: raAlvo || null, tipo: tipo })
     : ordenarLocaisSemRede(servicosRedeDF, raAlvo, tipo);
-  const vizinhas = temRede && raAlvo ? Rede.VIZINHAS[raAlvo] || [] : [];
 
+  // "mesma": serviço na RA dela. "vizinha": na RA de ordenação, numa que ordena como ela ou numa vizinha.
   function grupo(s) {
     if (!raAlvo) return "";
-    const raDoSite = temRede && Rede.RA_ORDENACAO[s.ra] ? Rede.RA_ORDENACAO[s.ra] : s.ra;
-    if (s.ra === raAlvo || raDoSite === raAlvo) return "mesma";
-    if (vizinhas.includes(raDoSite)) return "vizinha";
+    const nome = temRede ? Rede.nomeNoSite(s.ra) : s.ra;
+    if (nome === raAlvo) return "mesma";
+    if (!temRede) return "";
+    const doSite = Rede.raDoSite(s.ra);
+    if (doSite === situacao.raOrdenacao || situacao.vizinhas.includes(doSite)) return "vizinha";
     return "";
   }
 
   if (avisoRa) {
+    // Tabela "Avisos da tela de rede" do design da s6-ajustes-perfil (tarefa 2.3).
     avisoRa.hidden = false;
-    if (foraDoDF && !raAlvo) {
-      // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
-      avisoRa.innerHTML =
-        "<strong>Você informou que mora fora do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
-        'Para orientação em qualquer lugar do Brasil, ligue <a href="tel:180">180</a> (gratuito, 24 horas).';
-    } else if (raAlvo) {
-      const naRegiao = filtrados.filter((s) => grupo(s) === "mesma").length;
-      avisoRa.innerHTML = naRegiao
-        ? `<strong>Região selecionada: ${raAlvo}</strong> — No topo, ${naRegiao} unidade(s) em ${raAlvo} ou na mesma região. Depois, as das RAs vizinhas e as demais do DF.`
-        : `<strong>Região selecionada: ${raAlvo}</strong> — Não há unidade desta lista em ${raAlvo}. No topo, as das RAs vizinhas${vizinhas.length ? ` (${vizinhas.slice(0, 3).join(", ")})` : ""}; depois, as demais do DF.`;
-    } else {
-      avisoRa.hidden = true;
-    }
+    avisoRa.innerHTML = textoDoAvisoDaRede(situacao);
   }
 
   container.replaceChildren();

@@ -2,6 +2,7 @@
 
 Faixas, CEPs e serviços são fictícios ou públicos (faixas dos Correios); nenhum dado de usuária.
 """
+import csv
 import json
 import re
 import unicodedata
@@ -269,3 +270,85 @@ def test_sem_lookbehind_para_safari_antigo():
 )
 def test_caractere_antes_do_cep_fica(js, texto, limpo):
     assert chamar(js, f"Rede.tirarCep({json.dumps(texto)}, FAIXAS)")["texto"] == limpo
+
+
+# --- Matriz das opções de RA na tela de serviços (s6-ajustes-perfil, tarefa 2.3) ---------------------
+# As 37 RAs, "Moro fora do Distrito Federal", "Prefiro não informar" e o valor antigo "Outra RA do DF",
+# com os serviços reais de dados/rede_protecao_df.csv. Para cada uma: o caso da tela, a RA de ordenação
+# e o primeiro serviço da lista. O aviso e os benefícios ficam em tests/test_pwa.py.
+
+
+SERVICOS_REAIS = list(csv.DictReader((RAIZ / "dados" / "rede_protecao_df.csv").open(encoding="utf-8")))
+FORA_DO_DF = "Moro fora do Distrito Federal"
+OPCOES_DE_RA = RAS_DF + [FORA_DO_DF, "Prefiro não informar", "Outra RA do DF"]
+
+
+def nome_no_site(ra):
+    return "Estrutural (SCIA)" if ra == "SCIA/Estrutural" else ra
+
+
+RAS_COM_SERVICO_PROPRIO = {nome_no_site(s["ra"]) for s in SERVICOS_REAIS}
+
+
+def test_matriz_tem_as_40_opcoes():
+    assert len(RAS_DF) == 37 and len(OPCOES_DE_RA) == 40 and len(set(OPCOES_DE_RA)) == 40
+
+
+@pytest.mark.parametrize("opcao", OPCOES_DE_RA)
+def test_matriz_caso_ordenacao_e_primeiro_servico(js, opcao):
+    situacao = chamar(js, f"Rede.situacao({json.dumps(opcao)}, {json.dumps(SERVICOS_REAIS)})")
+    lista = chamar(js, f"Rede.ordenar({json.dumps(SERVICOS_REAIS)}, {{ra: {json.dumps(situacao['ra'])}}})")
+    primeiro = lista[0]
+    assert len(lista) == len(SERVICOS_REAIS)
+    if opcao == FORA_DO_DF:
+        assert situacao["caso"] == "fora_do_df" and situacao["ra"] is None
+    elif opcao not in RAS_DF:  # "Prefiro não informar" e o valor antigo "Outra RA do DF"
+        assert situacao["caso"] == "sem_ra" and situacao["ra"] is None
+    if situacao["ra"] is None:
+        # Sem RA: os plantões 24 horas primeiro.
+        assert "24 horas" in primeiro["horario"], primeiro["nome"]
+        return
+    assert situacao["raOrdenacao"] == chamar(js, f"Rede.raDoSite({json.dumps(opcao)})") in RAS_COM_VIZINHAS
+    if opcao in RAS_COM_SERVICO_PROPRIO:
+        # Com serviço na própria RA: ele vem primeiro, mesmo quando a RA ordena como outra (ex.: Varjão).
+        assert situacao["caso"] == "ra_com_servico"
+        assert nome_no_site(primeiro["ra"]) == opcao, primeiro["nome"]
+    else:
+        # Sem serviço próprio (ex.: Água Quente): começa pela RA de ordenação ou, se ela não tiver, pelas vizinhas.
+        assert situacao["caso"] == "ra_sem_servico"
+        doSite = chamar(js, f"Rede.raDoSite({json.dumps(primeiro['ra'])})")
+        assert doSite == situacao["raOrdenacao"] or doSite in situacao["vizinhas"], primeiro["nome"]
+
+
+@pytest.mark.parametrize(
+    "opcao, caso, ordenacao",
+    [
+        ("Ceilândia", "ra_com_servico", "Ceilândia"),
+        ("Varjão", "ra_com_servico", "Plano Piloto"),
+        ("Estrutural (SCIA)", "ra_com_servico", "Estrutural (SCIA)"),
+        ("Água Quente", "ra_sem_servico", "Recanto das Emas"),
+        ("Águas Claras", "ra_sem_servico", "Águas Claras"),
+        ("26 de Setembro", "ra_sem_servico", "Taguatinga"),
+    ],
+)
+def test_casos_conhecidos(js, opcao, caso, ordenacao):
+    situacao = chamar(js, f"Rede.situacao({json.dumps(opcao)}, {json.dumps(SERVICOS_REAIS)})")
+    assert (situacao["caso"], situacao["raOrdenacao"]) == (caso, ordenacao)
+
+
+def test_varjao_ve_o_proprio_cras_antes_do_plano_piloto(js):
+    # Antes da 2.3, o CRAS do Varjão vinha depois das 12 unidades do Plano Piloto, a RA de ordenação.
+    lista = chamar(js, f"Rede.ordenar({json.dumps(SERVICOS_REAIS)}, {{ra: 'Varjão'}})")
+    assert lista[0]["ra"] == "Varjão" and lista[1]["ra"] == "Plano Piloto"
+
+
+def test_situacao_depende_do_tipo_filtrado(js):
+    # Com o filtro de tipo, "com serviço" vale para o que a tela mostra.
+    so_deam = [s for s in SERVICOS_REAIS if s["tipo"] == "DEAM"]
+    sem_deam_no_varjao = chamar(js, f"Rede.situacao('Varjão', {json.dumps(so_deam)})")
+    assert sem_deam_no_varjao["caso"] == "ra_sem_servico"
+
+
+@pytest.mark.parametrize("valor", ["", None, "  ", "Prefiro não informar", "Outra RA do DF", "Bairro Inventado", "SCIA/Estrutural"])
+def test_valores_sem_ra(js, valor):
+    assert chamar(js, f"Rede.situacao({json.dumps(valor)}, [])")["caso"] == "sem_ra"
