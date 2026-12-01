@@ -238,3 +238,16 @@ def test_direito_continua_quando_ha_regra_ou_marca(texto, beneficio):
 def test_instrucao_traz_exemplos_dos_dois_tipos():
     assert "\"tenho direito ao bolsa família?\" é direito" in INSTRUCOES_CLASSIFICACAO
     assert "\"o governo ajuda quando nasce um bebê?\"" in INSTRUCOES_CLASSIFICACAO
+
+
+
+def test_instrucoes_cobrem_os_casos_da_issue_202():
+    # Rodada de latência de 01/12: a dv-002 foi recusada como fora do tema, a dv-015 (o que é o Fonar) foi
+    # para a triagem e a bd-016 (requisito do Aluguel Social do DF) foi para o jurídico. Com estas frases,
+    # o DeepSeek acertou 39 de 39 classificações (13 perguntas x 3), contra 33 de 39 sem elas, e as 11
+    # perguntas fora do tema conferidas continuaram fora do tema (design da s6-producao).
+    assert "mesmo sem perguntar nada" in INSTRUCOES_CLASSIFICACAO
+    assert "nunca fora_do_tema" in INSTRUCOES_CLASSIFICACAO
+    assert "Formulário Nacional de Avaliação de Risco" in INSTRUCOES_CLASSIFICACAO
+    assert "O que é preciso para pedir um benefício é beneficios" in INSTRUCOES_CLASSIFICACAO
+    assert "ou quer fazer a avaliação de risco" in INSTRUCOES_CLASSIFICACAO
