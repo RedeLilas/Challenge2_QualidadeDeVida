@@ -419,17 +419,20 @@ def _funcao_js(codigo: str, nome: str) -> str:
     return codigo[inicio : codigo.index("\n}\n", inicio) + 3]
 
 
-def test_tela_onde_buscar_ajuda_usa_rede_e_nao_manda_cep(cliente):
+def test_tela_onde_buscar_ajuda_usa_rede_sem_pedir_cep(cliente):
+    # s6-ajustes-perfil, tarefa 2.2: o CEP saiu do formulário e da tela de serviços; fica só na conversa.
     codigo = cliente.get("/app.js").text
     assert "RA_PROXIMAS" not in codigo
     assert "Rede.ordenar(servicosRedeDF" in codigo
-    assert "Rede.cepParaRa(cep, faixasCepDF)" in codigo
-    # Os únicos fetch da tela de serviços são GET sem parâmetros; nenhum leva o CEP.
+    assert "Rede.cepParaRa" not in codigo
+    assert "filtro-cep" not in codigo and "wizard-cep" not in codigo
+    # Os únicos fetch são GET sem parâmetros; nenhum leva o CEP. As faixas ficam para a conversa.
     for chamada in re.findall(r"fetch\(([^)]*)\)", codigo):
         assert "cep" not in chamada.lower() or chamada.strip() == "ROTA_CEP"
     assert 'const ROTA_CEP = "/cep-ra";' in codigo
     html = cliente.get("/").text
-    assert 'id="filtro-cep"' in html and 'value="CRAS"' in html
+    assert 'id="filtro-cep"' not in html and 'value="CRAS"' in html
+    assert "CEP" not in html[html.index('id="filtro-ra"') : html.index('id="places-list"')]
 
 
 def test_cep_sai_do_texto_antes_do_pedido(cliente):
@@ -645,3 +648,21 @@ def test_scripts_da_pagina_carregam_sem_erro_e_sem_pedir_o_microfone(cliente):
         contexto.eval((RAIZ / "web" / nome).read_text(encoding="utf-8"))
     assert contexto.eval("pedidosDeMicrofone") == 0
     assert contexto.eval("Gravacao.gravando()") is False
+
+
+def test_etapa_localizacao_usa_select_nativo_e_botoes_especiais(cliente):
+    # s6-ajustes-perfil, tarefa 2.2: as 37 RAs num select com rótulo; "Moro fora do DF" e "Prefiro não
+    # informar" continuam como botões; a caixa de CEP do formulário saiu.
+    codigo = cliente.get("/app.js").text
+    corpo = _funcao_js(codigo, "renderizarWizard")
+    assert 'etapa.tipo === "select_E_opcoes"' in corpo
+    assert 'select.id = "wizard-select-ra"' in corpo and 'rotulo.htmlFor = "wizard-select-ra"' in corpo
+    assert "if (opcoesDoSelect.includes(opcao)) return;" in corpo
+    assert "cep" not in corpo.lower()
+
+
+def test_rede_mostra_ligue_180_para_quem_mora_fora_do_df(cliente):
+    codigo = cliente.get("/app.js").text
+    corpo = _funcao_js(codigo, "renderizarLocais")
+    assert 'valorPerfil === "Moro fora do Distrito Federal"' in corpo
+    assert 'href="tel:180"' in corpo and "só serviços do DF" in corpo

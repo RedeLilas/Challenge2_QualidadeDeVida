@@ -1462,6 +1462,11 @@ a {
   color: #2c223e;
 }
 
+/* Etapa "Localização" do formulário: o select das RAs fica entre o texto de ajuda e os botões especiais. */
+.wizard-select {
+  margin: 14px 0 12px;
+}
+
 .places-grid {
   margin-top: 18px;
   display: grid;
