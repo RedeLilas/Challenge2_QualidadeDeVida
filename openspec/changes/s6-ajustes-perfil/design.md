@@ -17,7 +17,7 @@
 ## Goals / Non-Goals
 
 **Goals:**
-- Uma lista de RAs só, usada pelo formulário e pelo filtro, com as 35 RAs ordenáveis.
+- Uma lista de RAs só, usada pelo formulário e pelo filtro, com as 37 RAs ordenáveis.
 - Aviso claro em todo caso sem RA ou fora do DF.
 - Uma fonte só para as respostas dos benefícios: o perfil.
 - Perfis já salvos continuam funcionando, sem pedir o formulário de novo.
@@ -45,27 +45,27 @@
 
 **Alternativas** (decisão de 01/12): API externa (ViaCEP/BrasilAPI) foi descartada porque o CEP sairia do aparelho, contra a decisão de 17/11, e ainda exigiria uma tabela bairro → RA. Tabela local por prefixo foi descartada porque não há fonte oficial (consulta de 17/11). Manter o campo foi descartado porque ele não muda nada que a lista de RAs já não faça.
 
-### Lista de RAs: uma lista de 35 em `web/dados.js`
-- `DadosRedeLilas.RAS_DF` passa a ter as 35 RAs, em ordem alfabética, com os nomes que `web/rede.js` usa (ex.: "Estrutural (SCIA)"). A lista registra a fonte (lista oficial de RAs do GDF/IPEDF) e a data, conferidas na tarefa 2.1. A etapa "Localização" e o filtro da rede usam essa lista.
-- O formulário usa um `select` nativo para as 35 RAs, que funciona bem com o teclado do celular e com leitor de tela. "Moro fora do DF" e "Prefiro não informar" ficam como botões abaixo do select.
+### Lista de RAs: uma lista de 37 em `web/dados.js`
+- `DadosRedeLilas.RAS_DF` passa a ter as 37 RAs, em ordem alfabética, com os nomes que `web/rede.js` usa (ex.: "Estrutural (SCIA)"). A lista registra a fonte e a data conferidas na tarefa 2.1 (seção "Lista oficial das RAs"). A etapa "Localização" e o filtro da rede usam essa lista.
+- O formulário usa um `select` nativo para as 37 RAs, que funciona bem com o teclado do celular e com leitor de tela. "Moro fora do DF" e "Prefiro não informar" ficam como botões abaixo do select.
 - "Outra RA do DF" sai da lista. No perfil antigo, `Rede.raDoSite` já devolve `null` para esse valor (tela de rede sem RA). Nos benefícios, `lerMoradiaDF` já devolve `true` (DF). Nenhuma conversão é necessária, e a tarefa 2.3 cobre esse caso com teste.
 - O texto salvo da opção de fora do DF continua "Moro fora do Distrito Federal", para não quebrar perfis salvos nem `Perfil.paraAvaliacaoBeneficios`.
 - `raValida` (`web/conversa.js`) continua tratando "Outra RA do DF" como sem RA, por causa dos perfis antigos.
 
 **Alternativa:** campo de busca com autocompletar. Foi descartado porque é mais código e mais risco de acessibilidade do que um `select` nativo.
 
-### RAs na conversa e no servidor: as mesmas 35
+### RAs na conversa e no servidor: as mesmas 37
 `RAS_DF` não é usada só pelo formulário. Três lugares dependem dela, e os testes exigem que as listas sejam iguais:
 - `RAS_DO_SITE` em `app/orquestrador.py`: as RAs que o LLM pode devolver em `campos.ra`, citadas nas instruções de classificação (`tests/test_orquestrar_contrato.py`, `tests/test_classificacao_llm.py`).
 - `ras` em `regras/roteamento.json`: os padrões de texto de cada RA na decisão por regra (`tests/test_roteamento_regra.py`).
 - A resposta local da conversa em `web/dados.js`, que procura o nome da RA no texto.
 
-As três passam a ter as 35 RAs. `Rede.ordenar` já traduz cada uma para a RA de ordenação, e "moro em Água Quente" escrito no chat passa a ser reconhecido. Regras para os nomes:
+As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de ordenação, e "moro em Água Quente" escrito no chat passa a ser reconhecido. Regras para os nomes:
 - **Nome mais longo primeiro.** "Riacho Fundo II" é procurado antes de "Riacho Fundo", e "Sobradinho II" antes de "Sobradinho". Na resposta local, a busca percorre as RAs da maior para a menor. No `roteamento.json`, o padrão da RA curta exclui o sufixo, como o de Sobradinho já faz (`(?! ?(ii|2)\b)`).
-- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul", "Lago Norte", "Estrutural" e "Gama") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente", "violência estrutural" e "uma gama de serviços" não podem virar RA. "Estrutural" e "Gama" já são reconhecidos sem pista no `roteamento.json` de hoje, e esta mudança corrige isso. O efeito de um erro é pequeno: só muda a ordem da lista de serviços.
+- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul", "Lago Norte", "Estrutural", "Gama" e "26 de Setembro") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente", "violência estrutural" e "uma gama de serviços" não podem virar RA. "Estrutural" e "Gama" já são reconhecidos sem pista no `roteamento.json` de hoje, e esta mudança corrige isso. O efeito de um erro é pequeno: só muda a ordem da lista de serviços.
 - Um teste com frases fictícias cobre cada um desses casos.
 
-**Alternativa:** manter o servidor com 17 RAs e só o formulário com 35. Foi descartada porque o chat não reconheceria as 18 RAs novas, e a regra de lista igual nos testes teria de ser quebrada.
+**Alternativa:** manter o servidor com 17 RAs e só o formulário com 37. Foi descartada porque o chat não reconheceria as 20 RAs novas, e a regra de lista igual nos testes teria de ser quebrada.
 
 ### Avisos da tela de rede
 | Situação | Aviso | Ordem |
@@ -94,13 +94,69 @@ As três passam a ter as 35 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 ### Privacidade das etapas novas
 Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas novas ficam no mesmo `localStorage` neutro do perfil, com "Prefiro não informar", e saem com "Apagar dados" e com a saída rápida. Nunca vão ao servidor nem ao LLM: `normalizarPerfilParaBeneficios` roda só no navegador, e o envio da conversa não leva o perfil. A tarefa 3.3 cobre isso com teste.
 
+## Lista oficial das RAs (tarefa 2.1, 01/12/2026)
+
+**Achado:** o DF tem **37** RAs, e não 35. As RAs XXXVI (26 de Setembro) e XXXVII (Ponte Alta) foram criadas pelas Leis Distritais 7.918 e 7.917, de 03/07/2026, publicadas no DODF nº 67, edição extra A, de 03/07/2026 (https://www.sinj.df.gov.br/sinj/TextoArquivoDiario.aspx?id_file=b6bd66f2-c0f5-3e98-bb04-23d54c2d34f6). A RA de ordenação dessas duas não vem do mapa do IPEDF de 17/11, que é anterior a elas. Ela vem da Administração Regional que transfere o acervo para a RA nova, segundo cada lei: o Gama para Ponte Alta (art. 2º da Lei 7.917) e Vicente Pires para 26 de Setembro (art. 3º da Lei 7.918). Vicente Pires já ordena como Taguatinga.
+
+**Fontes e conferência** (consultadas em 01/12/2026):
+- RAs XXXVI e XXXVII: texto das leis no DODF nº 67, acima.
+- RAs XXXIV (Arapoanga) e XXXV (Água Quente): Leis Distritais 7.190 e 7.191, de 21/12/2022, citadas em notícias do Correio Braziliense e do Jornal de Brasília de 12/2022. O DODF não foi consultado.
+- RAs I a XXXIII: números, nomes e leis da "Lista de regiões administrativas do Distrito Federal" (Wikipedia em português), sem consulta à lei de cada uma. Os nomes batem com os 35 de `web/rede.js`, conferidos em 17/11 no mapa do IPEDF.
+- A busca de 01/12 não achou uma página oficial do GDF ou do IPEDF com a lista das 37 em texto: a página da PDAD-A 2024 é um aplicativo sem texto, e o relatório ISU/DF do IPEDF não tem texto extraível. Se a equipe quiser a fonte primária de cada RA, o caminho é o SINJ-DF, lei por lei.
+
+**Diferença de nome:** a RA XXV se chama oficialmente "SCIA". O site usa "Estrutural (SCIA)", e o `rede.js` já aceita "SCIA/Estrutural" como apelido. O site mantém "Estrutural (SCIA)", porque é o nome que as moradoras usam. Os demais nomes são iguais.
+
+| Nº | RA (nome oficial) | Nome no site | Ordena como | Origem da ordenação | Lei de criação |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| I | Plano Piloto | Plano Piloto | Plano Piloto | própria (`VIZINHAS`) | Lei 4.545/1964 |
+| II | Gama | Gama | Gama | própria | Lei 4.545/1964 |
+| III | Taguatinga | Taguatinga | Taguatinga | própria | Lei 4.545/1964 |
+| IV | Brazlândia | Brazlândia | Brazlândia | própria | Lei 4.545/1964 |
+| V | Sobradinho | Sobradinho | Sobradinho | própria | Lei 4.545/1964 |
+| VI | Planaltina | Planaltina | Planaltina | própria | Lei 4.545/1964 |
+| VII | Paranoá | Paranoá | Paranoá | própria | Lei 4.545/1964 |
+| VIII | Núcleo Bandeirante | Núcleo Bandeirante | Núcleo Bandeirante | própria | Lei 4.545/1964 |
+| IX | Ceilândia | Ceilândia | Ceilândia | própria | Lei 49/1989 |
+| X | Guará | Guará | Guará | própria | Lei 49/1989 |
+| XI | Cruzeiro | Cruzeiro | Plano Piloto | `RA_ORDENACAO` | Lei 49/1989 |
+| XII | Samambaia | Samambaia | Samambaia | própria | Lei 49/1989 |
+| XIII | Santa Maria | Santa Maria | Santa Maria | própria | Lei 348/1992 |
+| XIV | São Sebastião | São Sebastião | São Sebastião | própria | Lei 467/1993 |
+| XV | Recanto das Emas | Recanto das Emas | Recanto das Emas | própria | Lei 510/1993 |
+| XVI | Lago Sul | Lago Sul | Plano Piloto | `RA_ORDENACAO` | Lei 643/1994 |
+| XVII | Riacho Fundo | Riacho Fundo | Núcleo Bandeirante | `RA_ORDENACAO` | Lei 620/1993 |
+| XVIII | Lago Norte | Lago Norte | Plano Piloto | `RA_ORDENACAO` | Lei 641/1994 |
+| XIX | Candangolândia | Candangolândia | Núcleo Bandeirante | `RA_ORDENACAO` | Lei 658/1994 |
+| XX | Águas Claras | Águas Claras | Águas Claras | própria | Lei 3.153/2003 |
+| XXI | Riacho Fundo II | Riacho Fundo II | Recanto das Emas | `RA_ORDENACAO` | Lei 3.153/2003 |
+| XXII | Sudoeste/Octogonal | Sudoeste/Octogonal | Plano Piloto | `RA_ORDENACAO` | Lei 3.153/2003 |
+| XXIII | Varjão | Varjão | Plano Piloto | `RA_ORDENACAO` | Lei 3.153/2003 |
+| XXIV | Park Way | Park Way | Núcleo Bandeirante | `RA_ORDENACAO` | Lei 3.255/2003 |
+| XXV | SCIA | Estrutural (SCIA) | Estrutural (SCIA) | própria | Lei 3.315/2004 |
+| XXVI | Sobradinho II | Sobradinho II | Sobradinho | `RA_ORDENACAO` | Lei 3.314/2004 |
+| XXVII | Jardim Botânico | Jardim Botânico | São Sebastião | `RA_ORDENACAO` | Lei 3.435/2004 |
+| XXVIII | Itapoã | Itapoã | Itapoã | própria | Lei 3.527/2005 |
+| XXIX | SIA | SIA | Guará | `RA_ORDENACAO` | Lei 3.618/2005 |
+| XXX | Vicente Pires | Vicente Pires | Taguatinga | `RA_ORDENACAO` | Lei 4.327/2009 |
+| XXXI | Fercal | Fercal | Sobradinho | `RA_ORDENACAO` | Lei 4.745/2012 |
+| XXXII | Sol Nascente/Pôr do Sol | Sol Nascente/Pôr do Sol | Ceilândia | `RA_ORDENACAO` | Lei 6.359/2019 |
+| XXXIII | Arniqueira | Arniqueira | Águas Claras | `RA_ORDENACAO` | Lei 6.391/2019 |
+| XXXIV | Arapoanga | Arapoanga | Planaltina | `RA_ORDENACAO` | Lei 7.190/2022 |
+| XXXV | Água Quente | Água Quente | Recanto das Emas | `RA_ORDENACAO` | Lei 7.191/2022 |
+| XXXVI | 26 de Setembro | 26 de Setembro | Taguatinga | **nova** (acervo de Vicente Pires, Lei 7.918/2026, art. 3º) | Lei 7.918/2026 |
+| XXXVII | Ponte Alta | Ponte Alta | Gama | **nova** (acervo do Gama, Lei 7.917/2026, art. 2º) | Lei 7.917/2026 |
+
+Resultado: 17 RAs com ordenação própria, 18 já em `RA_ORDENACAO` e 2 a acrescentar na tarefa 2.2. Nenhuma RA oficial fica sem ordenação.
+
+**Pistas de lugar:** "26 de Setembro" também é uma data. Ela entra na lista de nomes que só contam como RA com uma pista de lugar antes ("moro no 26 de Setembro"), e "Ponte Alta" segue a regra geral.
+
 ## Risks / Trade-offs
 
 - [13 etapas deixam o formulário mais longo e podem baixar o SUS] → As etapas novas têm 3 ou 4 opções e não são obrigatórias para abrir Benefícios e Rede.
 - [Perfis antigos ficam com respostas ambíguas] → As conversões estão definidas acima, e cada caso tem teste. Na dúvida, o valor fica "não informado", e o benefício afetado mostra "faltam informações".
 - [Remover o cartão pode mudar resultados de elegibilidade] → A medição atual (`scripts/medir_s4.py`) chama `Beneficios.avaliar` com o perfil já convertido e não testa a conversão do formulário. Na tarefa 3.4, os campos que esta mudança mexe (moradia, deficiência, boletim, acompanhamento psicossocial e medida protetiva) entram como respostas do formulário e passam por `Perfil.paraAvaliacaoBeneficios` antes de `Beneficios.avaliar`, com o mesmo gabarito dos 80 casos. Renda, idade e número de pessoas ficam numéricos: a conversão já aceita número, e as faixas do formulário não representam os valores de limite de 17 dos 20 perfis. Uma queda abaixo de 90% bloqueia o merge.
 - [Nomes de RA que são palavras comuns geram RA falsa na conversa] → Pista de lugar obrigatória e teste com frases que não são RA.
-- [Lista de 35 RAs com nome diferente da lista do `rede.js`] → Um teste confere que toda RA da lista tem ordenação e que as duas telas usam a mesma lista.
+- [Lista de 37 RAs com nome diferente da lista do `rede.js`] → Um teste confere que toda RA da lista tem ordenação e que as duas telas usam a mesma lista.
 - [A remoção do CEP quebra testes antigos de CEP na tela de rede] → Esses testes são trocados pelos da matriz de RAs. Os testes de CEP na conversa continuam.
 
 ## Ordem de corte
