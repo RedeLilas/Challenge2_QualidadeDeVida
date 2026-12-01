@@ -8,7 +8,7 @@
 ## 2. Tempo de resposta (terça e quinta)
 
 - [x] 2.1 Criar `avaliacao/conjuntos/latencia.yaml` com 50 perguntas fictícias e `scripts/medir_latencia.py` como no design (3 aquecimentos descartados, mediana, p95 e máximo), com validação que reprova pergunta com risco; verificação: teste em `tests/` cobre o cálculo do p95, a validação do conjunto com uma frase de risco e o formato do arquivo de resultado, e uma rodada de ensaio com 5 perguntas contra o servidor local termina (terça) **(feito em 01/12: 29 testes em `tests/test_medir_latencia.py`; ensaio com 5 perguntas no servidor local, sem falha, registrado no design)**
-- [ ] 2.2 Rodar a medição oficial contra a URL publicada e medir o tempo de exibição em 10 perguntas com Playwright, como no design; verificação: `avaliacao/rodadas/s6-latencia-<data>/resultado.json` tem todos os campos da spec, e o design registra o p95 e se a meta de 10 s foi atingida (quinta)
+- [x] 2.2 Rodar a medição oficial contra a URL publicada e medir o tempo de exibição em 10 perguntas com Playwright, como no design; verificação: `avaliacao/rodadas/s6-latencia-<data>/resultado.json` tem todos os campos da spec, e o design registra o p95 e se a meta de 10 s foi atingida (quinta) **(feito em 01/12: p95 3,68 s no HTTP e 4,31 s com a exibição, sem falhas; meta atingida)**
 
 ## 3. Tempo até o 190 no celular (quinta, 03/12)
 
