@@ -46,7 +46,7 @@
 **Alternativas** (decisão de 01/12): API externa (ViaCEP/BrasilAPI) foi descartada porque o CEP sairia do aparelho, contra a decisão de 17/11, e ainda exigiria uma tabela bairro → RA. Tabela local por prefixo foi descartada porque não há fonte oficial (consulta de 17/11). Manter o campo foi descartado porque ele não muda nada que a lista de RAs já não faça.
 
 ### Lista de RAs: uma lista de 37 em `web/dados.js`
-- `DadosRedeLilas.RAS_DF` passa a ter as 37 RAs, em ordem alfabética, com os nomes que `web/rede.js` usa (ex.: "Estrutural (SCIA)"). A lista registra a fonte e a data conferidas na tarefa 2.1 (seção "Lista oficial das RAs"). A etapa "Localização" e o filtro da rede usam essa lista.
+- `DadosRedeLilas.RAS_DF` passa a ter as 37 RAs em ordem alfabética pelo nome por extenso, com os nomes que `web/rede.js` usa (ex.: "Estrutural (SCIA)"). A lista registra a fonte e a data conferidas na tarefa 2.1 (seção "Lista oficial das RAs"). A etapa "Localização" e o filtro da rede usam essa lista.
 - O formulário usa um `select` nativo para as 37 RAs, que funciona bem com o teclado do celular e com leitor de tela. "Moro fora do DF" e "Prefiro não informar" ficam como botões abaixo do select.
 - "Outra RA do DF" sai da lista. No perfil antigo, `Rede.raDoSite` já devolve `null` para esse valor (tela de rede sem RA). Nos benefícios, `lerMoradiaDF` já devolve `true` (DF). Nenhuma conversão é necessária, e a tarefa 2.3 cobre esse caso com teste.
 - O texto salvo da opção de fora do DF continua "Moro fora do Distrito Federal", para não quebrar perfis salvos nem `Perfil.paraAvaliacaoBeneficios`.
@@ -62,7 +62,7 @@
 
 As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de ordenação, e "moro em Água Quente" escrito no chat passa a ser reconhecido. Regras para os nomes:
 - **Nome mais longo primeiro.** "Riacho Fundo II" é procurado antes de "Riacho Fundo", e "Sobradinho II" antes de "Sobradinho". Na resposta local, a busca percorre as RAs da maior para a menor. No `roteamento.json`, o padrão da RA curta exclui o sufixo, como o de Sobradinho já faz (`(?! ?(ii|2)\b)`).
-- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul", "Lago Norte", "Estrutural", "Gama" e "26 de Setembro") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente", "violência estrutural" e "uma gama de serviços" não podem virar RA. "Estrutural" e "Gama" já são reconhecidos sem pista no `roteamento.json` de hoje, e esta mudança corrige isso. O efeito de um erro é pequeno: só muda a ordem da lista de serviços.
+- **Nomes que também são palavras comuns** ("Água Quente", "Cruzeiro", "Jardim Botânico", "SIA", "Lago Sul", "Lago Norte", "Estrutural", "Gama", "26 de Setembro" e "Ponte Alta") só contam como RA com uma pista de lugar antes: "moro no/na/em", "sou do/da" ou "perto do/da". "Preciso de água quente", "violência estrutural" e "uma gama de serviços" não podem virar RA. "Estrutural" e "Gama" já são reconhecidos sem pista no `roteamento.json` de hoje, e esta mudança corrige isso. O efeito de um erro é pequeno: só muda a ordem da lista de serviços.
 - Um teste com frases fictícias cobre cada um desses casos.
 
 **Alternativa:** manter o servidor com 17 RAs e só o formulário com 37. Foi descartada porque o chat não reconheceria as 20 RAs novas, e a regra de lista igual nos testes teria de ser quebrada.
@@ -99,10 +99,10 @@ Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas 
 **Achado:** o DF tem **37** RAs, e não 35. As RAs XXXVI (26 de Setembro) e XXXVII (Ponte Alta) foram criadas pelas Leis Distritais 7.918 e 7.917, de 03/07/2026, publicadas no DODF nº 67, edição extra A, de 03/07/2026 (https://www.sinj.df.gov.br/sinj/TextoArquivoDiario.aspx?id_file=b6bd66f2-c0f5-3e98-bb04-23d54c2d34f6). A RA de ordenação dessas duas não vem do mapa do IPEDF de 17/11, que é anterior a elas. Ela vem da Administração Regional que transfere o acervo para a RA nova, segundo cada lei: o Gama para Ponte Alta (art. 2º da Lei 7.917) e Vicente Pires para 26 de Setembro (art. 3º da Lei 7.918). Vicente Pires já ordena como Taguatinga.
 
 **Fontes e conferência** (consultadas em 01/12/2026):
-- RAs XXXVI e XXXVII: texto das leis no DODF nº 67, acima.
-- RAs XXXIV (Arapoanga) e XXXV (Água Quente): Leis Distritais 7.190 e 7.191, de 21/12/2022, citadas em notícias do Correio Braziliense e do Jornal de Brasília de 12/2022. O DODF não foi consultado.
-- RAs I a XXXIII: números, nomes e leis da "Lista de regiões administrativas do Distrito Federal" (Wikipedia em português), sem consulta à lei de cada uma. Os nomes batem com os 35 de `web/rede.js`, conferidos em 17/11 no mapa do IPEDF.
-- A busca de 01/12 não achou uma página oficial do GDF ou do IPEDF com a lista das 37 em texto: a página da PDAD-A 2024 é um aplicativo sem texto, e o relatório ISU/DF do IPEDF não tem texto extraível. Se a equipe quiser a fonte primária de cada RA, o caminho é o SINJ-DF, lei por lei.
+- **RAs I a XXXI, fonte oficial:** "Regiões Administrativas do Distrito Federal – Proposta de Limites", das Secretarias de Estado de Gestão do Território e Habitação e das Cidades, publicado pela SEDUH (https://seduh.df.gov.br/documents/8133848/9860240/apresentacao_poligonais_ras.pdf). O documento traz número e nome de cada RA, de "RA I – Plano Piloto" a "RA XXXI – Fercal", e as leis por grupo: Lei 4.545/1964 (as 8 primeiras), Lei Distrital 49/1989 (Ceilândia, Guará, Cruzeiro e Samambaia), as criadas entre 1992 e 1994 e as 12 criadas a partir de 2003. O número de cada lei a partir de 1992 vem da Wikipedia.
+- **RAs XXXVI e XXXVII, fonte oficial:** texto das Leis 7.918 e 7.917 no DODF nº 67, acima.
+- **RAs XXXII a XXXV, sem fonte oficial conferida:** Sol Nascente/Pôr do Sol (Lei 6.359/2019), Arniqueira (Lei 6.391/2019), Arapoanga (Lei 7.190/2022) e Água Quente (Lei 7.191/2022) vêm da Wikipedia e de notícias do Correio Braziliense e do Jornal de Brasília. **Pendente:** conferir as quatro leis no SINJ-DF (tarefa 2.4).
+- A busca de 01/12 não achou uma página oficial do GDF ou do IPEDF com a lista das 37 em texto: a página da PDAD-A 2024 é um aplicativo sem texto, e o relatório ISU/DF do IPEDF não tem texto extraível.
 
 **Diferença de nome:** a RA XXV se chama oficialmente "SCIA". O site usa "Estrutural (SCIA)", e o `rede.js` já aceita "SCIA/Estrutural" como apelido. O site mantém "Estrutural (SCIA)", porque é o nome que as moradoras usam. Os demais nomes são iguais.
 
@@ -148,7 +148,9 @@ Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas 
 
 Resultado: 17 RAs com ordenação própria, 18 já em `RA_ORDENACAO` e 2 a acrescentar na tarefa 2.2. Nenhuma RA oficial fica sem ordenação.
 
-**Pistas de lugar:** "26 de Setembro" também é uma data. Ela entra na lista de nomes que só contam como RA com uma pista de lugar antes ("moro no 26 de Setembro"), e "Ponte Alta" segue a regra geral.
+**Pistas de lugar:** "26 de Setembro" também é uma data ("fui agredida no dia 26 de setembro"), e "ponte alta" aparece fora de endereço ("ameaçou me jogar de uma ponte alta"). As duas entram na lista de nomes que só contam como RA com uma pista de lugar antes.
+
+**Posição de "26 de Setembro" na lista:** a ordem alfabética comum (`localeCompare`, `sorted`) põe o número antes das letras, e "26 de Setembro" ficaria em primeiro lugar no select. A lista usa o nome por extenso ("Vinte e Seis de Setembro") para ordenar, e por isso "26 de Setembro" fica no fim, depois de "Vicente Pires". A busca por digitação do `select` nativo continua achando a opção ao digitar "2". A lista fica escrita na ordem final em `web/dados.js`, sem ordenação em tempo de execução, e um teste confere essa ordem.
 
 ## Risks / Trade-offs
 

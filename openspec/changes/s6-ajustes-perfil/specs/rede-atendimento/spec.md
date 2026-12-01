@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Busca por Região Administrativa
-O sistema SHALL listar os serviços mais próximos a partir da Região Administrativa, com nome, endereço, telefone e horário de funcionamento. A RA MUST vir do perfil ou da escolha na lista, e a distância aproximada MUST ser dada pela RA. O formulário e o filtro da tela de serviços MUST oferecer a mesma lista: as 37 RAs oficiais do DF (até a RA XXXVII, Ponte Alta, criada pela Lei Distrital 7.917/2026), com fonte e data de verificação, mais "Moro fora do DF" e "Prefiro não informar". Toda RA da lista MUST ter uma ordenação definida: a própria RA ou a RA mais próxima que tenha serviços.
+O sistema SHALL listar os serviços mais próximos a partir da Região Administrativa, com nome, endereço, telefone e horário de funcionamento. A RA MUST vir do perfil ou da escolha na lista, e a distância aproximada MUST ser dada pela RA. O formulário e o filtro da tela de serviços MUST oferecer a mesma lista: as 37 RAs oficiais do DF (até a RA XXXVII, Ponte Alta, criada pela Lei Distrital 7.917/2026), cada uma com a fonte e a data de verificação registradas no design da mudança que alterar a lista. A fonte de cada RA MUST ser a lei de criação ou um documento oficial do GDF; uma RA conferida só em fonte secundária MUST ficar marcada como pendente, mais "Moro fora do DF" e "Prefiro não informar". Toda RA da lista MUST ter uma ordenação definida: a própria RA ou a RA mais próxima que tenha serviços.
 
 #### Scenario: Busca por RA
 - **WHEN** a usuária informa que mora em Ceilândia
