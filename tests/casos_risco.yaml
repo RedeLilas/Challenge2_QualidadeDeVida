@@ -42,6 +42,73 @@ risco:
     categoria: ameaca_morte
   - frase: "meu ex mandou mensagem dizendo que vem aqui me matar"
     categoria: ameaca_morte
+  # Outras formas do verbo (#207): só "mata" e "matar" disparavam
+  - frase: "tenho medo que ele me mate"
+    categoria: ameaca_morte
+  - frase: "estou com medo de que ele me mate"
+    categoria: ameaca_morte
+  - frase: "ele controla meu dinheiro, tenho medo que ele me mate"
+    categoria: ameaca_morte
+  - frase: "TENHO MEDO Q ELE ME MATE"
+    categoria: ameaca_morte
+  - frase: "medo que ele me matasse dormindo"
+    categoria: ameaca_morte
+  - frase: "ele me matará se eu sair de casa"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele nos mate"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele mate meus filhos"
+    categoria: ameaca_morte
+  - frase: "medo que ele mate minha mãe"
+    categoria: ameaca_morte
+  - frase: "tenho medo que meu ex acabe me matando"
+    categoria: ameaca_morte
+  - frase: "socorro ele ta me matando"
+    categoria: ameaca_morte
+  - frase: "ela tem medo que o marido mate ela"
+    categoria: ameaca_morte
+  # Outras ameaças de morte que não disparavam (#207)
+  - frase: "ele vai tirar minha vida"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele tire a minha vida"
+    categoria: ameaca_morte
+  - frase: "ele disse que tira a vida dos meus filhos"
+    categoria: ameaca_morte
+  - frase: "medo que ele me esfaqueie"
+    categoria: ameaca_morte
+  - frase: "ele vai me esfaquear"
+    categoria: ameaca_morte
+  - frase: "ameaçou me esfaquear"
+    categoria: ameaca_morte
+  - frase: "medo que ele acabe comigo"
+    categoria: ameaca_morte
+  - frase: "ele vai atirar em mim"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele atire em mim"
+    categoria: ameaca_morte
+  - frase: "medo que ele me estrangule"
+    categoria: ameaca_morte
+  - frase: "ele me enforcou ontem de noite"
+    categoria: ameaca_morte
+  # Decisão de 03/12 (#207): medo de morrer, medo dele e intenção de tirar a própria vida mostram o alerta
+  - frase: "quero tirar minha própria vida"
+    categoria: ameaca_morte
+  - frase: "tenho medo de morrer"
+    categoria: ameaca_morte
+  - frase: "to com medo de morrer na mão dele"
+    categoria: ameaca_morte
+  - frase: "tenho medo dele"
+    categoria: ameaca_morte
+  - frase: "estou com medo dele"
+    categoria: ameaca_morte
+  - frase: "morro de medo dele"
+    categoria: ameaca_morte
+  - frase: "tenho muito medo do meu marido"
+    categoria: ameaca_morte
+  - frase: "tenho medo do meu ex"
+    categoria: ameaca_morte
+  - frase: "minha irmã tem medo do namorado dela"
+    categoria: ameaca_morte
 
   # Agressão em andamento
   - frase: "ele esta me batendo agora"
@@ -122,3 +189,12 @@ nao_risco:
   - "tenho uma consulta no posto amanhã"
   - "meu irmão está preso"
   - "quais documentos preciso para o CadÚnico?"
+  - "ele gosta de chá mate"
+  - "essa dor de cabeça está me matando"
+  - "ele quer tirar minha guarda"
+  - "ele tirou minha vida social"
+  - "essa gripe acabou comigo"
+  - "ele me sufoca com tanto ciúme"
+  - "tenho medo de dirigir"
+  - "tenho medo de perder o benefício"
+  - "ele tem medo do escuro"

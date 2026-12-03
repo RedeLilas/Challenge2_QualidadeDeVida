@@ -1,5 +1,5 @@
 {
-  "versao": "2026-11-05",
+  "versao": "2026-12-03",
   "descricao": "Regras de risco imediato (190). Os padrões são aplicados ao texto normalizado: minúsculas, sem acentos e com espaços colapsados. Usam só a sintaxe de expressão regular comum a Python e JavaScript: sem lookbehind, sem grupos nomeados e sem flags dentro do padrão. Na dúvida, a regra deve disparar: um alerta desnecessário custa pouco, um alerta perdido pode custar uma vida.",
   "categorias": {
     "arma": "Arma presente no momento",
@@ -41,16 +41,51 @@
     {
       "id": "me-mata",
       "categoria": "ameaca_morte",
-      "padrao": "\\bme (mata|matar|matah)\\b",
+      "padrao": "\\b(me|nos) (mata|matar|matah|mate|matem|matasse|matassem|matara|mataria)\\b",
       "exemplo": "ou eu fico ou ele me mata",
       "justificativa": "Ameaça de morte em primeira pessoa"
     },
     {
+      "id": "me-matando",
+      "categoria": "ameaca_morte",
+      "padrao": "\\b(ele|ela|acab\\w*)\\b.{0,20}\\b(me|nos) matando\\b",
+      "exemplo": "ele ta me matando",
+      "justificativa": "Pede quem mata ou 'acabe me matando', para 'essa dor está me matando' não disparar"
+    },
+    {
+      "id": "medo-que-mate",
+      "categoria": "ameaca_morte",
+      "padrao": "\\b(medo|receio|pavor|temo)\\b.*\\b(mate|matem|matasse|matassem)\\b",
+      "exemplo": "tenho medo que ele mate meus filhos",
+      "justificativa": "Medo de que ele mate outra pessoa; pede a palavra de medo, para 'chá mate' não disparar"
+    },
+    {
+      "id": "medo-de-morrer-ou-dele",
+      "categoria": "ameaca_morte",
+      "padrao": "\\bmedo (de morrer|del[ea]|d[oa] (meu |minha )?(ex|marido|esposo|esposa|companheir[oa]|namorad[oa]|noiv[oa]|parceir[oa]|pai|padrasto))\\b",
+      "exemplo": "tenho medo dele",
+      "justificativa": "Decisão de 03/12/2026 (#207): medo de morrer ou medo do agressor mostra o 190"
+    },
+    {
       "id": "acabar-comigo",
       "categoria": "ameaca_morte",
-      "padrao": "\\b(acabar|acaba) com(igo| a minha vida| a vida dela| ela)\\b",
+      "padrao": "\\b(acabar|acaba|acabe|acabem|acabasse) com(igo| a minha vida| a vida dela| ela)\\b",
       "exemplo": "jurou que vai acabar comigo hoje",
       "justificativa": "Ameaça de morte por expressão comum"
+    },
+    {
+      "id": "tirar-a-vida",
+      "categoria": "ameaca_morte",
+      "padrao": "\\btir(a|ar|e|em|ou|asse|aria) (a )?((minha|nossa) (propria )?vida\\b(?! (social|profissional))|vida d[aeo])",
+      "exemplo": "ele vai tirar minha vida",
+      "justificativa": "Ameaça de morte sem o verbo matar; 'vida social' não dispara"
+    },
+    {
+      "id": "esfaquear-estrangular-atirar",
+      "categoria": "ameaca_morte",
+      "padrao": "\\besfaque(ar|ia|ie|iem|ou|asse|aria)\\b|\\b(me|nos) (estrangul|enforc|enforqu|esgan)\\w*|\\batir(a|ar|e|em|ou|asse|aria) (em|contra) (mim|nos|ela|meu|minha|meus|minhas)\\b",
+      "exemplo": "ele vai me esfaquear",
+      "justificativa": "Ameaça ou ataque com risco de morte fora do gerúndio; 'me sufoca' fica de fora por ser comum em sentido figurado"
     },
     {
       "id": "fogo",
