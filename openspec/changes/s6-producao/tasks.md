@@ -22,7 +22,7 @@
 
 - [x] 5.1 Criar o teste com axe-core (marca `navegador`) nas telas conversa, perfil, triagem, benefícios e rede, como no design; verificação: `uv run pytest -m navegador` roda o teste e lista as violações A/AA por tela
 - [ ] 5.2 Fazer o roteiro manual (teclado no computador, VoiceOver no iPhone, TalkBack no Android, zoom de 200%) e classificar cada achado como "bloqueia" ou "S7"; verificação: o design tem a lista de achados com a classificação, e cada achado "S7" tem uma issue no milestone da S7
-- [ ] 5.3 Corrigir as violações que bloqueiam o uso; verificação: o teste da tarefa 5.1 passa sem violação nas telas corrigidas, e a suíte de risco/190 passa
+- [x] 5.3 Corrigir as violações que bloqueiam o uso; verificação: o teste da tarefa 5.1 passa sem violação nas telas corrigidas, e a suíte de risco/190 passa **(feito em 03/12: botão do chat sem nome, lista do alerta de 190 e contraste do aviso de privacidade; `uv run pytest -m navegador` com 40 testes e a suíte padrão com 1409 passam)**
 
 ## 6. Correções do roteiro (sexta, 04/12)
 
