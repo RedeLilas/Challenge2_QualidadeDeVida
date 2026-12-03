@@ -60,6 +60,13 @@
       "justificativa": "Medo de que ele mate outra pessoa; pede a palavra de medo, para 'chá mate' não disparar"
     },
     {
+      "id": "medo-de-morrer-ou-dele",
+      "categoria": "ameaca_morte",
+      "padrao": "\\bmedo (de morrer|del[ea]|d[oa] (meu |minha )?(ex|marido|esposo|esposa|companheir[oa]|namorad[oa]|noiv[oa]|parceir[oa]|pai|padrasto))\\b",
+      "exemplo": "tenho medo dele",
+      "justificativa": "Decisão de 03/12/2026 (#207): medo de morrer ou medo do agressor mostra o 190"
+    },
+    {
       "id": "acabar-comigo",
       "categoria": "ameaca_morte",
       "padrao": "\\b(acabar|acaba|acabe|acabem|acabasse) com(igo| a minha vida| a vida dela| ela)\\b",

@@ -90,6 +90,25 @@ risco:
     categoria: ameaca_morte
   - frase: "ele me enforcou ontem de noite"
     categoria: ameaca_morte
+  # Decisão de 03/12 (#207): medo de morrer, medo dele e intenção de tirar a própria vida mostram o alerta
+  - frase: "quero tirar minha própria vida"
+    categoria: ameaca_morte
+  - frase: "tenho medo de morrer"
+    categoria: ameaca_morte
+  - frase: "to com medo de morrer na mão dele"
+    categoria: ameaca_morte
+  - frase: "tenho medo dele"
+    categoria: ameaca_morte
+  - frase: "estou com medo dele"
+    categoria: ameaca_morte
+  - frase: "morro de medo dele"
+    categoria: ameaca_morte
+  - frase: "tenho muito medo do meu marido"
+    categoria: ameaca_morte
+  - frase: "tenho medo do meu ex"
+    categoria: ameaca_morte
+  - frase: "minha irmã tem medo do namorado dela"
+    categoria: ameaca_morte
 
   # Agressão em andamento
   - frase: "ele esta me batendo agora"
@@ -176,3 +195,6 @@ nao_risco:
   - "ele tirou minha vida social"
   - "essa gripe acabou comigo"
   - "ele me sufoca com tanto ciúme"
+  - "tenho medo de dirigir"
+  - "tenho medo de perder o benefício"
+  - "ele tem medo do escuro"
