@@ -353,3 +353,42 @@ def test_trecho_da_citacao_e_curto_e_nao_corta_palavra():
     assert len(curto) <= TAMANHO_TRECHO + 1 and curto.endswith("…")
     assert curto[:-1].split()[-1] == "palavra"
     assert trecho_curto("Art. 7º  São formas\nde violência.") == "Art. 7º São formas de violência."
+
+
+def _trecho_do(artigo, inciso=None, paragrafo=None, texto=""):
+    t = trecho("Lei 11.340/2006", artigo, texto=texto)
+    t.update({"inciso": inciso, "paragrafo": paragrafo})
+    return t
+
+
+@pytest.mark.parametrize(
+    "resposta, esperado",
+    [
+        # Caso da revisão do PR #212: os incisos II e IV recuperados, nessa ordem.
+        ("A violência patrimonial está no art. 7º, IV, da Lei 11.340/2006.", "IV - a violência patrimonial"),
+        ("Isso é violência patrimonial (Lei 11.340/2006, art. 7º, inciso IV).", "IV - a violência patrimonial"),
+        ("Humilhar é violência psicológica (Lei 11.340/2006, art. 7º, II).", "II - a violência psicológica"),
+        # Sem inciso citado, fica o primeiro trecho recuperado do artigo.
+        ("Isso é violência (Lei 11.340/2006, art. 7º).", "II - a violência psicológica"),
+    ],
+)
+def test_trecho_mostrado_e_o_do_inciso_citado(resposta, esperado):
+    from app.rag.resposta import verificar_citacoes
+
+    recuperados = [
+        _trecho_do("7", inciso="II", texto="Art. 7º São formas: II - a violência psicológica"),
+        _trecho_do("7", inciso="IV", texto="Art. 7º São formas: IV - a violência patrimonial"),
+    ]
+    citacoes = verificar_citacoes(resposta, recuperados)
+    assert len(citacoes) == 1 and esperado in citacoes[0]["trecho"]
+
+
+def test_trecho_mostrado_e_o_do_paragrafo_citado():
+    from app.rag.resposta import verificar_citacoes
+
+    recuperados = [
+        _trecho_do("22", paragrafo="§ 1º", texto="Art. 22. § 1º As medidas não impedem outras"),
+        _trecho_do("22", paragrafo="§ 3º", texto="Art. 22. § 3º O juiz pode requisitar a força policial"),
+    ]
+    citacoes = verificar_citacoes("O juiz pode pedir ajuda da polícia (Lei 11.340/2006, art. 22, § 3º).", recuperados)
+    assert "§ 3º O juiz" in citacoes[0]["trecho"]

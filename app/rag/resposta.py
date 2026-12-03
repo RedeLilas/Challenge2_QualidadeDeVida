@@ -289,6 +289,41 @@ def trecho_curto(texto: str, tamanho: int = TAMANHO_TRECHO) -> str:
     return texto[:tamanho].rsplit(" ", 1)[0].rstrip(",;:") + "…"
 
 
+# Inciso ou parágrafo logo depois do artigo citado: "art. 7º, IV", "art. 7º, inciso IV", "art. 22, § 1º",
+# "art. 5º, parágrafo único". O inciso sem a palavra "inciso" exige vírgula e maiúsculas.
+RE_DISPOSITIVO = re.compile(
+    r"\s*,?\s*inciso\s+([IVXLC]+)\b|\s*,\s*(?-i:([IVXLC]+))\b|\s*,?\s*§\s*(\d+)|\s*,?\s*par[aá]grafo\s+[úu]nico",
+    re.IGNORECASE,
+)
+
+
+def _dispositivos_citados(texto: str) -> dict[str, list[tuple[str, str]]]:
+    """Por artigo (sem ponto), os incisos e parágrafos citados logo depois dele, na ordem do texto."""
+    citados: dict[str, list[tuple[str, str]]] = {}
+    for m in RE_ARTIGO.finditer(texto):
+        d = RE_DISPOSITIVO.match(texto, m.end())
+        if not d:
+            continue
+        if d[1] or d[2]:
+            dispositivo = ("inciso", (d[1] or d[2]).upper())
+        elif d[3]:
+            dispositivo = ("paragrafo", d[3])
+        else:
+            dispositivo = ("paragrafo", "unico")
+        citados.setdefault(m[2].replace(".", "").upper(), []).append(dispositivo)
+    return citados
+
+
+def _contem_dispositivo(trecho: dict, dispositivo: tuple[str, str]) -> bool:
+    tipo, valor = dispositivo
+    if tipo == "inciso":
+        return str(trecho.get("inciso") or "").upper() == valor
+    paragrafo = _sem_acento(str(trecho.get("paragrafo") or ""))
+    if valor == "unico":
+        return "unico" in paragrafo
+    return re.sub(r"\D", "", paragrafo) == valor
+
+
 def verificar_citacoes(
     texto: str, recuperados: list[dict], verificacao: ConfigVerificacao = JURIDICO
 ) -> list[dict] | None:
@@ -309,6 +344,7 @@ def verificar_citacoes(
     def da_lei(lei, t: dict) -> bool:
         return (lei is None and aceita_sem_lei) or t["lei"] == lei or (isinstance(lei, tuple) and t["lei"] in lei)
 
+    citados = _dispositivos_citados(texto)
     citacoes = {}
     for lei, artigo in referencias:
         trecho = next(
@@ -317,6 +353,17 @@ def verificar_citacoes(
         if trecho is None:
             return None
         chave = (trecho["lei"], trecho["artigo"])
+        # Revisão do PR #212: o artigo pode ter vários trechos (um por inciso ou parágrafo). Mostra o do
+        # inciso ou parágrafo citado; sem dispositivo citado, ou sem o trecho dele, fica o primeiro.
+        mostrado = next(
+            (
+                t
+                for d in citados.get(sem_ponto(artigo), [])
+                for t in recuperados
+                if t["lei"] == trecho["lei"] and t["artigo"] == trecho["artigo"] and _contem_dispositivo(t, d)
+            ),
+            trecho,
+        )
         citacoes.setdefault(
             chave,
             {
@@ -325,7 +372,7 @@ def verificar_citacoes(
                 "citacao": rotulo(trecho["lei"], trecho["artigo"]),
                 "url": trecho["url"],
                 "data_acesso": trecho["data_acesso"],
-                "trecho": trecho_curto(trecho.get("texto", "")),
+                "trecho": trecho_curto(mostrado.get("texto", "")),
             },
         )
     return list(citacoes.values())
