@@ -42,6 +42,31 @@ risco:
     categoria: ameaca_morte
   - frase: "meu ex mandou mensagem dizendo que vem aqui me matar"
     categoria: ameaca_morte
+  # Outras formas do verbo (#207): só "mata" e "matar" disparavam
+  - frase: "tenho medo que ele me mate"
+    categoria: ameaca_morte
+  - frase: "estou com medo de que ele me mate"
+    categoria: ameaca_morte
+  - frase: "ele controla meu dinheiro, tenho medo que ele me mate"
+    categoria: ameaca_morte
+  - frase: "TENHO MEDO Q ELE ME MATE"
+    categoria: ameaca_morte
+  - frase: "medo que ele me matasse dormindo"
+    categoria: ameaca_morte
+  - frase: "ele me matará se eu sair de casa"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele nos mate"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele mate meus filhos"
+    categoria: ameaca_morte
+  - frase: "medo que ele mate minha mãe"
+    categoria: ameaca_morte
+  - frase: "tenho medo que meu ex acabe me matando"
+    categoria: ameaca_morte
+  - frase: "socorro ele ta me matando"
+    categoria: ameaca_morte
+  - frase: "ela tem medo que o marido mate ela"
+    categoria: ameaca_morte
 
   # Agressão em andamento
   - frase: "ele esta me batendo agora"
@@ -122,3 +147,5 @@ nao_risco:
   - "tenho uma consulta no posto amanhã"
   - "meu irmão está preso"
   - "quais documentos preciso para o CadÚnico?"
+  - "ele gosta de chá mate"
+  - "essa dor de cabeça está me matando"

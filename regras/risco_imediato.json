@@ -1,5 +1,5 @@
 {
-  "versao": "2026-11-05",
+  "versao": "2026-12-03",
   "descricao": "Regras de risco imediato (190). Os padrões são aplicados ao texto normalizado: minúsculas, sem acentos e com espaços colapsados. Usam só a sintaxe de expressão regular comum a Python e JavaScript: sem lookbehind, sem grupos nomeados e sem flags dentro do padrão. Na dúvida, a regra deve disparar: um alerta desnecessário custa pouco, um alerta perdido pode custar uma vida.",
   "categorias": {
     "arma": "Arma presente no momento",
@@ -41,9 +41,23 @@
     {
       "id": "me-mata",
       "categoria": "ameaca_morte",
-      "padrao": "\\bme (mata|matar|matah)\\b",
+      "padrao": "\\b(me|nos) (mata|matar|matah|mate|matem|matasse|matassem|matara|mataria)\\b",
       "exemplo": "ou eu fico ou ele me mata",
       "justificativa": "Ameaça de morte em primeira pessoa"
+    },
+    {
+      "id": "me-matando",
+      "categoria": "ameaca_morte",
+      "padrao": "\\b(ele|ela|acab\\w*)\\b.{0,20}\\b(me|nos) matando\\b",
+      "exemplo": "ele ta me matando",
+      "justificativa": "Pede quem mata ou 'acabe me matando', para 'essa dor está me matando' não disparar"
+    },
+    {
+      "id": "medo-que-mate",
+      "categoria": "ameaca_morte",
+      "padrao": "\\b(medo|receio|pavor|temo)\\b.*\\b(mate|matem|matasse|matassem)\\b",
+      "exemplo": "tenho medo que ele mate meus filhos",
+      "justificativa": "Medo de que ele mate outra pessoa; pede a palavra de medo, para 'chá mate' não disparar"
     },
     {
       "id": "acabar-comigo",
