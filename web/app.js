@@ -549,40 +549,47 @@ function abrirEtapaFormulario(campo, destino = "benefits") {
   irParaSecao("screening");
 }
 
+function nomeAbaEtapa(campo) {
+  const etapas = (typeof DadosRedeLilas !== "undefined" && DadosRedeLilas.ETAPAS_PERFIL) || [];
+  const etapa = etapas.find((e) => e.campo === campo);
+  return (etapa && etapa.aba) || campo;
+}
+
 function etapaFaltanteParaBeneficio(item, entradaPerfil) {
   const e = entradaPerfil || {};
-  const faltas = Array.isArray(item && item.falta) ? item.falta.join(" ").toLowerCase() : "";
+  const faltas = Array.isArray(item && item.falta) ? item.falta : [];
+  const naoInformado = (v) => v === undefined || v === null || v === "" || v === "prefiro_nao_informar";
 
-  if (item && item.id === "bolsa_familia") {
-    if (e.renda_total === "prefiro_nao_informar") return "renda";
-    if (e.numero_pessoas === "prefiro_nao_informar") return "pessoas_casa";
-    if (e.cadunico === "prefiro_nao_informar") return "cadunico";
-  } else if (item && item.id === "bpc") {
-    if (e.idade === "prefiro_nao_informar" && e.deficiencia === "prefiro_nao_informar") return "deficiencia";
-    if (e.renda_total === "prefiro_nao_informar") return "renda";
-    if (e.numero_pessoas === "prefiro_nao_informar") return "pessoas_casa";
-    if (e.cadunico === "prefiro_nao_informar") return "cadunico";
-  } else if (item && item.id === "aluguel_social_df") {
-    if (e.localizacao === "prefiro_nao_informar") return "ra";
-    if (e.necessidade_moradia === "prefiro_nao_informar") return "moradia";
-    if (e.renda_total === "prefiro_nao_informar") return "renda";
-    if (e.numero_pessoas === "prefiro_nao_informar") return "pessoas_casa";
-    if (e.medida_protetiva === "prefiro_nao_informar" && e.boletim_ocorrencia === "prefiro_nao_informar") {
-      return "boletim_ocorrencia";
+  for (const textoFalta of faltas) {
+    const f = String(textoFalta || "").toLowerCase();
+    if (f.includes("acompanhamento psicossocial") && naoInformado(e.acompanhamento_psicossocial)) {
+      return "acompanhamento_psicossocial";
     }
-    if (e.acompanhamento_psicossocial === "prefiro_nao_informar") return "acompanhamento_psicossocial";
+    if (f.includes("medida protetiva") || f.includes("boletim de ocorrência")) {
+      if (naoInformado(e.medida_protetiva)) return "medida_protetiva";
+      if (naoInformado(e.boletim_ocorrencia)) return "boletim_ocorrencia";
+    }
+    if (f.includes("idade") || f.includes("deficiência")) {
+      if (naoInformado(e.deficiencia)) return "deficiencia";
+      if (naoInformado(e.idade)) return "idade";
+    }
+    if (f.includes("sair emergencialmente") || f.includes("imóvel alugado") || f.includes("moradia")) {
+      if (naoInformado(e.necessidade_moradia)) return "moradia";
+    }
+    if (f.includes("distrito federal") && naoInformado(e.localizacao)) {
+      return "ra";
+    }
+    if (f.includes("renda") && naoInformado(e.renda_total)) {
+      return "renda";
+    }
+    if (f.includes("número de pessoas") && naoInformado(e.numero_pessoas)) {
+      return "pessoas_casa";
+    }
+    if (f.includes("cadúnico") && naoInformado(e.cadunico)) {
+      return "cadunico";
+    }
   }
-
-  if (faltas.includes("acompanhamento psicossocial")) return "acompanhamento_psicossocial";
-  if (faltas.includes("boletim de ocorrência")) return "boletim_ocorrencia";
-  if (faltas.includes("medida protetiva")) return "medida_protetiva";
-  if (faltas.includes("deficiência")) return "deficiencia";
-  if (faltas.includes("moradia") || faltas.includes("imóvel alugado") || faltas.includes("sair emergencialmente")) return "moradia";
-  if (faltas.includes("renda")) return "renda";
-  if (faltas.includes("número de pessoas")) return "pessoas_casa";
-  if (faltas.includes("distrito federal")) return "ra";
-  if (faltas.includes("cadúnico")) return "cadunico";
-  return "ra";
+  return null;
 }
 
 function tomDoStatusBeneficio(status, rotulo) {
@@ -674,7 +681,7 @@ function renderizarBeneficios() {
         }
         ${
           campoFaltante
-            ? `<p><button type="button" class="secondary-button benefit-shortcut-btn" data-responder-etapa="${campoFaltante}">Responder no formulário</button></p>`
+            ? `<p><button type="button" class="secondary-button benefit-shortcut-btn" data-responder-etapa="${campoFaltante}">Responder "${nomeAbaEtapa(campoFaltante)}" no formulário</button></p>`
             : ""
         }
         <div class="where">

@@ -236,10 +236,11 @@ def test_beneficios_usa_so_perfil_com_atalho_e_sem_cartao_proprio(cliente):
     assert "PERGUNTAS_ESPECIFICAS_BENEFICIOS" not in dados_js
     assert "renderizarPerguntasEspecificasBeneficios" not in app_js
     assert "obterEspecificasBeneficios" not in app_js
-    assert "Responder no formulário" in app_js
+    assert 'no formulário' in app_js and "nomeAbaEtapa" in app_js
     assert "abrirEtapaFormulario" in app_js
 
-    # Mudar boletim_ocorrencia no formulário recalcula o Aluguel Social DF e Apagar dados limpa tudo
+    # Mudar boletim_ocorrencia no formulário recalcula o Aluguel Social DF, atalho abre a etapa certa
+    # e Apagar dados limpa tudo do armazenamento
     js = quickjs.Context()
     js.eval("var _s = {}; var localStorage = { getItem: k => _s[k] || null, setItem: (k, v) => _s[k] = String(v), removeItem: k => delete _s[k] };")
     js.eval(dados_js)
@@ -247,6 +248,15 @@ def test_beneficios_usa_so_perfil_com_atalho_e_sem_cartao_proprio(cliente):
     js.eval(cliente.get("/beneficios.js").text)
     regras = (RAIZ / "regras" / "beneficios.json").read_text(encoding="utf-8")
     js.eval(f"var REGRAS = {regras};")
+
+    # Carrega nomeAbaEtapa e etapaFaltanteParaBeneficio reais do web/app.js
+    m_atalho = re.search(
+        r"function nomeAbaEtapa\(.*?\n\}\n\nfunction etapaFaltanteParaBeneficio\(.*?\n\}",
+        app_js,
+        re.S,
+    )
+    assert m_atalho is not None
+    js.eval(m_atalho.group(0))
 
     base_perfil = {
         "ra": "Ceilândia",
@@ -276,10 +286,29 @@ def test_beneficios_usa_so_perfil_com_atalho_e_sem_cartao_proprio(cliente):
     )
     assert depois["status"] == "provavel"
 
-    vazio = json.loads(js.eval("JSON.stringify(Perfil.apagar())"))
-    assert vazio["deficiencia"] == ""
-    assert vazio["boletim_ocorrencia"] == ""
-    assert vazio["acompanhamento_psicossocial"] == ""
+    casos_atalho = [
+        ("bpc", {**base_perfil, "deficiencia": "Prefiro não informar", "cadunico": "Não sei se tenho"}, "deficiencia", "Deficiência"),
+        ("bpc", {**base_perfil, "idade": "Prefiro não informar", "deficiencia": "Não"}, "idade", "Sua idade"),
+        ("aluguel_social_df", {**base_perfil, "boletim_ocorrencia": "Sim", "acompanhamento_psicossocial": "Prefiro não informar", "pessoas_casa": "Prefiro não informar"}, "acompanhamento_psicossocial", "Acompanhamento"),
+        ("aluguel_social_df", {**base_perfil, "medida_protetiva": "Prefiro não informar", "boletim_ocorrencia": "Não"}, "medida_protetiva", "Medida Protetiva"),
+        ("aluguel_social_df", {**base_perfil, "medida_protetiva": "Não pedi medida protetiva", "boletim_ocorrencia": "Prefiro não informar"}, "boletim_ocorrencia", "Boletim de Ocorrência"),
+        ("aluguel_social_df", {**base_perfil, "boletim_ocorrencia": "Sim", "moradia": "Prefiro não informar"}, "moradia", "Moradia"),
+        ("bolsa_familia", {**base_perfil, "renda": "Prefiro não informar"}, "renda", "Renda da casa"),
+    ]
+    for id_ben, perfil_caso, etapa_esperada, aba_esperada in casos_atalho:
+        js.eval(f"var _e = Perfil.paraAvaliacaoBeneficios({json.dumps(perfil_caso)});")
+        js.eval(f'var _it = Beneficios.avaliar(REGRAS, _e).find(b => b.id === "{id_ben}");')
+        assert js.eval(' _it.status ') == "faltam_informacoes", f"{id_ben} deveria dar faltam_informacoes: {perfil_caso}"
+        etapa = js.eval("etapaFaltanteParaBeneficio(_it, _e)")
+        assert etapa == etapa_esperada, f"Esperado {etapa_esperada} para {id_ben}, veio {etapa}"
+        assert js.eval(f"nomeAbaEtapa({json.dumps(etapa)})") == aba_esperada
+
+    js.eval("Perfil.apagar();")
+    assert json.loads(js.eval("JSON.stringify(Object.keys(_s))")) == []
+    lido_apos_apagar = json.loads(js.eval("JSON.stringify(Perfil.ler())"))
+    assert lido_apos_apagar["deficiencia"] == ""
+    assert lido_apos_apagar["boletim_ocorrencia"] == ""
+    assert lido_apos_apagar["acompanhamento_psicossocial"] == ""
 
 
 def test_bloqueio_de_beneficios_e_locais_sem_perfil_e_liberacao_de_triagem_e_conversa(cliente):
