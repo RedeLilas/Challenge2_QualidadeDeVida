@@ -123,7 +123,7 @@ var Perfil = (function () {
   }
 
   function ler(storage) {
-    var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    var s = storage || armazenamento();
     if (!s) return vazio();
     try {
       var bruto = s.getItem(CHAVE);
@@ -149,7 +149,7 @@ var Perfil = (function () {
   }
 
   function salvar(dados, storage) {
-    var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    var s = storage || armazenamento();
     var limpo = vazio();
     if (dados && typeof dados === "object") {
       for (var i = 0; i < CAMPOS.length; i++) {
@@ -172,10 +172,20 @@ var Perfil = (function () {
   }
 
   // Apaga somente a chave do perfil no localStorage (não mexe no cache do Service Worker).
+  // Com os cookies bloqueados, só acessar `localStorage` já lança SecurityError (revisão do PR #212).
+  // Fora do try, o erro parava o app.js ao carregar, e com ele o alerta de 190.
+  function armazenamento() {
+    try {
+      return typeof localStorage !== "undefined" ? localStorage : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
   // Confere se o navegador deixa guardar algo (#195). Com "Bloquear Todos os Cookies" no Safari, ou com o
   // armazenamento cheio, o setItem falha, e salvar() engoliria o erro sem a usuária saber.
   function podeSalvar(storage) {
-    var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    var s = storage || armazenamento();
     if (!s) return false;
     var teste = CHAVE + "_teste";
     try {
@@ -189,7 +199,7 @@ var Perfil = (function () {
   }
 
   function apagar(storage) {
-    var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    var s = storage || armazenamento();
     if (s) {
       try {
         s.removeItem(CHAVE);

@@ -103,6 +103,8 @@ var Conversa = (function () {
         texto_fonte: dataBr
           ? rotuloCitacao + " · texto verificado em " + dataBr
           : rotuloCitacao,
+        // Começo do artigo citado, mostrado em "Ver o que a lei diz" (#197).
+        trecho: c.trecho || "",
       });
     }
     return resultado;

@@ -40,3 +40,31 @@ def test_aviso_fica_escondido_com_armazenamento_normal(navegador, endereco):
         assert not pagina.locator("#aviso-sem-salvar").is_visible()
     finally:
         contexto.close()
+
+
+# Revisão do PR #212: com os cookies bloqueados, até ler `localStorage` lança SecurityError.
+ACESSO_BLOQUEADO = """
+Object.defineProperty(window, "localStorage", {
+  configurable: true,
+  get: function () { throw new DOMException("bloqueado", "SecurityError"); },
+});
+"""
+
+
+def test_sem_acesso_ao_armazenamento_o_alerta_de_190_e_o_aviso_aparecem(navegador, endereco):
+    contexto = navegador.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+    try:
+        pagina = contexto.new_page()
+        pagina.add_init_script(ACESSO_BLOQUEADO)
+        erros = []
+        pagina.on("pageerror", lambda erro: erros.append(str(erro)))
+        pagina.goto(endereco)
+        pagina.click("#chat-trigger")
+        pagina.fill("#texto", "ele vai me matar")
+        pagina.press("#texto", "Enter")
+        assert pagina.locator(".msg--alerta a[href='tel:190']").is_visible()
+        pagina.evaluate("""document.querySelector('[data-nav="screening"]').click()""")
+        assert pagina.locator("#aviso-sem-salvar").is_visible()
+        assert not erros, erros
+    finally:
+        contexto.close()

@@ -631,3 +631,15 @@ def test_lista_curta_mantem_a_ra_de_ordenacao_primeiro():
         f"JSON.stringify(Conversa.ordenarServicosCurta({json.dumps(servicos)}, 'Riacho Fundo II', false, null))"
     ))
     assert [s["ra"] for s in curta] == ["Recanto das Emas"] * 3
+
+
+def test_formatar_citacoes_mantem_o_trecho_do_artigo(js):
+    # #197: o começo do artigo chega até "Ver o que a lei diz"; sem trecho, fica vazio.
+    citacoes = [
+        {"lei": "Lei 11.340/2006", "artigo": "7", "citacao": "Lei 11.340/2006, art. 7º",
+         "data_acesso": "2026-11-03", "trecho": "Art. 7º São formas de violência…"},
+        {"lei": "Lei 11.340/2006", "artigo": "5", "citacao": "Lei 11.340/2006, art. 5º", "data_acesso": "2026-11-03"},
+    ]
+    formatadas = json.loads(js.eval(f"JSON.stringify(Conversa.formatarCitacoes({json.dumps(citacoes)}))"))
+    assert formatadas[0]["trecho"] == "Art. 7º São formas de violência…"
+    assert formatadas[1]["trecho"] == ""
