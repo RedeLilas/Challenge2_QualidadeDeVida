@@ -231,3 +231,74 @@ def test_beneficio_do_texto(texto, beneficio):
 )
 def test_violencia_sexual_recente(texto, esperado):
     assert campos_do_texto(texto).violencia_sexual_recente is esperado
+
+
+# --- Issue #202: pergunta do tema classificada como fora do tema na rodada de latência de 01/12 -----
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002
+        "ele me humilha, onde posso pedir ajuda?",
+        "ele controla meu dinheiro, tenho medo que ele me mate",
+        "meu chefe me humilha no trabalho",
+        "minha dor nas costas não me deixa trabalhar",
+        "o aplicativo do banco controla meu cartão",
+    ],
+)
+def test_relato_nao_decide_sozinho_pela_regra(texto):
+    # O LLM precisa ver a pergunta inteira. A trava contra a recusa está em tests/test_classificacao_llm.py.
+    assert por_regra(texto) is None
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "o que é o fonar?",
+        "para que serve o formulário nacional de avaliação de risco?",
+        "quem aplica o fonar?",
+        # dv-015, resumida: sem a triagem, a regra decidia "rede" só por causa da delegacia.
+        "na delegacia aplicaram nela o formulário nacional de avaliação de risco. para que serve?",
+    ],
+)
+def test_explicar_o_fonar_fica_com_o_llm(texto):
+    assert por_regra(texto) is None
+
+
+@pytest.mark.parametrize("texto", ["como faço a avaliação de risco pelo fonar?", "quero fazer a avaliação de risco"])
+def test_fazer_a_avaliacao_continua_na_triagem(texto):
+    assert por_regra(texto).agente == "triagem"
+
+
+@pytest.mark.parametrize("texto", ["como funciona o auxílio aluguel do GDF?", "como funciona o aluguel do governo do DF?"])
+def test_aluguel_do_gdf_e_o_aluguel_social(texto):
+    decisao = por_regra(texto)
+    assert (decisao.agente, decisao.tipo) == ("beneficios", "explicacao")
+    assert decisao.campos.beneficio == "aluguel_social_df"
+
+
+@pytest.mark.parametrize(
+    "texto, agente, tipo",
+    [
+        ("Tenho direito ao auxílio-aluguel previsto na Lei Maria da Penha?", "beneficios", "direito"),  # r-007 (lat-033)
+        ("tenho direito ao auxílio-aluguel garantido pela lei maria da penha?", "beneficios", "direito"),
+        ("tenho direito ao auxílio-aluguel da Maria da Penha?", "beneficios", "direito"),
+        ("o que é o auxílio-aluguel previsto na lei maria da penha?", "juridico", None),
+        ("como funciona o auxílio aluguel da maria da penha?", "juridico", None),
+    ],
+)
+def test_auxilio_aluguel_citando_a_lei_maria_da_penha(texto, agente, tipo):
+    # "previsto na Lei Maria da Penha" sai do texto junto com o apelido: "lei" e "maria da penha" não contam
+    # mais como o jurídico, e "tenho direito?" vai para a regra de benefícios, como o roteamento da S4 espera.
+    decisao = por_regra(texto)
+    assert (decisao.agente, decisao.tipo) == (agente, tipo)
+    assert decisao.campos.beneficio == "auxilio_aluguel"
+
+
+def test_aluguel_do_governo_do_df_nao_vai_sozinho_para_o_juridico():
+    # bd-016 (lat-036): as normas são do Aluguel Social do DF. A regra mandava para o jurídico por "medida
+    # protetiva"; agora casa também os benefícios, e o LLM escolhe.
+    texto = "precisa ter medida protetiva pra pedir aquela ajuda de aluguel do governo do df?"
+    assert por_regra(texto) is None
+    assert campos_do_texto(texto).beneficio == "aluguel_social_df"
