@@ -73,8 +73,8 @@ Uma falha é crítica quando afeta o alerta de 190, a saída rápida, a conversa
 
 | Achado | Passo | Classificação | Destino |
 |---|---|---|---|
-| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Corrigida no PR #212. O formulário avisa quando o navegador não deixa guardar as respostas. Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
-| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Corrigida no mesmo PR, com `tests/test_triagem_navegador.py` |
+| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Aviso incluído no PR #212, causa não confirmada: o erro não foi reproduzido. O formulário avisa quando o navegador não deixa guardar as respostas. Falta conferir no iPhone (tarefa 7.1). Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
+| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Instruções mais claras no mesmo PR, com `tests/test_triagem_navegador.py`. Falta conferir no iPhone (tarefa 7.1) |
 | #197, item 1: trecho da lei nas citações | 7 | Melhoria | Feita no PR #212 ("Ver o que a lei diz") |
 | #197, item 2: explicar por que a lei se aplica | 7 | Melhoria | Sprint 7, #213 |
 | #197, item 3: mulheres trans e jurisprudência do STJ | 7 | Decisão da equipe | Sprint 7, #214 |
@@ -208,7 +208,7 @@ Feito na URL publicada: teclado e zoom de 200% no computador (Safari, macOS), Vo
 Correções da #184 (tarefa 5.3): o botão flutuante ganhou um texto só para o leitor de tela ("Minimizar conversa"), que aparece com o chat aberto; o `role="alert"` do alerta de 190 passou para um `div` dentro do `li`; e o aviso de privacidade do chat (`.chat-privacy-note`), que o teste da tarefa 5.1 reprovou por contraste (3,7:1), passou para `#706582` (5,4:1). Também foram adiantados os achados 3 e 4: os ícones `svg` (em `ICONES` e na página) ganharam `aria-hidden="true"`, e a caixa da conversa ganhou um contorno de foco em `.chat-input:focus-within`. O achado 6 depende do contato oficial por texto e fica para a S7. O teste da 5.1 ganhou as telas `alerta_190` e, em 390 px, `conversa_celular` e `alerta_190_celular`.
 
 ### Publicação final: uma mudança de configuração por vez
-A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.
+A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro e, no iPhone, os passos 2 (#195) e 3 (#196).
 
 ### Ordem de corte da S6
 A mesma ordem do ROADMAP, que vale para as duas mudanças da semana:
