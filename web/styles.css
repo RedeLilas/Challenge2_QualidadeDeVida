@@ -1107,6 +1107,7 @@ a {
 
 .wizard-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1116,6 +1117,7 @@ a {
 
 .wizard-actions-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
