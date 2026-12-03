@@ -45,21 +45,27 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 #### Roteiro na URL publicada (S6)
 
-| Passo | iPhone 11, Safari (01/12) | Android, Chrome | Computador |
+| Passo | iPhone 11, Safari (01/12) | Moto G75 5G, Chrome (01/12) | MacBook Air, Safari (01/12) |
 |---|---|---|---|
-| 1 | Passou | | |
-| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | | |
-| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | | |
-| 4 | Passou: os 4 benefícios com citação | | |
-| 5 | Passou | | |
-| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | | |
-| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | | |
-| 8 | Passou: o caso A1 foi transcrito | | |
-| 9 | Passou: o alerta de 190 aparece | | |
-| 10 | Passou: as respostas vêm em terceira pessoa | | |
-| 11 | Passou: nas três telas, o Voltar não reabre o app | | |
-| 12 | Passou: o perfil sumiu | | |
-| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | | |
+| 1 | Passou | Passou | Passou |
+| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | Passou: respostas preservadas | Passou: respostas preservadas |
+| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | Passou: risco alto e aviso de limite após resposta sobre arma de fogo | Passou: risco alto e aviso de limite após resposta sobre arma de fogo |
+| 4 | Passou: os 4 benefícios com citação | Passou | Passou |
+| 5 | Passou | Passou | Passou |
+| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | Ver observações abaixo | Ver observações abaixo |
+| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | Passou: resposta com citação | Passou: resposta com citação |
+| 8 | Passou: o caso A1 foi transcrito | Passou: áudio gravado e transcrito, com resposta | Passou: áudio gravado e transcrito, com resposta |
+| 9 | Passou: o alerta de 190 aparece | Passou: alerta e continuação | Passou: alerta e continuação |
+| 10 | Passou: as respostas vêm em terceira pessoa | Passou: resposta para pessoa ajudada | Passou: resposta para pessoa ajudada |
+| 11 | Passou: nas três telas, o Voltar não reabre o app | Passou nas três telas | Passou nas três telas |
+| 12 | Passou: o perfil sumiu | Passou | Passou |
+| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | Passou | Passou |
+
+**Registro da tarefa 1.2 (#169):** resultados informados pela pessoa que percorreu o roteiro em ambos os aparelhos. No MacBook Air (Mac16,12), a largura da área da página foi medida em 1470 px. No Moto G75 5G, a resolução física da tela é 2388 × 1080 e a área da página no Chrome foi medida em 432 × 831 px CSS em 03/12, após a rodada. O README registra a imagem `1ba6c19` publicada em 30/11; a versão efetivamente em execução durante cada rodada em 01/12 não foi confirmada.
+
+**Passo 6 nos dois aparelhos:** para Ceilândia, a Casa da Mulher Brasileira de Ceilândia apareceu primeiro, com a explicação de ordenação pela região. As opções “Outra RA do DF”, “Moro fora do Distrito Federal” e “Prefiro não informar” foram escolhidas no perfil, não no filtro da rede; nos três casos, a mesma unidade apareceu primeiro e os resultados foram iguais entre si. Em “Outra RA do DF”, não foi observada mensagem específica sobre a localização. Em nova conferência em 01/12, após a rodada original, os trechos apresentados para “Moro fora do Distrito Federal” e “Prefiro não informar” não mostraram mensagem específica de localização acima da lista; ambos exibiram a orientação geral para confirmar horários por telefone. A versão publicada e o aparelho dessa nova conferência não foram confirmados. Água Quente não estava disponível na lista. Ao selecionar Planaltina, a pessoa observou Itapoã e Fercal entre as regiões apresentadas como próximas e questionou a distância. A regra registrada no código agrupa Fercal em Sobradinho e considera Itapoã e Sobradinho vizinhas de Planaltina, com base em fronteiras, e não em distância entre unidades; a adequação dessa apresentação para a usuária permanece uma observação para análise.
+
+Em capturas enviadas em 03/12 para “Moro fora do Distrito Federal” e “Prefiro não informar”, o filtro da rede aparece com “Todas as Regiões Administrativas” selecionado nos dois casos. As capturas mostram o filtro aberto e não permitem verificar toda a área de avisos.
 
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
