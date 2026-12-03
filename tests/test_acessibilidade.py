@@ -39,8 +39,12 @@ PERFIL_FICTICIO = {
     "acompanhamento_psicossocial": "Sim",
 }
 
+# Telas com o sufixo "_celular" são auditadas em 390 px, onde o botão do chat perde o texto visível.
+FRASE_DE_RISCO = "ele está aqui com uma faca"
+
 SELETOR_VISIVEL_POR_TELA = {
     "conversa": "#chat-window",
+    "alerta_190": ".msg--alerta",
     "perfil": "#sec-screening",
     "perfil_etapa_opcoes": "#sec-screening",
     "triagem": "#sec-fonar",
@@ -52,6 +56,7 @@ SELETOR_VISIVEL_POR_TELA = {
 def _abrir_tela(pagina, endereco, tela):
     from playwright.sync_api import expect
 
+    tela = tela.removesuffix("_celular")
     pagina.goto(endereco)
     pagina.wait_for_load_state("networkidle")
     pagina.add_style_tag(content=CSS_SEM_ANIMACOES)
@@ -64,6 +69,11 @@ def _abrir_tela(pagina, endereco, tela):
 
     if tela == "conversa":
         pagina.click("#chat-trigger")
+    elif tela == "alerta_190":
+        # A regra de risco roda no navegador: a frase não chega ao servidor.
+        pagina.click("#chat-trigger")
+        pagina.fill("#texto", FRASE_DE_RISCO)
+        pagina.press("#texto", "Enter")
     elif tela == "perfil":
         pagina.click('[data-nav="screening"]')
     elif tela == "perfil_etapa_opcoes":
@@ -99,10 +109,14 @@ def _formatar_itens(titulo, tela, itens):
 
 @pytest.mark.parametrize(
     "tela",
-    ["conversa", "perfil", "perfil_etapa_opcoes", "triagem", "beneficios", "rede"],
+    [
+        "conversa", "alerta_190", "perfil", "perfil_etapa_opcoes", "triagem", "beneficios", "rede",
+        "conversa_celular", "alerta_190_celular",
+    ],
 )
 def test_auditoria_wcag_aa_por_tela(navegador, endereco, tela):
-    contexto = navegador.new_context(viewport={"width": 1280, "height": 800}, service_workers="block")
+    janela = {"width": 390, "height": 844} if tela.endswith("_celular") else {"width": 1280, "height": 800}
+    contexto = navegador.new_context(viewport=janela, service_workers="block")
     try:
         pagina = contexto.new_page()
         _abrir_tela(pagina, endereco, tela)
