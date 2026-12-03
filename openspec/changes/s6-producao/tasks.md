@@ -3,7 +3,7 @@
 ## 1. Roteiro na URL publicada (terça, 01/12)
 
 - [x] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha **(feito em 01/12 no iPhone 11: falhas em #195 e #196, melhoria em #197)**
-- [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1 **(rodada em 01/12 no Moto G75 5G e no MacBook Air; largura medida no Safari: 1470 px; registro em revisão)**
+- [x] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1 **(feito em 01/12 no Moto G75 5G e num MacBook Air com 1470 px, pelo PR #205: nenhum passo falhou)**
 
 ## 2. Tempo de resposta (terça e quinta)
 
@@ -26,11 +26,11 @@
 
 ## 6. Correções do roteiro (sexta, 04/12)
 
-- [ ] 6.1 Corrigir as falhas críticas das tarefas 1.1 e 1.2 (as que afetam o alerta de 190, a saída rápida, a conversa ou o perfil) e mover as demais para a S7; verificação: cada issue crítica fechada tem PR com teste, a suíte de risco/190 passa, e as demais estão no milestone da S7
+- [x] 6.1 Corrigir as falhas críticas das tarefas 1.1 e 1.2 (as que afetam o alerta de 190, a saída rápida, a conversa ou o perfil) e mover as demais para a S7; verificação: cada issue crítica fechada tem PR com teste, a suíte de risco/190 passa, e as demais estão no milestone da S7 **(feito em 03/12: para a única crítica, #195, o PR #212 incluiu um aviso com teste, mas a causa não foi confirmada; o mesmo PR deixou a triagem da #196 mais clara; as duas são conferidas no iPhone na tarefa 7.1; o resto foi para a Sprint 7 em #213, #214 e #215)**
 
 ## 7. Publicação e fechamento (sexta, 04/12)
 
-- [ ] 7.1 Publicar a versão final depois do merge da `s6-ajustes-perfil` e das tarefas 5.3 e 6.1, uma mudança de configuração por vez, e repetir os passos 1, 7, 8, 9 e 11 do roteiro na URL; verificação: o design registra a versão da imagem publicada e o smoke test, e o passo 6 do roteiro, repetido, mostra o comportamento novo da lista de RAs
+- [ ] 7.1 Publicar a versão final depois do merge da `s6-ajustes-perfil` e das tarefas 5.3 e 6.1, uma mudança de configuração por vez, e repetir os passos 1, 7, 8, 9 e 11 do roteiro na URL e, no iPhone, os passos 2 (#195) e 3 (#196); verificação: o design registra a versão da imagem publicada e o smoke test, com o resultado dos passos 2 e 3 no iPhone, e o passo 6 do roteiro, repetido, mostra o comportamento novo da lista de RAs
 - [ ] 7.2 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate --all`, e atualizar o `ROADMAP.md` com as duas métricas da S6; verificação: os dois passam e o ROADMAP tem os valores medidos
 
 ## Workflow follow-up

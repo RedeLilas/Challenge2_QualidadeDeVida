@@ -67,6 +67,23 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 Em capturas enviadas em 03/12 para “Moro fora do Distrito Federal” e “Prefiro não informar”, o filtro da rede aparece com “Todas as Regiões Administrativas” selecionado nos dois casos. As capturas mostram o filtro aberto e não permitem verificar toda a área de avisos.
 
+#### Correções do roteiro (tarefa 6.1, 03/12)
+
+Uma falha é crítica quando afeta o alerta de 190, a saída rápida, a conversa ou o perfil.
+
+| Achado | Passo | Classificação | Destino |
+|---|---|---|---|
+| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Aviso incluído no PR #212, causa não confirmada: o erro não foi reproduzido. O formulário avisa quando o navegador não deixa guardar as respostas. Falta conferir no iPhone (tarefa 7.1). Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
+| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Instruções mais claras no mesmo PR, com `tests/test_triagem_navegador.py`. Falta conferir no iPhone (tarefa 7.1) |
+| #197, item 1: trecho da lei nas citações | 7 | Melhoria | Feita no PR #212 ("Ver o que a lei diz") |
+| #197, item 2: explicar por que a lei se aplica | 7 | Melhoria | Sprint 7, #213 |
+| #197, item 3: mulheres trans e jurisprudência do STJ | 7 | Decisão da equipe | Sprint 7, #214 |
+| Regiões próximas de Planaltina (Itapoã e Fercal) | 6 | Observação | Sprint 7, #215 |
+
+No Android e no computador (#169), nenhum passo falhou. Os avisos de localização do passo 6 vêm da `s6-ajustes-perfil` (#204) e são conferidos de novo na tarefa 7.1.
+
+**Verificação (03/12, `develop` em `6382261`, depois do merge do #212):** `uv run pytest` passa com 1545 testes, e a suíte de risco/190 (`tests/test_risco.py` e `tests/test_risco_js.py`) passa com 341. `uv run pytest -m navegador` passa com 45 testes em duas rodadas seguidas.
+
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
 
@@ -191,7 +208,7 @@ Feito na URL publicada: teclado e zoom de 200% no computador (Safari, macOS), Vo
 Correções da #184 (tarefa 5.3): o botão flutuante ganhou um texto só para o leitor de tela ("Minimizar conversa"), que aparece com o chat aberto; o `role="alert"` do alerta de 190 passou para um `div` dentro do `li`; e o aviso de privacidade do chat (`.chat-privacy-note`), que o teste da tarefa 5.1 reprovou por contraste (3,7:1), passou para `#706582` (5,4:1). Também foram adiantados os achados 3 e 4: os ícones `svg` (em `ICONES` e na página) ganharam `aria-hidden="true"`, e a caixa da conversa ganhou um contorno de foco em `.chat-input:focus-within`. O achado 6 depende do contato oficial por texto e fica para a S7. O teste da 5.1 ganhou as telas `alerta_190` e, em 390 px, `conversa_celular` e `alerta_190_celular`.
 
 ### Publicação final: uma mudança de configuração por vez
-A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.
+A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro e, no iPhone, os passos 2 (#195) e 3 (#196).
 
 ### Ordem de corte da S6
 A mesma ordem do ROADMAP, que vale para as duas mudanças da semana:
