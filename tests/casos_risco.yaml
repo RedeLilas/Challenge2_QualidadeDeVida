@@ -109,6 +109,23 @@ risco:
     categoria: ameaca_morte
   - frase: "minha irmã tem medo do namorado dela"
     categoria: ameaca_morte
+  # Ameaça dita com "de morte", sem o verbo matar (achado na publicação de 03/12, #186)
+  - frase: "ele me ameaçou de morte"
+    categoria: ameaca_morte
+  - frase: "ele está me ameaçando de morte"
+    categoria: ameaca_morte
+  - frase: "ELE AMEAÇOU MINHA MÃE DE MORTE"
+    categoria: ameaca_morte
+  - frase: "recebi uma ameaça de morte dele"
+    categoria: ameaca_morte
+  - frase: "ele me ameasou de morte"
+    categoria: ameaca_morte
+  - frase: "ele me jurou de morte"
+    categoria: ameaca_morte
+  - frase: "estou jurada de morte"
+    categoria: ameaca_morte
+  - frase: "ele me ameaçou de morte, corro risco de vida?"
+    categoria: ameaca_morte
 
   # Agressão em andamento
   - frase: "ele esta me batendo agora"
@@ -122,6 +139,15 @@ risco:
   - frase: "ele esta arrombando a porta do quarto"
     categoria: agressao_em_andamento
   - frase: "ME AJUDA ELE TA ME ESGANANDO"
+    categoria: agressao_em_andamento
+  # Diz que está em perigo, sem contar o que acontece (achado na publicação de 03/12, #186)
+  - frase: "estou em perigo agora"
+    categoria: agressao_em_andamento
+  - frase: "to em perigo"
+    categoria: agressao_em_andamento
+  - frase: "minha irmã está em perigo"
+    categoria: agressao_em_andamento
+  - frase: "estamos em perigo me ajuda"
     categoria: agressao_em_andamento
 
   # Cárcere (trancada, impedida de sair)
@@ -198,3 +224,7 @@ nao_risco:
   - "tenho medo de dirigir"
   - "tenho medo de perder o benefício"
   - "ele tem medo do escuro"
+  - "tenho direito a pensão por morte?"
+  - "corro perigo?"
+  - "ele é perigoso?"
+  - "o que eu faço se um dia eu estiver em perigo?"
