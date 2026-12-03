@@ -346,7 +346,7 @@ function atualizarStatusPerfilUI() {
     if (bannerTitle) bannerTitle.textContent = "Seu perfil está salvo neste navegador";
     if (bannerBadge) bannerBadge.textContent = `${total}/${total} respondidas`;
     if (bannerDesc) {
-      bannerDesc.textContent = `Região: ${perfilUsuario.ra} · Renda: ${perfilUsuario.renda}. Todos os blocos abaixo já estão liberados para você sem precisar responder de novo.`;
+      bannerDesc.textContent = `Região: ${perfilUsuario.ra} · Renda: ${Perfil.textoDaRenda(perfilUsuario.renda)}. Todos os blocos abaixo já estão liberados para você sem precisar responder de novo.`;
     }
     if (bannerBtnTexto) bannerBtnTexto.textContent = "Atualizar minhas respostas";
     if (heroBtnTexto) heroBtnTexto.textContent = "Ver meus benefícios e direitos";
@@ -467,6 +467,7 @@ function renderizarWizard() {
 
   painel.append(titulo, sub);
   if (campoSelect) painel.append(campoSelect);
+  if (etapa.campoValor) painel.append(criarCampoValor(etapa, gradeOpcoes));
   painel.append(gradeOpcoes);
 
   const btnAnterior = document.getElementById("wizard-prev-btn");
@@ -476,6 +477,45 @@ function renderizarWizard() {
   const btnProximoTexto = document.getElementById("wizard-next-text");
   btnProximoTexto.textContent =
     etapaAtualWizard === etapas.length - 1 ? "Concluir e abrir orientações" : "Próxima pergunta";
+}
+
+// Campo opcional para digitar a renda aproximada ou o número de pessoas (#217). Salva enquanto a usuária digita, porque no iPhone
+// tocar em "Próxima pergunta" pode não tirar o foco do campo. Sem um valor válido, vale a faixa marcada.
+function criarCampoValor(etapa, gradeOpcoes) {
+  const valorAtual = perfilUsuario[etapa.campo] || "";
+  const faixaMarcada = etapa.opcoes.includes(valorAtual) ? valorAtual : "";
+
+  const caixa = document.createElement("div");
+  caixa.className = "filter-field wizard-select";
+  const rotulo = document.createElement("label");
+  rotulo.htmlFor = "wizard-valor";
+  rotulo.textContent = etapa.campoValor.rotulo;
+  const entrada = document.createElement("input");
+  entrada.id = "wizard-valor";
+  entrada.type = "text";
+  entrada.inputMode = "numeric";
+  entrada.autocomplete = "off";
+  entrada.value = faixaMarcada ? "" : valorAtual;
+  entrada.setAttribute("aria-describedby", "wizard-valor-ajuda");
+  const ajuda = document.createElement("small");
+  ajuda.id = "wizard-valor-ajuda";
+  ajuda.textContent = etapa.campoValor.ajuda;
+
+  entrada.addEventListener("input", () => {
+    const valor = Perfil.valorDigitado(etapa.campo, entrada.value);
+    perfilUsuario[etapa.campo] = valor === null ? faixaMarcada : String(valor);
+    perfilUsuario = Perfil.salvar(perfilUsuario);
+    entrada.setAttribute("aria-invalid", String(valor === null && entrada.value.trim() !== ""));
+    gradeOpcoes.querySelectorAll("button.option").forEach((botao, i) => {
+      const marcada = etapa.opcoes[i] === perfilUsuario[etapa.campo];
+      botao.classList.toggle("selected", marcada);
+      botao.setAttribute("aria-pressed", String(marcada));
+    });
+    atualizarStatusPerfilUI();
+  });
+
+  caixa.append(rotulo, entrada, ajuda);
+  return caixa;
 }
 
 function selecionarOpcaoPerfil(campo, valor) {
@@ -533,7 +573,7 @@ function criarChipsResumoPerfil(containerId) {
   const itens = [
     { rotulo: "RA", valor: perfilUsuario.ra },
     { rotulo: "Moradia", valor: perfilUsuario.moradia },
-    { rotulo: "Renda", valor: perfilUsuario.renda },
+    { rotulo: "Renda", valor: Perfil.textoDaRenda(perfilUsuario.renda) },
     { rotulo: "Dependentes", valor: perfilUsuario.filhos },
     { rotulo: "CadÚnico", valor: perfilUsuario.cadunico },
     { rotulo: "Medida Protetiva", valor: perfilUsuario.medida_protetiva },
@@ -585,10 +625,11 @@ function etapaFaltanteParaBeneficio(item, entradaPerfil) {
     if (f.includes("distrito federal") && naoInformado(e.localizacao)) {
       return "ra";
     }
-    if (f.includes("renda") && naoInformado(e.renda_total)) {
+    // Renda e pessoas: não informadas, ou marcadas numa opção que cruza o limite (#217). Nos dois casos falta o valor.
+    if (f.includes("informar a renda total")) {
       return "renda";
     }
-    if (f.includes("número de pessoas") && naoInformado(e.numero_pessoas)) {
+    if (f.includes("informar o número de pessoas")) {
       return "pessoas_casa";
     }
     if (f.includes("cadúnico") && naoInformado(e.cadunico)) {

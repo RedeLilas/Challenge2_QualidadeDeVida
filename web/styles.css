@@ -1107,6 +1107,7 @@ a {
 
 .wizard-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -1116,6 +1117,7 @@ a {
 
 .wizard-actions-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -1476,6 +1478,25 @@ a {
 /* Etapa "Localização" do formulário: o select das RAs fica entre o texto de ajuda e os botões especiais. */
 .wizard-select {
   margin: 14px 0 12px;
+}
+
+/* Etapas "Renda da casa" e "Pessoas na casa": valor digitado. Com 16px, o iPhone não dá zoom ao focar o campo. */
+.wizard-select input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid #d7c9ec;
+  background: #fbf9fe;
+  font-size: 16px;
+  color: #2c223e;
+}
+.wizard-select input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.wizard-select small {
+  display: block;
+  margin-top: 6px;
+  color: #574873;
 }
 
 .places-grid {

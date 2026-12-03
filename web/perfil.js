@@ -248,6 +248,28 @@ var Perfil = (function () {
     return texto;
   }
 
+  // Renda digitada no formulário, em reais inteiros, ou null se não der para entender o valor.
+  // O ponto só vale como separador de milhar: "1.5" é "1.500" pela metade, não R$ 1,50.
+  function valorDaRenda(texto) {
+    var limpo = String(texto || "").replace(/R\$/i, "").trim();
+    if (!/^(\d+|\d{1,3}(\.\d{3})+)(,\d{0,2})?$/.test(limpo)) return null;
+    return Number(limpo.split(",")[0].replace(/\./g, ""));
+  }
+
+  // Valor digitado numa etapa com campo próprio (renda ou número de pessoas), ou null se não for válido.
+  function valorDigitado(campo, texto) {
+    if (campo === "renda") return valorDaRenda(texto);
+    var limpo = String(texto || "").trim();
+    return /^[1-9]\d?$/.test(limpo) ? Number(limpo) : null;
+  }
+
+  // A renda como aparece na tela: a faixa marcada ou o valor digitado.
+  function textoDaRenda(renda) {
+    var texto = normalizarCampo(renda);
+    if (!/^\d+$/.test(texto)) return texto;
+    return "cerca de R$ " + texto.replace(/\B(?=(\d{3})+$)/g, ".");
+  }
+
   // Converte o perfil salvo (com rótulos amigáveis ou valores diretos) para o formato numérico/booleano
   // esperado pelo módulo oficial Beneficios.avaliar(REGRAS, entrada, especificas).
   function paraAvaliacaoBeneficios(dados) {
@@ -263,31 +285,38 @@ var Perfil = (function () {
     // 2. Renda familiar total aproximada (sem o agressor)
     var rendaBruta = valorUtil(p, "renda");
     var rendaTotal = NAO_INFORMADO;
+    var rendaMinima = NAO_INFORMADO;
     if (rendaBruta !== null) {
+      // Menor e maior renda de cada faixa. Beneficios.avaliar só decide quando as duas dão o mesmo resultado (#217).
       var mapaRenda = {
-        "Sem renda no momento": 0,
-        "Até R$ 218 por mês": 218,
-        "Até R$ 600 por mês": 600,
-        "De R$ 601 a R$ 1.621 (até 1 salário mínimo)": 1621,
-        "De R$ 1.622 a R$ 3.242 (até 2 salários mínimos)": 3242,
-        // Valor acima de qualquer limite legal (familiar ou per capita) para nunca aprovar renda alta por engano
-        "Acima de 2 salários mínimos": 100000,
+        "Sem renda no momento": [0, 0],
+        "Até R$ 218 por mês": [0, 218],
+        "Até R$ 600 por mês": [0, 600],
+        "De R$ 601 a R$ 1.621 (até 1 salário mínimo)": [601, 1621],
+        "De R$ 1.622 a R$ 3.242 (até 2 salários mínimos)": [1622, 3242],
+        // O maior valor fica acima de qualquer limite legal para nunca aprovar renda alta por engano
+        "Acima de 2 salários mínimos": [3242.01, 100000],
       };
       if (mapaRenda[rendaBruta] !== undefined) {
-        rendaTotal = mapaRenda[rendaBruta];
+        rendaMinima = mapaRenda[rendaBruta][0];
+        rendaTotal = mapaRenda[rendaBruta][1];
       } else {
         var numRenda = Number(String(rendaBruta).replace(",", "."));
         rendaTotal = isFinite(numRenda) ? numRenda : NAO_INFORMADO;
+        rendaMinima = rendaTotal;
       }
     }
 
     // 3. Número de pessoas na casa (sem o agressor)
     var pessoasBruto = valorUtil(p, "pessoas_casa");
     var numeroPessoas = NAO_INFORMADO;
+    var pessoasMaximo = NAO_INFORMADO;
     if (pessoasBruto !== null) {
       var matchPessoas = String(pessoasBruto).match(/\d+/);
       if (matchPessoas) {
         numeroPessoas = Number(matchPessoas[0]);
+        // "5 ou mais pessoas" não tem limite: 100 fica acima de qualquer casa (#217).
+        pessoasMaximo = pessoasBruto.indexOf("ou mais") >= 0 ? 100 : numeroPessoas;
       }
     }
 
@@ -436,7 +465,9 @@ var Perfil = (function () {
       ra: localizacao,
       localizacao: localizacao,
       renda_total: rendaTotal,
+      renda_minima: rendaMinima,
       numero_pessoas: numeroPessoas,
+      pessoas_maximo: pessoasMaximo,
       cadunico: cadunico,
       idade: idade,
       medida_protetiva: medidaProtetiva,
@@ -459,6 +490,8 @@ var Perfil = (function () {
     salvar: salvar,
     apagar: apagar,
     podeSalvar: podeSalvar,
+    valorDigitado: valorDigitado,
+    textoDaRenda: textoDaRenda,
     completo: completo,
     progresso: progresso,
     paraAvaliacaoBeneficios: paraAvaliacaoBeneficios,

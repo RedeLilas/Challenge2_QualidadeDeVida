@@ -121,6 +121,14 @@ As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 
 As quebras ficam em `tests/test_medir_s6_elegibilidade.py`, junto com um teste que confere se os rótulos usados existem nas opções do formulário. A meta foi atingida, e a medição não bloqueia o merge das 4 perguntas.
 
+#### Renda por faixa e "5 ou mais pessoas" (tarefa 3.5, #217, 03/12/2026)
+
+A conversão trocava a faixa pelo maior valor dela, e "Até R$ 600 por mês" negava o BPC a quem ganha R$ 300. Agora `Perfil.paraAvaliacaoBeneficios` devolve também o menor valor da faixa (`renda_minima`), e `Beneficios.avaliar` só decide quando o menor e o maior dão o mesmo resultado. Se a faixa cruza o limite, o benefício aparece como "faltam informações", com o atalho para a etapa de renda.
+
+- A etapa de renda ganha um campo opcional para digitar o valor aproximado, que substitui a faixa no mesmo campo `renda` do perfil. Sem esse campo, o atalho levaria às mesmas faixas.
+- "Acima de 2 salários mínimos" com 5 ou mais pessoas deixa de negar o Aluguel Social: R$ 3.500 para 5 pessoas dá R$ 700 por pessoa, dentro do limite de R$ 810,50.
+- "5 ou mais pessoas" contava como 5 e negava o Bolsa Família a uma casa com 7 pessoas e renda de R$ 1.500 (R$ 214 por pessoa). Segue a mesma regra: `pessoas_maximo` é o maior número, e a etapa ganha um campo opcional para digitar quantas são. O resultado pede só o que não é exato: a renda, o número de pessoas ou os dois.
+
 ### Privacidade das etapas novas
 Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas novas ficam no mesmo `localStorage` neutro do perfil, com "Prefiro não informar", e saem com "Apagar dados" e com a saída rápida. Nunca vão ao servidor nem ao LLM: `normalizarPerfilParaBeneficios` roda só no navegador, e o envio da conversa não leva o perfil. A tarefa 3.3 cobre isso com teste.
 

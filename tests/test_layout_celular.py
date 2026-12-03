@@ -187,3 +187,21 @@ def test_bolinha_do_cabecalho_do_chat_redonda(navegador, endereco, largura, altu
     assert bolinha["titulo"] <= 24, f"o título do chat quebra em {largura}px: {bolinha}"
     assert bolinha["largura"] >= 6, f"a bolinha some em {largura}px: {bolinha}"
     assert abs(bolinha["largura"] - bolinha["altura"]) < 0.5, f"a bolinha fica oval em {largura}px: {bolinha}"
+
+
+@pytest.mark.parametrize("largura, altura", TELAS, ids=[f"{l}px" for l, _ in TELAS])
+def test_formulario_de_perfil_inteiro_na_tela(navegador, endereco, largura, altura):
+    """O rodapé do formulário alargava o cartão para 485 px, e "Próxima pergunta" saía da tela (#217)."""
+    contexto, pagina = abrir(navegador, endereco, largura, altura)
+    try:
+        for campo in ("ra", "renda", "acompanhamento_psicossocial"):
+            pagina.evaluate("(campo) => abrirEtapaFormulario(campo)", campo)
+            medidas = pagina.evaluate("""() => Object.fromEntries(
+              [".wizard-card", "#wizard-question-panel", "#wizard-prev-btn", "#wizard-skip-btn", "#wizard-next-btn"].map((s) => {
+                const b = document.querySelector(s).getBoundingClientRect();
+                return [s, { esquerda: b.left, direita: b.right }];
+              }))""")
+            for nome, caixa in medidas.items():
+                assert dentro_da_tela(caixa, largura), f"{nome} passa da borda em {largura}px ({campo}): {caixa}"
+    finally:
+        contexto.close()

@@ -186,8 +186,25 @@ var Beneficios = (function () {
     var pessoasValidas = pessoas !== null && pessoas >= 1 && Math.floor(pessoas) === pessoas;
     var perCapita = rendaValida && pessoasValidas ? renda / pessoas : null;
 
+    // Opções do formulário que cobrem vários valores (#217): numa faixa de renda, `renda` é o maior valor e
+    // `renda_minima`, o menor; em "5 ou mais pessoas", `pessoas` é 5 e `pessoas_maximo`, o maior número.
+    // Com valores exatos, os dois são iguais.
+    var minima = lerNumero(entrada.renda_minima);
+    if (minima === null || minima < 0 || minima > renda) {
+      minima = renda;
+    }
+    var maximoPessoas = lerNumero(entrada.pessoas_maximo);
+    if (maximoPessoas === null || maximoPessoas < pessoas) {
+      maximoPessoas = pessoas;
+    }
+
     return {
       rendaTotal: rendaValida ? renda : null,
+      rendaMinima: rendaValida ? minima : null,
+      perCapitaMinima: perCapita === null ? null : minima / maximoPessoas,
+      rendaPorFaixa: minima < renda,
+      pessoasPorFaixa: maximoPessoas > pessoas,
+      motivoFaixa: textosGerais.motivo_opcoes_marcadas,
       numeroPessoas: pessoasValidas ? pessoas : null,
       rendaPerCapita: perCapita,
       rendaInformada: rendaInformada,
@@ -200,6 +217,18 @@ var Beneficios = (function () {
           ? textosGerais.motivo_renda_nao_informada
           : null
     };
+  }
+
+  // O que pedir quando as opções marcadas cruzam o limite de um benefício: só o que não é exato.
+  function faltaDaFaixa(infoRenda, textos) {
+    var falta = [];
+    if (infoRenda.rendaPorFaixa) {
+      falta.push(textos.falta_renda);
+    }
+    if (infoRenda.pessoasPorFaixa) {
+      falta.push(textos.falta_pessoas);
+    }
+    return falta;
   }
 
   function montarFontes(regra, regrasDados, incluirNormaBoletim) {
@@ -258,6 +287,18 @@ var Beneficios = (function () {
     }
 
     var limite = regra.requisitos.renda_per_capita_max;
+    if (infoRenda.rendaPerCapita > limite && infoRenda.perCapitaMinima <= limite) {
+      return {
+        id: regra.id,
+        status: "faltam_informacoes",
+        rotulo: rotulos.faltam_informacoes,
+        motivos: [infoRenda.motivoFaixa],
+        falta: faltaDaFaixa(infoRenda, t),
+        onde_pedir: regra.onde_pedir,
+        fontes: fontes,
+        aviso: t.aviso
+      };
+    }
     if (infoRenda.rendaPerCapita > limite) {
       return {
         id: regra.id,
@@ -309,7 +350,8 @@ var Beneficios = (function () {
     var atendeDeficiencia = deficiencia === true;
     var publicoAtendido = atendeDeficiencia || atendeIdade;
     var publicoDescartado = deficiencia === false && idade !== null && idade < regra.requisitos.idade_minima;
-    var rendaAcima = infoRenda.rendaPerCapita !== null && infoRenda.rendaPerCapita > limiteRenda;
+    var rendaAcima = infoRenda.rendaPerCapita !== null && infoRenda.perCapitaMinima > limiteRenda;
+    var faixaCruzaLimite = !rendaAcima && infoRenda.rendaPerCapita > limiteRenda;
 
     if (publicoDescartado || rendaAcima) {
       var motivosNaoAplicavel = [];
@@ -331,12 +373,16 @@ var Beneficios = (function () {
       };
     }
 
-    if (!publicoAtendido || infoRenda.rendaPerCapita === null) {
+    if (!publicoAtendido || infoRenda.rendaPerCapita === null || faixaCruzaLimite) {
       var faltaInfo = [];
       var motivosFalta = [];
       if (!publicoAtendido) {
         faltaInfo.push(t.falta_idade_ou_deficiencia);
         motivosFalta.push(t.falta_idade_ou_deficiencia);
+      }
+      if (faixaCruzaLimite) {
+        faltaInfo = faltaInfo.concat(faltaDaFaixa(infoRenda, t));
+        motivosFalta.push(infoRenda.motivoFaixa);
       }
       if (!infoRenda.rendaValida) {
         faltaInfo.push(t.falta_renda);
@@ -451,8 +497,12 @@ var Beneficios = (function () {
     // Os critérios da Portaria SMDF 49/2026, art. 2º, I são alternativos: renda total <= 2 SM já basta
     // sem o número de pessoas. Com renda total > 2 SM e pessoas desconhecidas, a per capita ainda pode
     // atender, então falta informar o número de pessoas.
-    var rendaAvaliavel = infoRenda.rendaPerCapita !== null || rendaFamiliarOk;
-    var rendaAcima = infoRenda.rendaPerCapita !== null && !rendaAtendida;
+    var rendaMinimaAtende =
+      infoRenda.rendaPerCapita !== null &&
+      (infoRenda.perCapitaMinima <= limitePerCapita || infoRenda.rendaMinima <= limiteFamiliar);
+    var faixaCruzaLimite = rendaMinimaAtende && !rendaAtendida;
+    var rendaAvaliavel = (infoRenda.rendaPerCapita !== null || rendaFamiliarOk) && !faixaCruzaLimite;
+    var rendaAcima = infoRenda.rendaPerCapita !== null && !rendaAtendida && !faixaCruzaLimite;
 
     // 1. Requisitos estruturais não atendidos -> "Não aplicável"
     if (moradiaDf === false || necessidadeMoradia === false || rendaAcima) {
@@ -511,6 +561,10 @@ var Beneficios = (function () {
         faltaInfo.push(t.falta_localizacao);
       }
       if (!rendaAvaliavel) {
+        if (faixaCruzaLimite) {
+          faltaInfo = faltaInfo.concat(faltaDaFaixa(infoRenda, t));
+          motivosInfo.push(infoRenda.motivoFaixa);
+        }
         if (!infoRenda.rendaValida) {
           faltaInfo.push(t.falta_renda);
         }

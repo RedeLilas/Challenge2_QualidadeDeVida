@@ -123,12 +123,12 @@ def test_prefiro_nao_informar_conta_como_preenchido_sem_inventar_valor(js):
     assert por_id["auxilio_aluguel"]["status"] == "depende_decisao_judicial"
 
 
-def test_acima_de_dois_salarios_minimos_com_cinco_pessoas_reprova_criterio_de_renda(js):
+def test_acima_de_dois_salarios_minimos_nunca_aprova_por_engano(js):
     respostas = {
         "ra": "Ceilândia",
         "moradia": "Preciso sair de casa com urgência para me proteger",
         "renda": "Acima de 2 salários mínimos",
-        "pessoas_casa": "5 ou mais pessoas",
+        "pessoas_casa": "4 pessoas",
         "filhos": "Não tenho filhos ou dependentes",
         "idade": "30 a 59 anos",
         "estado_civil": "Casada ou em união estável",
@@ -144,6 +144,137 @@ def test_acima_de_dois_salarios_minimos_com_cinco_pessoas_reprova_criterio_de_re
     assert por_id["bolsa_familia"]["status"] == "nao_aplicavel"
     assert por_id["bpc"]["status"] == "nao_aplicavel"
     assert por_id["aluguel_social_df"]["status"] == "nao_aplicavel"
+
+    # Com 5 ou mais pessoas, não aprova nem nega: R$ 3.500 para 5 pessoas dá R$ 700 por pessoa, dentro do
+    # limite de R$ 810,50 do Aluguel Social (#217).
+    respostas["pessoas_casa"] = "5 ou mais pessoas"
+    avaliacao = json.loads(
+        js.eval(f"JSON.stringify(Beneficios.avaliar(REGRAS, Perfil.paraAvaliacaoBeneficios({json.dumps(respostas)})))")
+    )
+    assert {b["id"]: b["status"] for b in avaliacao}["aluguel_social_df"] == "faltam_informacoes"
+    assert "provavel" not in {b["status"] for b in avaliacao}
+
+
+# --- Renda por faixa (#217) -----------------------------------------------------------------------
+
+PERFIL_DA_FAIXA = {
+    "ra": "Ceilândia",
+    "moradia": "Preciso sair de casa com urgência para me proteger",
+    "filhos": "Não tenho filhos ou dependentes",
+    "idade": "65 anos ou mais",
+    "estado_civil": "Solteira (namoro ou ex-namorado)",
+    "cadunico": "Sim, está atualizado (nos últimos 2 anos)",
+    "inss": "Desempregada / sem renda própria",
+    "medida_protetiva": "Sim, já tenho medida protetiva concedida pelo juiz",
+    "deficiencia": "Não",
+    "boletim_ocorrencia": "Sim",
+    "acompanhamento_psicossocial": "Sim",
+}
+ATE_600 = "Até R$ 600 por mês"
+ATE_1_SM = "De R$ 601 a R$ 1.621 (até 1 salário mínimo)"
+ATE_2_SM = "De R$ 1.622 a R$ 3.242 (até 2 salários mínimos)"
+
+
+def _avaliar_formulario(js, renda, pessoas):
+    perfil = json.dumps({**PERFIL_DA_FAIXA, "renda": renda, "pessoas_casa": pessoas})
+    avaliacao = json.loads(
+        js.eval(f"JSON.stringify(Beneficios.avaliar(REGRAS, Perfil.paraAvaliacaoBeneficios(Perfil.salvar({perfil}))))")
+    )
+    return {b["id"]: b for b in avaliacao}
+
+
+@pytest.mark.parametrize(
+    "beneficio, pessoas, faixa, renda_exata",
+    [
+        ("bpc", "Moro sozinha (1 pessoa)", ATE_600, "300"),
+        ("bpc", "2 pessoas", ATE_1_SM, "700"),
+        ("bolsa_familia", "3 pessoas", ATE_1_SM, "650"),
+    ],
+)
+def test_faixa_que_cruza_o_limite_pede_a_renda_em_vez_de_negar(js, beneficio, pessoas, faixa, renda_exata):
+    pela_faixa = _avaliar_formulario(js, faixa, pessoas)[beneficio]
+    assert pela_faixa["status"] == "faltam_informacoes"
+    assert any("renda total aproximada" in f for f in pela_faixa["falta"])
+    assert not any("número de pessoas" in f for f in pela_faixa["falta"])
+    assert any("opções marcadas" in m for m in pela_faixa["motivos"])
+    assert _avaliar_formulario(js, renda_exata, pessoas)[beneficio]["status"] == "provavel"
+
+
+@pytest.mark.parametrize(
+    "beneficio, pessoas, faixa, esperado",
+    [
+        # A faixa inteira acima do limite continua negando; a faixa inteira abaixo continua aprovando.
+        ("bolsa_familia", "2 pessoas", ATE_1_SM, "nao_aplicavel"),
+        ("bpc", "Moro sozinha (1 pessoa)", ATE_1_SM, "nao_aplicavel"),
+        ("bpc", "4 pessoas", ATE_1_SM, "provavel"),
+        ("bolsa_familia", "3 pessoas", ATE_600, "provavel"),
+        ("aluguel_social_df", "Moro sozinha (1 pessoa)", ATE_2_SM, "provavel"),
+        ("aluguel_social_df", "4 pessoas", "Acima de 2 salários mínimos", "nao_aplicavel"),
+    ],
+)
+def test_faixa_que_nao_cruza_o_limite_decide_sozinha(js, beneficio, pessoas, faixa, esperado):
+    assert _avaliar_formulario(js, faixa, pessoas)[beneficio]["status"] == esperado
+
+
+def test_cinco_ou_mais_pessoas_pede_o_numero_em_vez_de_negar(js):
+    # R$ 1.500 dá R$ 300 por pessoa com 5 (acima de R$ 218) e R$ 214 com 7.
+    sem_numero = _avaliar_formulario(js, "1500", "5 ou mais pessoas")["bolsa_familia"]
+    assert sem_numero["status"] == "faltam_informacoes"
+    assert any("número de pessoas" in f for f in sem_numero["falta"])
+    assert not any("renda total" in f for f in sem_numero["falta"])
+    assert _avaliar_formulario(js, "1500", "7")["bolsa_familia"]["status"] == "provavel"
+    assert _avaliar_formulario(js, "1500", "5")["bolsa_familia"]["status"] == "nao_aplicavel"
+
+
+def test_nenhuma_faixa_do_formulario_nega_o_que_algum_valor_dela_aprova(js):
+    """Cada faixa × número de pessoas contra valores exatos dentro da faixa (o rótulo diz os limites)."""
+    amostras = {
+        "Sem renda no momento": [0],
+        "Até R$ 218 por mês": [1, 100, 218],
+        ATE_600: [1, 219, 300, 405, 600],
+        ATE_1_SM: [601, 650, 810, 1000, 1300, 1621],
+        ATE_2_SM: [1622, 2000, 2500, 3242],
+        "Acima de 2 salários mínimos": [3243, 4000, 4052, 4100, 20000],
+    }
+    etapas = {e["campo"]: e for e in json.loads(js.eval("JSON.stringify(DadosRedeLilas.ETAPAS_PERFIL)"))}
+    assert set(amostras) == set(etapas["renda"]["opcoes"]) - {"Prefiro não informar"}
+    numeros = {
+        "Moro sozinha (1 pessoa)": [1], "2 pessoas": [2], "3 pessoas": [3], "4 pessoas": [4],
+        "5 ou mais pessoas": [5, 6, 7, 10, 15, 20],
+    }
+    assert set(numeros) == set(etapas["pessoas_casa"]["opcoes"]) - {"Prefiro não informar"}
+    for pessoas, quantas in numeros.items():
+        for faixa, valores in amostras.items():
+            pela_faixa = _avaliar_formulario(js, faixa, pessoas)
+            avaliados = [_avaliar_formulario(js, str(v), str(n)) for v in valores for n in quantas]
+            for beneficio, item in pela_faixa.items():
+                exatos = {a[beneficio]["status"] for a in avaliados}
+                if item["status"] != "faltam_informacoes":
+                    assert exatos == {item["status"]}, (beneficio, pessoas, faixa)
+                else:
+                    assert len(exatos) > 1, (beneficio, pessoas, faixa)
+
+
+@pytest.mark.parametrize(
+    "texto, esperado",
+    [
+        ("650", 650), (" 1500 ", 1500), ("1.500", 1500), ("R$ 1.500,90", 1500), ("405,25", 405), ("0", 0),
+        # "1.5" pode ser R$ 1.500 digitado pela metade: não vira R$ 1,50.
+        ("1.5", None), ("", None), ("abc", None), ("-300", None), ("600 a 700", None),
+    ],
+)
+def test_valor_de_renda_digitado(js, texto, esperado):
+    assert js.eval(f'Perfil.valorDigitado("renda", {json.dumps(texto)})') == esperado
+
+
+@pytest.mark.parametrize("texto, esperado", [("7", 7), (" 12 ", 12), ("0", None), ("", None), ("1.500", None), ("sete", None)])
+def test_numero_de_pessoas_digitado(js, texto, esperado):
+    assert js.eval(f'Perfil.valorDigitado("pessoas_casa", {json.dumps(texto)})') == esperado
+
+
+@pytest.mark.parametrize("renda, esperado", [("1500", "cerca de R$ 1.500"), ("0", "cerca de R$ 0"), (ATE_600, ATE_600), ("", "")])
+def test_texto_da_renda_para_a_tela(js, renda, esperado):
+    assert js.eval(f"Perfil.textoDaRenda({json.dumps(renda)})") == esperado
 
 
 def test_mapeamento_explicito_de_cadunico_e_medida_protetiva(js):
