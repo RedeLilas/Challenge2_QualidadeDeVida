@@ -67,6 +67,13 @@
       "justificativa": "Decisão de 03/12/2026 (#207): medo de morrer ou medo do agressor mostra o 190"
     },
     {
+      "id": "ameaca-de-morte",
+      "categoria": "ameaca_morte",
+      "padrao": "\\b(amea[cs]\\w*|jurou|jurad[oa]s?|jurando)\\b.{0,40}\\bde morte\\b",
+      "exemplo": "ele me ameacou de morte",
+      "justificativa": "Ameaça de morte sem o verbo matar; 'ameas' cobre erro de digitação"
+    },
+    {
       "id": "acabar-comigo",
       "categoria": "ameaca_morte",
       "padrao": "\\b(acabar|acaba|acabe|acabem|acabasse) com(igo| a minha vida| a vida dela| ela)\\b",
@@ -114,6 +121,13 @@
       "padrao": "\\bsocorro\\b",
       "exemplo": "socorro",
       "justificativa": "Pedido de socorro"
+    },
+    {
+      "id": "em-perigo",
+      "categoria": "agressao_em_andamento",
+      "padrao": "\\b(estou|to|tou|estamos|tamo|tamos|esta|ta|tah|estao|tao) em perigo\\b",
+      "exemplo": "estou em perigo agora",
+      "justificativa": "Diz que alguém está em perigo, no presente; 'corro perigo?' continua indo para a triagem"
     },
     {
       "id": "trancou",
