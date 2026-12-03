@@ -67,6 +67,29 @@ risco:
     categoria: ameaca_morte
   - frase: "ela tem medo que o marido mate ela"
     categoria: ameaca_morte
+  # Outras ameaças de morte que não disparavam (#207)
+  - frase: "ele vai tirar minha vida"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele tire a minha vida"
+    categoria: ameaca_morte
+  - frase: "ele disse que tira a vida dos meus filhos"
+    categoria: ameaca_morte
+  - frase: "medo que ele me esfaqueie"
+    categoria: ameaca_morte
+  - frase: "ele vai me esfaquear"
+    categoria: ameaca_morte
+  - frase: "ameaçou me esfaquear"
+    categoria: ameaca_morte
+  - frase: "medo que ele acabe comigo"
+    categoria: ameaca_morte
+  - frase: "ele vai atirar em mim"
+    categoria: ameaca_morte
+  - frase: "tenho medo que ele atire em mim"
+    categoria: ameaca_morte
+  - frase: "medo que ele me estrangule"
+    categoria: ameaca_morte
+  - frase: "ele me enforcou ontem de noite"
+    categoria: ameaca_morte
 
   # Agressão em andamento
   - frase: "ele esta me batendo agora"
@@ -149,3 +172,7 @@ nao_risco:
   - "quais documentos preciso para o CadÚnico?"
   - "ele gosta de chá mate"
   - "essa dor de cabeça está me matando"
+  - "ele quer tirar minha guarda"
+  - "ele tirou minha vida social"
+  - "essa gripe acabou comigo"
+  - "ele me sufoca com tanto ciúme"

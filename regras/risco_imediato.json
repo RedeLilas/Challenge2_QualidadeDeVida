@@ -62,9 +62,23 @@
     {
       "id": "acabar-comigo",
       "categoria": "ameaca_morte",
-      "padrao": "\\b(acabar|acaba) com(igo| a minha vida| a vida dela| ela)\\b",
+      "padrao": "\\b(acabar|acaba|acabe|acabem|acabasse) com(igo| a minha vida| a vida dela| ela)\\b",
       "exemplo": "jurou que vai acabar comigo hoje",
       "justificativa": "Ameaça de morte por expressão comum"
+    },
+    {
+      "id": "tirar-a-vida",
+      "categoria": "ameaca_morte",
+      "padrao": "\\btir(a|ar|e|em|ou|asse|aria) (a )?((minha|nossa) (propria )?vida\\b(?! (social|profissional))|vida d[aeo])",
+      "exemplo": "ele vai tirar minha vida",
+      "justificativa": "Ameaça de morte sem o verbo matar; 'vida social' não dispara"
+    },
+    {
+      "id": "esfaquear-estrangular-atirar",
+      "categoria": "ameaca_morte",
+      "padrao": "\\besfaque(ar|ia|ie|iem|ou|asse|aria)\\b|\\b(me|nos) (estrangul|enforc|enforqu|esgan)\\w*|\\batir(a|ar|e|em|ou|asse|aria) (em|contra) (mim|nos|ela|meu|minha|meus|minhas)\\b",
+      "exemplo": "ele vai me esfaquear",
+      "justificativa": "Ameaça ou ataque com risco de morte fora do gerúndio; 'me sufoca' fica de fora por ser comum em sentido figurado"
     },
     {
       "id": "fogo",
