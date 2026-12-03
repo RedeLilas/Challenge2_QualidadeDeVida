@@ -16,10 +16,21 @@
     "\\b(recebo|receberia|ganharia) (algum|alguma|algo)\\b"
   ],
   "auxilio_aluguel": [
-    "\\bauxilio[- ]?aluguel\\b(?! social)",
+    "\\bauxilio[- ]?aluguel(?: (?:previst|garantid)[oa])?(?: (?:na|da|pela|em))? (?:lei )?maria da penha\\b",
+    "\\bauxilio[- ]?aluguel\\b(?! (?:social|do (?:governo do df|gdf))\\b)",
     "\\baluguel da (lei )?maria da penha\\b",
     "\\baluguel do juiz\\b"
   ],
+  "explicar_fonar": ["^(?=.*\\b(?:o que e|(?:para|pra) que serve|quem (?:aplica|preenche))\\b).*\\b(?:fonar|avaliacao de risco)\\b"],
+  "relato_de_violencia": {
+    "quem": "\\b(?:ele|ela|ex|marido|esposo|esposa|companheir[oa]|namorad[oa]|noiv[oa]|parceir[oa]|pai|padrasto|irmao|filho|sogro|cunhado)\\b[^.!?]{0,60}",
+    "o_que_faz": [
+      "\\bcontrol(?:a|ava|ou)\\b.{0,25}\\b(?:dinheiro|salario|cartao)\\b",
+      "\\bnao (?:me )?deix(?:a|ava|ou) (?:eu )?(?:trabalhar|estudar)\\b",
+      "\\b(?:quebr(?:a|ava|ou)|rasg(?:a|ava|ou)|destroi|destruia|destruiu) (?:as |os )?(?:minhas|meus) (?:coisas|documentos|roupas)\\b",
+      "\\bme humilh(?:a|ava|ou)\\b"
+    ]
+  },
   "agentes": {
     "juridico": [
       "\\bmedidas? protetivas?\\b",
@@ -50,6 +61,7 @@
       "\\bprato cheio\\b",
       "\\bcartao (de )?comida\\b",
       "\\baluguel social\\b",
+      "\\baluguel do (governo do df|gdf)\\b",
       "\\bcesta basica\\b"
     ],
     "triagem": [
@@ -78,9 +90,9 @@
     ]
   },
   "beneficios": {
-    "aluguel_social_df": ["\\baluguel social\\b"],
+    "aluguel_social_df": ["\\baluguel social\\b", "\\baluguel do (governo do df|gdf)\\b"],
     "auxilio_aluguel": [
-      "\\bauxilio[- ]?aluguel\\b(?! social)",
+      "\\bauxilio[- ]?aluguel\\b(?! (?:social|do (?:governo do df|gdf))\\b)",
       "\\baluguel da (lei )?maria da penha\\b",
       "\\baluguel do juiz\\b"
     ],

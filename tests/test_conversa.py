@@ -614,3 +614,20 @@ def test_texto_de_saude_do_fallback_igual_ao_de_rede_js(fixo, chamada):
     contexto.eval((RAIZ / "web" / "rede.js").read_text(encoding="utf-8"))
     contexto.eval((RAIZ / "web" / "conversa.js").read_text(encoding="utf-8"))
     assert contexto.eval(f"Conversa.TEXTOS_FIXOS.{fixo}") == contexto.eval(chamada)
+
+
+def test_lista_curta_mantem_a_ra_de_ordenacao_primeiro():
+    # Revisão do PR #204: a tela de serviços põe a própria RA primeiro, mas a conversa mostra só 3 serviços.
+    # Com Riacho Fundo II no perfil, os 3 continuam do Recanto das Emas (a RA de ordenação), sem o CRAS
+    # Riacho Fundo II tomar o lugar de uma delas.
+    import csv
+    import io
+
+    servicos = list(csv.DictReader(io.StringIO((RAIZ / "dados" / "rede_protecao_df.csv").read_text(encoding="utf-8"))))
+    contexto = quickjs.Context()
+    for nome in ("perfil.js", "beneficios.js", "rede.js", "conversa.js"):
+        contexto.eval((RAIZ / "web" / nome).read_text(encoding="utf-8"))
+    curta = json.loads(contexto.eval(
+        f"JSON.stringify(Conversa.ordenarServicosCurta({json.dumps(servicos)}, 'Riacho Fundo II', false, null))"
+    ))
+    assert [s["ra"] for s in curta] == ["Recanto das Emas"] * 3
