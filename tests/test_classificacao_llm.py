@@ -240,14 +240,36 @@ def test_instrucao_traz_exemplos_dos_dois_tipos():
     assert "\"o governo ajuda quando nasce um bebê?\"" in INSTRUCOES_CLASSIFICACAO
 
 
+# --- Issue #202: um relato do que o parceiro faz nunca é recusado como fora do tema ------------------
 
-def test_instrucoes_cobrem_os_casos_da_issue_202():
-    # Rodada de latência de 01/12: a dv-002 foi recusada como fora do tema, a dv-015 (o que é o Fonar) foi
-    # para a triagem e a bd-016 (requisito do Aluguel Social do DF) foi para o jurídico. Com estas frases,
-    # o DeepSeek acertou 39 de 39 classificações (13 perguntas x 3), contra 33 de 39 sem elas, e as 11
-    # perguntas fora do tema conferidas continuaram fora do tema (design da s6-producao).
-    assert "mesmo sem perguntar nada" in INSTRUCOES_CLASSIFICACAO
-    assert "nunca fora_do_tema" in INSTRUCOES_CLASSIFICACAO
-    assert "Formulário Nacional de Avaliação de Risco" in INSTRUCOES_CLASSIFICACAO
-    assert "O que é preciso para pedir um benefício é beneficios" in INSTRUCOES_CLASSIFICACAO
-    assert "ou quer fazer a avaliação de risco" in INSTRUCOES_CLASSIFICACAO
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002
+        "ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?",  # dv-001
+        "ele me humilhava e controlava meu salário",
+        "meu ex rasgou meus documentos",
+    ],
+)
+def test_relato_recusado_pelo_llm_vai_para_o_juridico(texto):
+    resultado = classificar(texto, LLMFalso(saida({"agente": "fora_do_tema"})))
+    assert (resultado.decidido_por, resultado.decisao.agente) == ("llm", "juridico")
+
+
+@pytest.mark.parametrize("agente", ["rede", "triagem"])
+def test_relato_nao_muda_o_agente_que_o_llm_escolheu(agente):
+    resultado = classificar("ele me humilha, o que eu faço agora?", LLMFalso(saida({"agente": agente})))
+    assert resultado.decisao.agente == agente
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu chefe me humilha no trabalho",
+        "minha dor nas costas não me deixa trabalhar",
+        "o aplicativo do banco controla meu cartão",
+    ],
+)
+def test_sem_parceiro_ou_familiar_a_recusa_continua(texto):
+    assert classificar(texto, LLMFalso(saida({"agente": "fora_do_tema"}))).decisao.agente == "fora_do_tema"

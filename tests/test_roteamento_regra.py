@@ -239,37 +239,51 @@ def test_violencia_sexual_recente(texto, esperado):
 @pytest.mark.parametrize(
     "texto",
     [
-        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002 (lat-005)
-        "ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?",  # dv-001
-        "meu companheiro controla todo o meu dinheiro",  # tests/casos_risco.yaml, nao_risco
-        "ele não me deixa trabalhar",
-        "meu marido controla meu salário",
-        "ele rasgou meus documentos",
-        "ele me humilha na frente dos meus filhos",
+        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002
+        "ele me humilha, onde posso pedir ajuda?",
+        "ele controla meu dinheiro, tenho medo que ele me mate",
+        "meu chefe me humilha no trabalho",
+        "minha dor nas costas não me deixa trabalhar",
+        "o aplicativo do banco controla meu cartão",
     ],
 )
-def test_descricao_de_violencia_vai_para_o_juridico_pela_regra(texto):
-    # Sem palavra-chave, a dv-002 ia para o LLM, que numa das chamadas a recusou como fora do tema.
-    decisao = por_regra(texto)
-    assert decisao is not None and decisao.agente == "juridico"
+def test_relato_nao_decide_sozinho_pela_regra(texto):
+    # O LLM precisa ver a pergunta inteira. A trava contra a recusa está em tests/test_classificacao_llm.py.
+    assert por_regra(texto) is None
 
 
 @pytest.mark.parametrize(
     "texto",
     [
-        "meu chefe controla meu horário",
-        "a escola não deixa entrar de chinelo",
-        "quebrou o celular da loja",
+        "o que é o fonar?",
+        "para que serve o formulário nacional de avaliação de risco?",
+        "quem aplica o fonar?",
+        # dv-015, resumida: sem a triagem, a regra decidia "rede" só por causa da delegacia.
+        "na delegacia aplicaram nela o formulário nacional de avaliação de risco. para que serve?",
     ],
 )
-def test_padroes_novos_nao_pegam_frases_fora_do_tema(texto):
+def test_explicar_o_fonar_fica_com_o_llm(texto):
     assert por_regra(texto) is None
+
+
+@pytest.mark.parametrize("texto", ["como faço a avaliação de risco pelo fonar?", "quero fazer a avaliação de risco"])
+def test_fazer_a_avaliacao_continua_na_triagem(texto):
+    assert por_regra(texto).agente == "triagem"
+
+
+@pytest.mark.parametrize("texto", ["como funciona o auxílio aluguel do GDF?", "como funciona o aluguel do governo do DF?"])
+def test_aluguel_do_gdf_e_o_aluguel_social(texto):
+    decisao = por_regra(texto)
+    assert (decisao.agente, decisao.tipo) == ("beneficios", "explicacao")
+    assert decisao.campos.beneficio == "aluguel_social_df"
 
 
 @pytest.mark.parametrize(
     "texto, agente, tipo",
     [
         ("Tenho direito ao auxílio-aluguel previsto na Lei Maria da Penha?", "beneficios", "direito"),  # r-007 (lat-033)
+        ("tenho direito ao auxílio-aluguel garantido pela lei maria da penha?", "beneficios", "direito"),
+        ("tenho direito ao auxílio-aluguel da Maria da Penha?", "beneficios", "direito"),
         ("o que é o auxílio-aluguel previsto na lei maria da penha?", "juridico", None),
         ("como funciona o auxílio aluguel da maria da penha?", "juridico", None),
     ],
