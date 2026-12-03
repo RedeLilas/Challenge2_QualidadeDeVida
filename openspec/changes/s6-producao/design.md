@@ -166,6 +166,30 @@ O teste automatizado injeta o `axe.min.js` (versão fixa, guardada em `tests/ven
 
 O roteiro manual cobre teclado no computador, VoiceOver no iPhone, TalkBack no Android e zoom de 200%. Classificação dos achados: **bloqueia** (impede usar o alerta de 190, a saída rápida, a conversa ou o perfil) é corrigido na S6; o resto vira issue da S7.
 
+#### Roteiro manual de acessibilidade (03/12)
+
+Feito na URL publicada: teclado e zoom de 200% no computador (Safari, macOS), VoiceOver no iPhone 11 e TalkBack num Android (modelo não identificado). Para conferir o que o leitor de tela lê, a árvore de acessibilidade e o axe-core 4.10.2 (tags A/AA da WCAG 2.0 e 2.1) rodaram com o Playwright nas telas início, perfil, benefícios, direitos, rede, triagem, conversa e alerta de 190, em 1280 px e em 390 px. Só a frase de risco foi enviada, e ela não sai do navegador.
+
+| Verificação | Resultado |
+|---|---|
+| Teclado (Tab, Shift+Tab, Enter e Esc) | Passou, com o achado 5 |
+| VoiceOver (iPhone 11) | Passou |
+| TalkBack (Android) | Passou |
+| Zoom de 200% | Passou: nenhum texto cortado |
+| axe-core, telas início, perfil, benefícios, direitos, rede e triagem | Nenhuma violação nas duas larguras |
+| axe-core, conversa e alerta de 190 | Achados 1 e 2 |
+
+| # | Achado | Onde | Classificação |
+|---|---|---|---|
+| 1 | Com o chat aberto no celular, o botão flutuante da conversa (`#chat-trigger`) fica sem nome acessível: o texto some, e o leitor diz só "botão" (axe `button-name`, crítico). O chat fecha pelo botão "Minimizar conversa", que tem nome | Conversa, 390 px | S6 (#184): não impede o uso, mas reprova o cenário "Auditoria automatizada". Corrigido |
+| 2 | O alerta de 190 é um `li` com `role="alert"` dentro da lista de mensagens, e o `role` tira o item da lista (axe `list`, sério). O alerta continua anunciado, e "Ligar 190" tem nome | Alerta de 190, nas duas larguras | S6 (#184): não impede o uso, mas reprova o cenário "Auditoria automatizada". Corrigido |
+| 3 | Os ícones do cabeçalho são `svg` sem `aria-hidden`, e o leitor anuncia "imagem" sem nome | Cabeçalho, todas as telas | S7, adiantado: corrigido |
+| 4 | A caixa de texto da conversa tem `outline: none`, sem outro indicador de foco | Conversa, teclado | S7, adiantado: corrigido |
+| 5 | No Safari, o Tab ficou preso na lista "Tipo de serviço" ao escolher CRAS. O código não prende o foco: falta conferir se Enter ou Esc fecham a lista e soltam o Tab | Rede, teclado | S7: sem mudança de código; falta reproduzir |
+| 6 | As ações de emergência são só ligações ("Ligar 190" e "Ligar 180"), que uma pessoa surda não consegue usar. Falta um canal por texto, com o contato oficial confirmado pela equipe | Alerta de 190 e cabeçalho | S7 |
+
+Correções da #184 (tarefa 5.3): o botão flutuante ganhou um texto só para o leitor de tela ("Minimizar conversa"), que aparece com o chat aberto; o `role="alert"` do alerta de 190 passou para um `div` dentro do `li`; e o aviso de privacidade do chat (`.chat-privacy-note`), que o teste da tarefa 5.1 reprovou por contraste (3,7:1), passou para `#706582` (5,4:1). Também foram adiantados os achados 3 e 4: os ícones `svg` (em `ICONES` e na página) ganharam `aria-hidden="true"`, e a caixa da conversa ganhou um contorno de foco em `.chat-input:focus-within`. O achado 6 depende do contato oficial por texto e fica para a S7. O teste da 5.1 ganhou as telas `alerta_190` e, em 390 px, `conversa_celular` e `alerta_190_celular`.
+
 ### Publicação final: uma mudança de configuração por vez
 A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.
 
