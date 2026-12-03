@@ -173,6 +173,10 @@ var DadosRedeLilas = (function () {
       pergunta: "Quantas pessoas moram na casa (incluindo você e seus filhos)?",
       ajuda: "Esse número serve para calcular a renda por pessoa da família.",
       motivo: "Benefícios como Bolsa Família, BPC/LOAS e Aluguel Social calculam a renda dividida pelo total de moradores.",
+      campoValor: {
+        rotulo: "Se forem 5 ou mais, digite quantas (opcional)",
+        ajuda: "Só o número, como 7. Com ele, a resposta sobre os benefícios fica mais certa.",
+      },
       opcoes: [
         "Moro sozinha (1 pessoa)",
         "2 pessoas",

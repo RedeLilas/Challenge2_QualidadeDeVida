@@ -296,6 +296,7 @@ def test_beneficios_usa_so_perfil_com_atalho_e_sem_cartao_proprio(cliente):
         ("bolsa_familia", {**base_perfil, "renda": "Prefiro não informar"}, "renda", "Renda da casa"),
         # Faixa que cruza o limite (#217): a renda foi marcada, mas o atalho leva a ela para digitar o valor.
         ("bolsa_familia", {**base_perfil, "renda": "Até R$ 600 por mês"}, "renda", "Renda da casa"),
+        ("bolsa_familia", {**base_perfil, "renda": "1500", "pessoas_casa": "5 ou mais pessoas"}, "pessoas_casa", "Pessoas na casa"),
     ]
     for id_ben, perfil_caso, etapa_esperada, aba_esperada in casos_atalho:
         js.eval(f"var _e = Perfil.paraAvaliacaoBeneficios({json.dumps(perfil_caso)});")

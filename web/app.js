@@ -479,7 +479,7 @@ function renderizarWizard() {
     etapaAtualWizard === etapas.length - 1 ? "Concluir e abrir orientações" : "Próxima pergunta";
 }
 
-// Campo opcional para digitar a renda aproximada (#217). Salva enquanto a usuária digita, porque no iPhone
+// Campo opcional para digitar a renda aproximada ou o número de pessoas (#217). Salva enquanto a usuária digita, porque no iPhone
 // tocar em "Próxima pergunta" pode não tirar o foco do campo. Sem um valor válido, vale a faixa marcada.
 function criarCampoValor(etapa, gradeOpcoes) {
   const valorAtual = perfilUsuario[etapa.campo] || "";
@@ -502,7 +502,7 @@ function criarCampoValor(etapa, gradeOpcoes) {
   ajuda.textContent = etapa.campoValor.ajuda;
 
   entrada.addEventListener("input", () => {
-    const valor = Perfil.valorDaRenda(entrada.value);
+    const valor = Perfil.valorDigitado(etapa.campo, entrada.value);
     perfilUsuario[etapa.campo] = valor === null ? faixaMarcada : String(valor);
     perfilUsuario = Perfil.salvar(perfilUsuario);
     entrada.setAttribute("aria-invalid", String(valor === null && entrada.value.trim() !== ""));
@@ -625,11 +625,11 @@ function etapaFaltanteParaBeneficio(item, entradaPerfil) {
     if (f.includes("distrito federal") && naoInformado(e.localizacao)) {
       return "ra";
     }
-    // Sem renda, ou com uma faixa que cruza o limite (#217): nos dois casos falta o valor.
+    // Renda e pessoas: não informadas, ou marcadas numa opção que cruza o limite (#217). Nos dois casos falta o valor.
     if (f.includes("informar a renda total")) {
       return "renda";
     }
-    if (f.includes("número de pessoas") && naoInformado(e.numero_pessoas)) {
+    if (f.includes("informar o número de pessoas")) {
       return "pessoas_casa";
     }
     if (f.includes("cadúnico") && naoInformado(e.cadunico)) {

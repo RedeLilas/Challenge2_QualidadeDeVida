@@ -1480,7 +1480,7 @@ a {
   margin: 14px 0 12px;
 }
 
-/* Etapa "Renda da casa": valor aproximado digitado. Com 16px, o iPhone não dá zoom ao focar o campo. */
+/* Etapas "Renda da casa" e "Pessoas na casa": valor digitado. Com 16px, o iPhone não dá zoom ao focar o campo. */
 .wizard-select input {
   width: 100%;
   padding: 10px 12px;

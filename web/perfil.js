@@ -256,6 +256,13 @@ var Perfil = (function () {
     return Number(limpo.split(",")[0].replace(/\./g, ""));
   }
 
+  // Valor digitado numa etapa com campo próprio (renda ou número de pessoas), ou null se não for válido.
+  function valorDigitado(campo, texto) {
+    if (campo === "renda") return valorDaRenda(texto);
+    var limpo = String(texto || "").trim();
+    return /^[1-9]\d?$/.test(limpo) ? Number(limpo) : null;
+  }
+
   // A renda como aparece na tela: a faixa marcada ou o valor digitado.
   function textoDaRenda(renda) {
     var texto = normalizarCampo(renda);
@@ -303,10 +310,13 @@ var Perfil = (function () {
     // 3. Número de pessoas na casa (sem o agressor)
     var pessoasBruto = valorUtil(p, "pessoas_casa");
     var numeroPessoas = NAO_INFORMADO;
+    var pessoasMaximo = NAO_INFORMADO;
     if (pessoasBruto !== null) {
       var matchPessoas = String(pessoasBruto).match(/\d+/);
       if (matchPessoas) {
         numeroPessoas = Number(matchPessoas[0]);
+        // "5 ou mais pessoas" não tem limite: 100 fica acima de qualquer casa (#217).
+        pessoasMaximo = pessoasBruto.indexOf("ou mais") >= 0 ? 100 : numeroPessoas;
       }
     }
 
@@ -457,6 +467,7 @@ var Perfil = (function () {
       renda_total: rendaTotal,
       renda_minima: rendaMinima,
       numero_pessoas: numeroPessoas,
+      pessoas_maximo: pessoasMaximo,
       cadunico: cadunico,
       idade: idade,
       medida_protetiva: medidaProtetiva,
@@ -479,7 +490,7 @@ var Perfil = (function () {
     salvar: salvar,
     apagar: apagar,
     podeSalvar: podeSalvar,
-    valorDaRenda: valorDaRenda,
+    valorDigitado: valorDigitado,
     textoDaRenda: textoDaRenda,
     completo: completo,
     progresso: progresso,

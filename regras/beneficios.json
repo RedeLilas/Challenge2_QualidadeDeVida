@@ -41,7 +41,7 @@
     "orientacao_cras": "Procure o CRAS mais próximo da sua Região Administrativa no DF.",
     "motivo_pessoas_invalido": "Informe um número válido de pessoas na casa (pelo menos 1) para calcular a renda por pessoa.",
     "motivo_renda_nao_informada": "Informe a renda total aproximada da casa (sem o agressor) para avaliar o critério de renda.",
-    "motivo_faixa_de_renda": "Só com a faixa de renda marcada não dá para saber se a renda por pessoa fica dentro do limite. Digite o valor aproximado no formulário."
+    "motivo_opcoes_marcadas": "Só com as opções marcadas no formulário não dá para saber se a renda por pessoa fica dentro do limite."
   },
   "regras": [
     {

@@ -24,7 +24,7 @@ A avaliação de benefícios na tela de Benefícios SHALL usar só as respostas 
 ## MODIFIED Requirements
 
 ### Requirement: Renda calculada no aparelho
-O sistema SHALL pedir a renda total aproximada e o número de pessoas e calcular a renda per capita no aparelho, considerando a casa como ficará sem o agressor. O sistema MUST avisar que o CadÚnico precisa refletir essa mudança. A renda pode ser marcada por faixa ou digitada. Quando a faixa marcada tem valores dentro e fora do limite de um benefício, o resultado MUST ser "faltam informações", com um atalho para digitar o valor, e MUST NOT ser "não aplicável" por causa da renda.
+O sistema SHALL pedir a renda total aproximada e o número de pessoas e calcular a renda per capita no aparelho, considerando a casa como ficará sem o agressor. O sistema MUST avisar que o CadÚnico precisa refletir essa mudança. A renda e o número de pessoas podem ser marcados numa opção ou digitados. Quando a opção marcada (faixa de renda ou "5 ou mais pessoas") tem valores dentro e fora do limite de um benefício, o resultado MUST ser "faltam informações", com um atalho para digitar o valor, e MUST NOT ser "não aplicável" por causa da renda.
 
 #### Scenario: Casa sem o agressor
 - **WHEN** a usuária informa a renda da casa sem o agressor
@@ -41,3 +41,7 @@ O sistema SHALL pedir a renda total aproximada e o número de pessoas e calcular
 #### Scenario: Valor aproximado digitado
 - **WHEN** essa usuária digita R$ 300 na etapa de renda
 - **THEN** o BPC aparece como "provável"
+
+#### Scenario: Cinco ou mais pessoas na casa
+- **WHEN** a usuária informa renda de R$ 1.500 e marca "5 ou mais pessoas"
+- **THEN** o Bolsa Família aparece como "faltam informações", com um atalho para digitar o número de pessoas

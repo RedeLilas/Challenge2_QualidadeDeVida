@@ -107,3 +107,17 @@ def test_valor_digitado_substitui_a_faixa_e_continua_depois_de_recarregar(navega
         assert pagina.get_by_label("valor aproximado").input_value() == ""
     finally:
         contexto.close()
+
+
+def test_numero_de_pessoas_digitado_no_formulario(navegador, endereco):
+    contexto, pagina = _abrir_perfil(navegador, endereco, bloquear=False)
+    try:
+        pagina.evaluate('abrirEtapaFormulario("pessoas_casa")')
+        pagina.locator("#wizard-question-panel button.option", has_text="5 ou mais pessoas").click()
+        campo = pagina.get_by_label("digite quantas")
+        campo.fill("0")
+        assert pagina.evaluate("Perfil.ler().pessoas_casa") == "5 ou mais pessoas"
+        campo.fill("7")
+        assert pagina.evaluate("Perfil.ler().pessoas_casa") == "7"
+    finally:
+        contexto.close()
