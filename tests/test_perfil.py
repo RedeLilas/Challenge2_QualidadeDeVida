@@ -300,3 +300,22 @@ def test_etapa_localizacao_tem_as_37_ras_e_nao_pede_cep(js):
     assert "Outra RA do DF" not in etapa["opcoes"]
     for texto in (etapa["pergunta"], etapa["ajuda"], etapa["motivo"]):
         assert "CEP" not in texto or "Não pedimos" in texto
+
+
+# #195: o navegador pode recusar o armazenamento (ex.: "Bloquear Todos os Cookies" no Safari).
+def test_pode_salvar_com_armazenamento_normal_e_nao_deixa_rastro(js):
+    assert js.eval("Perfil.podeSalvar()") is True
+    assert json.loads(js.eval("JSON.stringify(localStorage._chaves())")) == []
+
+
+def test_nao_pode_salvar_quando_o_navegador_recusa(js):
+    js.eval(
+        """
+        var bloqueado = {
+          getItem: function () { return null; },
+          setItem: function () { throw new Error("SecurityError"); },
+          removeItem: function () {}
+        };
+        """
+    )
+    assert js.eval("Perfil.podeSalvar(bloqueado)") is False
