@@ -111,6 +111,8 @@ class Citacao(BaseModel):
     citacao: str
     url: str
     data_acesso: str
+    # Começo do texto do artigo citado, para a usuária ler o que a lei diz (#197).
+    trecho: str | None = None
 
 
 class RespostaAgente(BaseModel):

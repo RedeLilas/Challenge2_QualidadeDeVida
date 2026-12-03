@@ -172,6 +172,22 @@ var Perfil = (function () {
   }
 
   // Apaga somente a chave do perfil no localStorage (não mexe no cache do Service Worker).
+  // Confere se o navegador deixa guardar algo (#195). Com "Bloquear Todos os Cookies" no Safari, ou com o
+  // armazenamento cheio, o setItem falha, e salvar() engoliria o erro sem a usuária saber.
+  function podeSalvar(storage) {
+    var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
+    if (!s) return false;
+    var teste = CHAVE + "_teste";
+    try {
+      s.setItem(teste, "1");
+      var ok = s.getItem(teste) === "1";
+      s.removeItem(teste);
+      return ok;
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function apagar(storage) {
     var s = storage || (typeof localStorage !== "undefined" ? localStorage : null);
     if (s) {
@@ -432,6 +448,7 @@ var Perfil = (function () {
     ler: ler,
     salvar: salvar,
     apagar: apagar,
+    podeSalvar: podeSalvar,
     completo: completo,
     progresso: progresso,
     paraAvaliacaoBeneficios: paraAvaliacaoBeneficios,

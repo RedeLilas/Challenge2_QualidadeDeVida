@@ -92,6 +92,7 @@ def test_responde_com_resposta_e_citacoes(cliente):
             "citacao": "Lei 11.340/2006, art. 7º",
             "url": "https://www.planalto.gov.br/exemplo.htm#art7",
             "data_acesso": "2026-11-03",
+            "trecho": "Art. 7º São formas de violência ... IV - a violência patrimonial ...",  # começo do artigo (#197)
         }
     ]
     assert resposta.headers["cache-control"] == "no-store"
@@ -342,3 +343,13 @@ def test_similaridade_baixa_recusa_sem_chamar_o_llm(cliente):
     corpo = cliente.post("/juridico", json={"pergunta": "Pergunta fictícia fora do tema"}).json()
     assert corpo == {"resposta": RECUSA, "citacoes": [], "recusada": True}
     assert falso_llm.recebido is None
+
+
+def test_trecho_da_citacao_e_curto_e_nao_corta_palavra():
+    from app.rag.resposta import TAMANHO_TRECHO, trecho_curto
+
+    longo = "palavra " * 200
+    curto = trecho_curto(longo)
+    assert len(curto) <= TAMANHO_TRECHO + 1 and curto.endswith("…")
+    assert curto[:-1].split()[-1] == "palavra"
+    assert trecho_curto("Art. 7º  São formas\nde violência.") == "Art. 7º São formas de violência."

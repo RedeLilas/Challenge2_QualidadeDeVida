@@ -75,6 +75,12 @@ let destinoAposPerfil = "benefits";
 let etapaAtualWizard = 0;
 let direcaoWizard = "slide-in";
 let perfilUsuario = typeof Perfil !== "undefined" ? Perfil.ler() : {};
+
+// #195: se o navegador não deixa guardar o perfil, o formulário avisa em vez de perder as respostas em silêncio.
+const avisoSemSalvar = document.getElementById("aviso-sem-salvar");
+if (avisoSemSalvar && typeof Perfil !== "undefined" && typeof Perfil.podeSalvar === "function") {
+  avisoSemSalvar.hidden = Perfil.podeSalvar();
+}
 let servicosRedeDF = [];
 let faixasCepDF = [];
 let respostasFonar = {};
@@ -990,8 +996,8 @@ function renderizarFonar() {
       const cabecalho = document.createElement("div");
       cabecalho.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <span class="fonar-kicker">${p.bloco} · Item ${p.numero} do Fonar</span>
-          <span class="badge">${idsRespondidos.length + 1} de até ${(regrasDeTriagem.perguntas || []).length} perguntas</span>
+          <span class="fonar-kicker">${p.bloco}</span>
+          <span class="badge">Pergunta ${idsRespondidos.length + 1} de até ${(regrasDeTriagem.perguntas || []).length}</span>
         </div>
         <h2>${p.enunciado}</h2>
         ${
@@ -1054,7 +1060,11 @@ function renderizarFonar() {
 
       box.className = "fonar-result";
       box.innerHTML = `
-        <h2>Responda ou pule a pergunta acima para avançar na triagem</h2>
+        <h2>Toque em uma resposta para ir à próxima pergunta</h2>
+        <p style="margin-top:6px; font-size:13.5px; color:#5e5470;">
+          Se não souber ou não quiser responder, toque em "Não sei" ou "Prefiro não responder": a triagem continua do mesmo jeito.
+          O resultado, com o que fazer agora, aparece logo depois da última pergunta.
+        </p>
         <p style="margin-top:6px; font-size:13.5px; color:#5e5470;">
           Suas respostas ficam apenas na memória temporária da página, nunca são gravadas no aparelho nem enviadas ao servidor.
           Se um fator de risco alto for confirmado, a triagem exibe a orientação de emergência imediatamente.
@@ -1194,9 +1204,20 @@ function adicionarResposta({ resposta, citacoes = [] }) {
       const fontes = document.createElement("ul");
       fontes.className = "msg__fontes chat-fade-step";
       fontes.setAttribute("aria-label", "Fontes");
-      for (const { citacao, data_acesso } of citacoes) {
+      for (const { citacao, data_acesso, trecho } of citacoes) {
         const fonte = document.createElement("li");
         fonte.textContent = `${citacao} · texto verificado em ${dataBrasileira(data_acesso)}`;
+        if (trecho) {
+          // #197: o texto do artigo fica recolhido, para não alongar a conversa.
+          const detalhes = document.createElement("details");
+          detalhes.className = "msg__trecho";
+          const resumo = document.createElement("summary");
+          resumo.textContent = "Ver o que a lei diz";
+          const texto = document.createElement("p");
+          texto.textContent = trecho;
+          detalhes.append(resumo, texto);
+          fonte.append(detalhes);
+        }
         fontes.append(fonte);
       }
       item.append(fontes);

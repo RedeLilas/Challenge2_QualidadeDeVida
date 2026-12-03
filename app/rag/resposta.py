@@ -277,6 +277,18 @@ def extrair_referencias(
     return referencias
 
 
+# Tamanho do trecho mostrado junto da citação (#197): o começo do artigo, cortado numa palavra.
+TAMANHO_TRECHO = 600
+
+
+def trecho_curto(texto: str, tamanho: int = TAMANHO_TRECHO) -> str:
+    """O começo do texto do artigo, sem cortar palavra no meio."""
+    texto = " ".join(str(texto or "").split())
+    if len(texto) <= tamanho:
+        return texto
+    return texto[:tamanho].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def verificar_citacoes(
     texto: str, recuperados: list[dict], verificacao: ConfigVerificacao = JURIDICO
 ) -> list[dict] | None:
@@ -313,6 +325,7 @@ def verificar_citacoes(
                 "citacao": rotulo(trecho["lei"], trecho["artigo"]),
                 "url": trecho["url"],
                 "data_acesso": trecho["data_acesso"],
+                "trecho": trecho_curto(trecho.get("texto", "")),
             },
         )
     return list(citacoes.values())
