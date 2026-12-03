@@ -75,6 +75,22 @@ As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 | "Moro fora do DF" | Lista cobre só o DF + Ligue 180 (mesmo texto do CEP de fora) | plantões 24 h primeiro |
 | Sem RA, "Prefiro não informar" ou "Outra RA do DF" | "Escolha sua RA para ver primeiro os locais mais próximos" | plantões 24 h primeiro |
 
+#### Como ficou (tarefa 2.3, 01/12)
+
+- **Quem decide o caso é `Rede.situacao(ra, servicos)`** (`web/rede.js`), com os serviços que a tela vai mostrar, já filtrados pelo tipo. Os quatro casos são `ra_com_servico`, `ra_sem_servico`, `fora_do_df` e `sem_ra`. "Com serviço próprio" vem dos dados (`dados/rede_protecao_df.csv`), não da lista de vizinhas. Assim, 8 RAs que ordenam como outra têm serviço próprio: Arapoanga, Arniqueira, Candangolândia, Fercal, Riacho Fundo, Riacho Fundo II, Sobradinho II e Varjão. E Águas Claras, que tem vizinhas, não tem nenhum. Com o filtro de tipo, o caso vale para o tipo escolhido. Um nome desconhecido e o nome dos dados "SCIA/Estrutural" contam como sem RA.
+- **A própria RA vem primeiro na tela de serviços** (`Rede.ordenar` com `propriaRaPrimeiro: true`). Antes, quem morava no Varjão via as 12 unidades do Plano Piloto (a RA de ordenação) antes do CRAS do Varjão. Agora a ordem da tela é a RA escolhida, a RA de ordenação, as que ordenam como ela, as vizinhas e o resto. Para as 17 RAs com vizinhas, nada muda.
+- **A conversa mantém a ordem anterior** (revisão do PR #204). Ela mostra só 3 serviços (`ordenarServicosCurta`, em `web/conversa.js`) e não passa a opção. Com a própria RA primeiro, nas 8 RAs acima, um CRAS que só abre em dia útil tiraria da resposta uma unidade da RA de ordenação. Com Riacho Fundo II, por exemplo, os 3 continuam do Recanto das Emas. A tela mostra a lista inteira, então ali a própria RA primeiro não esconde nada. Testes: `test_sem_a_opcao_a_ordem_continua_a_de_antes` (as 8 RAs) e `test_lista_curta_mantem_a_ra_de_ordenacao_primeiro`.
+- **Selo dos cartões:** "Na sua Região Administrativa" só para os serviços da própria RA. Os da RA de ordenação, das que ordenam como ela e das vizinhas ganham "Perto de X". Antes, o CRAS do Sol Nascente aparecia como "Na sua Região Administrativa" para quem mora em Ceilândia, e o aviso de Ceilândia contava 9 unidades em vez de 8.
+- **Textos** (ajustados na revisão do PR #204):
+  - Com serviço próprio, depois da RA vem a RA de ordenação, quando é outra: "No topo, 1 unidade(s) em Varjão. Depois, as de Plano Piloto e das RAs vizinhas e as demais do DF."
+  - Sem serviço próprio, o aviso cita a RA do primeiro cartão, a que de fato está no topo, e não a RA de ordenação nem as vizinhas da tabela. Isso porque o topo depende do tipo filtrado. Exemplos: "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs próximas; depois, as demais do DF." e "Não há unidade em Águas Claras. No topo, as de Arniqueira e das RAs próximas…".
+  - Se nenhuma unidade do tipo fica perto (ex.: só DEAM, com Água Quente), o aviso diz "Não há unidade em Água Quente nem nas RAs próximas. No topo, os plantões 24 horas; depois, as demais do DF." Sem RA, o aviso diz "Escolha sua RA para ver primeiro os locais mais próximos. Por enquanto, os plantões 24 horas vêm primeiro." O aviso de fora do DF continua o de antes. A RA escolhida no filtro vale mais que a do perfil, e "Todas" volta para o perfil.
+- **Sem `web/rede.js`** (falha de rede ou erro num navegador antigo, revisão do PR #204): `situacaoSemRede` conta os serviços da própria RA na lista filtrada, em vez de dizer sempre "com serviço" e "0 unidade(s)". `ordenarLocaisSemRede` e o selo usam `nomeDaRaNoSite`, a mesma troca "SCIA/Estrutural" → "Estrutural (SCIA)" do `Rede.nomeNoSite`. Sem a ordem por vizinhas, os avisos falam só dos plantões 24 horas.
+- **Matriz:**
+  - `tests/test_rede_js.py` cobre as 40 opções com os serviços reais: o caso, a RA de ordenação e o primeiro serviço da lista.
+  - `tests/test_pwa.py` roda a `renderizarLocais` de `web/app.js` num DOM falso, com as 40 opções e o perfil sem RA. Para cada uma, confere o aviso, o primeiro cartão e o Aluguel Social do DF para o caso e-001 da S4. Ele dá "provável" para as 37 RAs e para o valor antigo "Outra RA do DF", "não se aplica" para fora do DF e "faltam informações" sem RA.
+  - Cache do service worker: `interface-v25`.
+
 ### Quatro perguntas: três etapas novas e uma derivação
 | Pergunta atual | Destino no formulário |
 | :--- | :--- |
@@ -115,7 +131,12 @@ Textos conferidos com `dados/leis/lei-8742-1993.jsonl`, `dados/leis/lei-df-6623-
 **Fontes e conferência** (consultadas em 01/12/2026):
 - **RAs I a XXXI, fonte oficial:** "Regiões Administrativas do Distrito Federal – Proposta de Limites", das Secretarias de Estado de Gestão do Território e Habitação e das Cidades, publicado pela SEDUH (https://seduh.df.gov.br/documents/8133848/9860240/apresentacao_poligonais_ras.pdf). O documento traz número e nome de cada RA, de "RA I – Plano Piloto" a "RA XXXI – Fercal", e as leis por grupo: Lei 4.545/1964 (as 8 primeiras), Lei Distrital 49/1989 (Ceilândia, Guará, Cruzeiro e Samambaia), as criadas entre 1992 e 1994 e as 12 criadas a partir de 2003. O número de cada lei a partir de 1992 vem da Wikipedia.
 - **RAs XXXVI e XXXVII, fonte oficial:** texto das Leis 7.918 e 7.917 no DODF nº 67, acima.
-- **RAs XXXII a XXXV, sem fonte oficial conferida:** Sol Nascente/Pôr do Sol (Lei 6.359/2019), Arniqueira (Lei 6.391/2019), Arapoanga (Lei 7.190/2022) e Água Quente (Lei 7.191/2022) vêm da Wikipedia e de notícias do Correio Braziliense e do Jornal de Brasília. **Pendente:** conferir as quatro leis no SINJ-DF (tarefa 2.4).
+- **RAs XXXII a XXXV, fonte oficial (tarefa 2.4, conferida no SINJ-DF em 01/12/2026):** o artigo 1º de cada lei cria a RA com o número da tabela, e a Administração Regional que transfere o acervo é a mesma RA de ordenação que o site já usava:
+  - Sol Nascente/Pôr do Sol – RA XXXII: Lei 6.359, de 14/08/2019 (https://www.sinj.df.gov.br/sinj/Norma/22b8194e32514c60b7bf2680adfbd7d0/Lei_6359_14_08_2019.html). Acervo de Ceilândia (art. 2º).
+  - Arniqueira – RA XXXIII: Lei 6.391, de 30/09/2019 (https://www.sinj.df.gov.br/sinj/Norma/cd7a6db8e4234e9799a3a232ecc26b00/Lei_6391_30_09_2019.html). Acervo de Águas Claras (arts. 2º e 3º).
+  - Arapoanga – RA XXXIV: Lei 7.190, de 21/12/2022 (https://www.sinj.df.gov.br/sinj/Norma/164ced441f82436993efa9448246e377/Lei_7190_21_12_2022.html). Acervo de Planaltina (art. 3º).
+  - Água Quente – RA XXXV: Lei 7.191, de 21/12/2022 (https://www.sinj.df.gov.br/sinj/Norma/ee49b13b3d5443fb8198732f885ca231/Lei_7191_21_12_2022.html). Acervo do Recanto das Emas (art. 3º).
+  - Nenhuma das quatro leis nomeia a RA que cedeu território: todas remetem ao Anexo Único com os limites. A ordenação continua a do mapa do IPEDF de 17/11, e o acervo só confirma que ela bate.
 - A busca de 01/12 não achou uma página oficial do GDF ou do IPEDF com a lista das 37 em texto: a página da PDAD-A 2024 é um aplicativo sem texto, e o relatório ISU/DF do IPEDF não tem texto extraível.
 
 **Diferença de nome:** a RA XXV se chama oficialmente "SCIA". O site usa "Estrutural (SCIA)", e o `rede.js` já aceita "SCIA/Estrutural" como apelido. O site mantém "Estrutural (SCIA)", porque é o nome que as moradoras usam. Os demais nomes são iguais.

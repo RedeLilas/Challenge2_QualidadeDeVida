@@ -2,8 +2,11 @@
 
 Faixas, CEPs e serviços são fictícios ou públicos (faixas dos Correios); nenhum dado de usuária.
 """
+import csv
+import io
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pytest
@@ -16,10 +19,16 @@ FAIXAS = [
     {"cep_inicio": "70000-000", "cep_fim": "72799-999"},
     {"cep_inicio": "73000-000", "cep_fim": "73699-999"},
 ]
-RAS_DO_SITE = re.findall(
+# As 37 RAs da lista do site (web/dados.js), na ordem em que aparecem.
+RAS_DF = re.findall(
     r'"([^"]+)"', re.search(r"var RAS_DF = \[(.*?)\];", (RAIZ / "web" / "dados.js").read_text(encoding="utf-8"), re.S).group(1)
 )
-RAS_DO_SITE = [ra for ra in RAS_DO_SITE if ra not in ("Outra RA do DF", "Prefiro não informar")]
+# As 17 RAs com serviços e vizinhas conferidas no mapa do IPEDF (17/11); as outras 20 ordenam como uma delas.
+RAS_COM_VIZINHAS = [
+    "Plano Piloto", "Ceilândia", "Taguatinga", "Samambaia", "Gama", "Planaltina", "Sobradinho", "Brazlândia",
+    "Paranoá", "Núcleo Bandeirante", "Santa Maria", "Recanto das Emas", "Águas Claras", "Guará",
+    "São Sebastião", "Itapoã", "Estrutural (SCIA)",
+]
 
 
 @pytest.fixture(scope="module")
@@ -172,22 +181,51 @@ def test_entrada_vazia(js):
 # --- tabelas conferidas no mapa ---
 
 
-def test_vizinhas_cobrem_as_17_ras_do_site_e_sao_simetricas(js):
+def test_vizinhas_cobrem_as_17_ras_com_servicos_e_sao_simetricas(js):
     vizinhas = chamar(js, "Rede.VIZINHAS")
-    assert sorted(vizinhas) == sorted(RAS_DO_SITE)
+    assert sorted(vizinhas) == sorted(RAS_COM_VIZINHAS)
     for ra, lista in vizinhas.items():
         assert lista and len(lista) == len(set(lista)) and ra not in lista
         for outra in lista:
-            assert outra in RAS_DO_SITE
+            assert outra in RAS_COM_VIZINHAS
             assert ra in vizinhas[outra], f"{ra} -> {outra} sem volta"
 
 
 def test_toda_ra_oficial_tem_lugar_na_ordenacao(js):
     ordenacao = chamar(js, "Rede.RA_ORDENACAO")
-    assert all(destino in RAS_DO_SITE for destino in ordenacao.values())
+    assert all(destino in RAS_COM_VIZINHAS for destino in ordenacao.values())
     nomes_do_site = {"Estrutural (SCIA)": "SCIA/Estrutural"}
-    cobertas = {nomes_do_site.get(ra, ra) for ra in RAS_DO_SITE} | set(ordenacao)
+    cobertas = {nomes_do_site.get(ra, ra) for ra in RAS_COM_VIZINHAS} | set(ordenacao)
     assert cobertas == RAS_OFICIAIS_DF
+
+
+# --- lista de RAs do site (s6-ajustes-perfil, tarefa 2.2) ---
+
+
+def test_lista_do_site_tem_as_37_ras_oficiais(js):
+    assert len(RAS_DF) == len(set(RAS_DF)) == 37
+    nomes_do_site = {"Estrutural (SCIA)": "SCIA/Estrutural"}
+    assert {nomes_do_site.get(ra, ra) for ra in RAS_DF} == RAS_OFICIAIS_DF
+    assert "Outra RA do DF" not in RAS_DF and "Prefiro não informar" not in RAS_DF
+
+
+def test_toda_ra_da_lista_ordena_como_uma_ra_com_servicos(js):
+    for ra in RAS_DF:
+        assert chamar(js, f"Rede.raDoSite({json.dumps(ra)})") in RAS_COM_VIZINHAS, ra
+
+
+def test_lista_em_ordem_pelo_nome_por_extenso_com_26_de_setembro_no_fim():
+    def chave(nome):
+        nome = "Vinte e Seis de Setembro" if nome == "26 de Setembro" else nome
+        return unicodedata.normalize("NFD", nome).encode("ascii", "ignore").decode().lower()
+
+    assert RAS_DF == sorted(RAS_DF, key=chave)
+    assert RAS_DF[-1] == "26 de Setembro" and RAS_DF[0] == "Água Quente"
+
+
+@pytest.mark.parametrize("ra, ordena", [("Ponte Alta", "Gama"), ("26 de Setembro", "Taguatinga"), ("Água Quente", "Recanto das Emas")])
+def test_ras_novas_ordenam_como_a_ra_do_acervo(js, ra, ordena):
+    assert chamar(js, f"Rede.raDoSite({json.dumps(ra)})") == ordena
 
 
 # --- texto de saúde (tarefa 2.2) ---
@@ -233,3 +271,112 @@ def test_sem_lookbehind_para_safari_antigo():
 )
 def test_caractere_antes_do_cep_fica(js, texto, limpo):
     assert chamar(js, f"Rede.tirarCep({json.dumps(texto)}, FAIXAS)")["texto"] == limpo
+
+
+# --- Matriz das opções de RA na tela de serviços (s6-ajustes-perfil, tarefa 2.3) ---------------------
+# As 37 RAs, "Moro fora do Distrito Federal", "Prefiro não informar" e o valor antigo "Outra RA do DF",
+# com os serviços reais de dados/rede_protecao_df.csv. Para cada uma: o caso da tela, a RA de ordenação
+# e o primeiro serviço da lista. O aviso e os benefícios ficam em tests/test_pwa.py.
+
+
+SERVICOS_REAIS = list(csv.DictReader(io.StringIO((RAIZ / "dados" / "rede_protecao_df.csv").read_text(encoding="utf-8"))))
+FORA_DO_DF = "Moro fora do Distrito Federal"
+OPCOES_DE_RA = RAS_DF + [FORA_DO_DF, "Prefiro não informar", "Outra RA do DF"]
+
+
+def nome_no_site(ra):
+    return "Estrutural (SCIA)" if ra == "SCIA/Estrutural" else ra
+
+
+RAS_COM_SERVICO_PROPRIO = {nome_no_site(s["ra"]) for s in SERVICOS_REAIS}
+
+
+def test_matriz_tem_as_40_opcoes():
+    assert len(RAS_DF) == 37 and len(OPCOES_DE_RA) == 40 and len(set(OPCOES_DE_RA)) == 40
+
+
+@pytest.mark.parametrize("opcao", OPCOES_DE_RA)
+def test_matriz_caso_ordenacao_e_primeiro_servico(js, opcao):
+    situacao = chamar(js, f"Rede.situacao({json.dumps(opcao)}, {json.dumps(SERVICOS_REAIS)})")
+    # A tela de serviços pede a própria RA primeiro (propriaRaPrimeiro); a conversa, não (teste abaixo).
+    lista = chamar(js, f"Rede.ordenar({json.dumps(SERVICOS_REAIS)}, {{ra: {json.dumps(situacao['ra'])}, propriaRaPrimeiro: true}})")
+    primeiro = lista[0]
+    assert len(lista) == len(SERVICOS_REAIS)
+    if opcao == FORA_DO_DF:
+        assert situacao["caso"] == "fora_do_df" and situacao["ra"] is None
+    elif opcao not in RAS_DF:  # "Prefiro não informar" e o valor antigo "Outra RA do DF"
+        assert situacao["caso"] == "sem_ra" and situacao["ra"] is None
+    if situacao["ra"] is None:
+        # Sem RA: os plantões 24 horas primeiro.
+        assert "24 horas" in primeiro["horario"], primeiro["nome"]
+        return
+    assert situacao["raOrdenacao"] == chamar(js, f"Rede.raDoSite({json.dumps(opcao)})") in RAS_COM_VIZINHAS
+    if opcao in RAS_COM_SERVICO_PROPRIO:
+        # Com serviço na própria RA: ele vem primeiro, mesmo quando a RA ordena como outra (ex.: Varjão).
+        assert situacao["caso"] == "ra_com_servico"
+        assert nome_no_site(primeiro["ra"]) == opcao, primeiro["nome"]
+    else:
+        # Sem serviço próprio (ex.: Água Quente): começa pela RA de ordenação ou, se ela não tiver, pelas vizinhas.
+        assert situacao["caso"] == "ra_sem_servico"
+        doSite = chamar(js, f"Rede.raDoSite({json.dumps(primeiro['ra'])})")
+        assert doSite == situacao["raOrdenacao"] or doSite in situacao["vizinhas"], primeiro["nome"]
+
+
+@pytest.mark.parametrize(
+    "opcao, caso, ordenacao",
+    [
+        ("Ceilândia", "ra_com_servico", "Ceilândia"),
+        ("Varjão", "ra_com_servico", "Plano Piloto"),
+        ("Estrutural (SCIA)", "ra_com_servico", "Estrutural (SCIA)"),
+        ("Água Quente", "ra_sem_servico", "Recanto das Emas"),
+        ("Águas Claras", "ra_sem_servico", "Águas Claras"),
+        ("26 de Setembro", "ra_sem_servico", "Taguatinga"),
+    ],
+)
+def test_casos_conhecidos(js, opcao, caso, ordenacao):
+    situacao = chamar(js, f"Rede.situacao({json.dumps(opcao)}, {json.dumps(SERVICOS_REAIS)})")
+    assert (situacao["caso"], situacao["raOrdenacao"]) == (caso, ordenacao)
+
+
+def test_varjao_ve_o_proprio_cras_antes_do_plano_piloto(js):
+    # Antes da 2.3, o CRAS do Varjão vinha depois das 12 unidades do Plano Piloto, a RA de ordenação.
+    lista = chamar(js, f"Rede.ordenar({json.dumps(SERVICOS_REAIS)}, {{ra: 'Varjão', propriaRaPrimeiro: true}})")
+    assert lista[0]["ra"] == "Varjão" and lista[1]["ra"] == "Plano Piloto"
+
+
+RAS_QUE_ORDENAM_COMO_OUTRA_E_TEM_SERVICO = sorted(
+    r for r in RAS_COM_SERVICO_PROPRIO if r in RAS_DF and r not in RAS_COM_VIZINHAS
+)
+
+
+def test_as_8_ras_que_ordenam_como_outra_e_tem_servico():
+    assert RAS_QUE_ORDENAM_COMO_OUTRA_E_TEM_SERVICO == [
+        "Arapoanga", "Arniqueira", "Candangolândia", "Fercal", "Riacho Fundo", "Riacho Fundo II", "Sobradinho II", "Varjão",
+    ]
+
+
+@pytest.mark.parametrize("ra", RAS_QUE_ORDENAM_COMO_OUTRA_E_TEM_SERVICO)
+def test_sem_a_opcao_a_ordem_continua_a_de_antes(js, ra):
+    # A conversa mostra só 3 serviços e não usa propriaRaPrimeiro: a lista começa pela RA de ordenação,
+    # com os plantões 24 horas dela na frente, como antes da 2.3 (revisão do PR #204).
+    ordenacao = chamar(js, f"Rede.raDoSite({json.dumps(ra)})")
+    lista = chamar(js, f"Rede.ordenar({json.dumps(SERVICOS_REAIS)}, {{ra: {json.dumps(ra)}}})")
+    # O topo é da RA de ordenação ou de uma RA que ordena como ela (Águas Claras não tem serviço; Arniqueira tem).
+    assert chamar(js, f"Rede.raDoSite({json.dumps(lista[0]['ra'])})") == ordenacao
+    no_topo = [s["ra"] for s in SERVICOS_REAIS if s["ra"] == ordenacao] or [ra]
+    assert lista[0]["ra"] in no_topo
+    do_grupo = [s for s in SERVICOS_REAIS if s["ra"] == ordenacao]
+    if any("24 horas" in s["horario"] for s in do_grupo):
+        assert "24 horas" in lista[0]["horario"]
+
+
+def test_situacao_depende_do_tipo_filtrado(js):
+    # Com o filtro de tipo, "com serviço" vale para o que a tela mostra.
+    so_deam = [s for s in SERVICOS_REAIS if s["tipo"] == "DEAM"]
+    sem_deam_no_varjao = chamar(js, f"Rede.situacao('Varjão', {json.dumps(so_deam)})")
+    assert sem_deam_no_varjao["caso"] == "ra_sem_servico"
+
+
+@pytest.mark.parametrize("valor", ["", None, "  ", "Prefiro não informar", "Outra RA do DF", "Bairro Inventado", "SCIA/Estrutural"])
+def test_valores_sem_ra(js, valor):
+    assert chamar(js, f"Rede.situacao({json.dumps(valor)}, [])")["caso"] == "sem_ra"

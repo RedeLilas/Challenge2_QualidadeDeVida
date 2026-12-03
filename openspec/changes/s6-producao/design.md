@@ -43,6 +43,24 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 **Alternativa:** só testes automatizados no Chromium. Foi descartada porque não pega o teclado do iPhone, o microfone de verdade nem a instalação.
 
+#### Roteiro na URL publicada (S6)
+
+| Passo | iPhone 11, Safari (01/12) | Android, Chrome | Computador |
+|---|---|---|---|
+| 1 | Passou | | |
+| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | | |
+| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | | |
+| 4 | Passou: os 4 benefícios com citação | | |
+| 5 | Passou | | |
+| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | | |
+| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | | |
+| 8 | Passou: o caso A1 foi transcrito | | |
+| 9 | Passou: o alerta de 190 aparece | | |
+| 10 | Passou: as respostas vêm em terceira pessoa | | |
+| 11 | Passou: nas três telas, o Voltar não reabre o app | | |
+| 12 | Passou: o perfil sumiu | | |
+| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | | |
+
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
 
@@ -51,6 +69,62 @@ O conjunto tem 50 perguntas fictícias: as perguntas de `tests/perguntas_juridic
 A spec mede "do envio da mensagem até a exibição da resposta". O tempo de exibição no navegador é medido à parte, em 10 perguntas, com Playwright na URL. Se a diferença média passar de 300 ms, o script soma essa diferença ao resultado e declara isso.
 
 **Alternativas:** medir tudo com Playwright foi descartado porque é mais lento e mais frágil para 50 perguntas. Medir no servidor foi descartado porque não inclui a rede até o Brasil e iria contra o "sem log de acesso".
+
+#### Como ficou (tarefa 2.1, 01/12)
+
+- **Composição do conjunto:** são 15 jurídicas de `desenvolvimento.yaml`, que já incluem as 10 de `tests/perguntas_juridicas.yaml`. Depois, 22 de `s4/desenvolvimento_beneficios.yaml`. Por fim, 13 de `s4/roteamento.yaml`: 6 de rede, 5 de "tenho direito?" a benefício e 2 de triagem. A r-021 fica de fora por repetir a r-019, e as mensagens fora do tema também ficam de fora, porque não são o uso normal. Os textos são copiados para o conjunto, com a origem de cada um, para o conjunto não mudar se a origem mudar. Um teste confere que cada texto continua igual ao da origem. Os três grupos vêm intercalados na proporção de cada um (nenhum tipo aparece mais de 2 vezes seguidas), para uma variação de latência do LLM no meio da rodada não se confundir com o tipo de pergunta. As perguntas de rede, triagem e "tenho direito?" só classificam no servidor e respondem no aparelho, então são mais rápidas (revisão do PR #193).
+- **Aquecimento:** são 3 perguntas próprias (r-010, r-011 e r-012, jurídicas do roteamento que não estão entre as medidas), enviadas antes das 50 e descartadas. O resultado registra o tempo de cada uma. Elas não se repetem entre as medidas, para um eventual cache do LLM não deixar as primeiras medidas mais rápidas.
+- **p95:** pelo método do posto mais próximo, o valor na posição ⌈0,95 × n⌉ da lista ordenada (com 50 perguntas, a 48ª). Sem interpolação, para o número ser um tempo que aconteceu de verdade.
+- **Falhas:** erro HTTP, erro de rede, tempo esgotado (60 s) ou resposta 200 que não é JSON (ex.: página do App Service na partida a frio) ficam fora das estatísticas, listados à parte. A meta só conta como atingida se não houver nenhuma falha, porque uma resposta que não chega não foi exibida em até 10 s.
+- **Rodada interrompida:** com Ctrl+C ou erro inesperado, o que já foi medido é gravado com `interrompida` preenchido e a meta não atingida. As perguntas já pagas no DeepSeek não se perdem, e o resultado parcial não vale como rodada oficial.
+- **Leitura por tipo:** o resultado traz `por_agente` (quantidade, mediana, p95 e máximo de cada agente) e `por_decisao` (regra, LLM ou reserva). Uma resposta com `decidido_por: "reserva"` (a classificação pelo LLM falhou) conta como válida para a latência, e o relatório da rodada oficial informa quantas houve.
+- **Validação:** a regra de risco é a de `app/risco.py`, a mesma de `scripts/validar_conjuntos.py`. O script recusa o conjunto inteiro antes de qualquer envio, e a função de envio confere de novo cada texto. Também recusa ids e textos repetidos, texto vazio ou acima de 2.000 caracteres e contagens diferentes de 50 e 3.
+- **Versão da imagem e modelo:** são passados à mão (`--versao-imagem` e `--modelo`), porque `/saude` só devolve `{"status": "ok"}`.
+- **Resultado:** o arquivo guarda só os ids e os tempos, não os textos, além do SHA-256 do conjunto. Uma rodada não sobrescreve outra: se `resultado.json` já existir na pasta, o script para. O ensaio (`--limite`, de 1 a 50) grava por padrão em `s6-latencia-<data>-ensaio/`, para nunca ocupar a pasta da rodada oficial do mesmo dia.
+
+#### Rodada de ensaio (01/12, servidor local)
+
+`uv run python -m scripts.medir_latencia --url http://127.0.0.1:8771 --versao-imagem local --modelo qwen2.5:7b-instruct --limite 5 --saida <pasta temporária>`, com o servidor local no MacBook Air M4 e o LLM no Ollama (`qwen2.5:7b-instruct`). Resultado:
+- os 3 aquecimentos e as 5 perguntas responderam com 200, sem falha;
+- tempos: mediana 14,4 s, p95 17,7 s e máximo 17,7 s;
+- o resultado não vai para o repositório. Os tempos são do LLM local num notebook e não dizem nada sobre o p95 publicado (DeepSeek, Azure).
+
+#### Rodada oficial (01/12, URL publicada): meta atingida
+
+A rodada foi adiantada de quinta para terça (01/12), porque a imagem publicada só muda na publicação final (tarefa 7.1).
+
+- **Ambiente:** https://rede-lilas.azurewebsites.net, Azure App Service B3 em brazilsouth com Always On, imagem `1ba6c19`, `LLM_MODEL=deepseek-flash` e `LLM_THINKING=disabled` (lidos no App Service com `az`, sem ler a chave). O cliente foi o MacBook Air M4, numa rede de Brasília.
+- **Comando:** `uv run python -m scripts.medir_latencia --url https://rede-lilas.azurewebsites.net --versao-imagem 1ba6c19 --modelo deepseek-flash`, às 14:38. Resultado em `avaliacao/rodadas/s6-latencia-2026-12-01/resultado.json`.
+- **HTTP (50 perguntas, 3 aquecimentos descartados de 2,2 a 2,6 s):**
+  - nenhuma falha;
+  - **mediana 2,32 s, p95 3,68 s e máximo 4,00 s**;
+  - a meta de 10 s foi atingida com folga.
+
+| Agente | Perguntas | Mediana | Máximo |
+| :--- | ---: | ---: | ---: |
+| Jurídico | 14 | 3,16 s | 4,00 s |
+| Benefícios | 26 | 2,34 s | 3,69 s |
+| Triagem | 3 | 1,60 s | 1,61 s |
+| Rede | 6 | 0,03 s | 1,18 s |
+| Fora do tema | 1 | 1,01 s | 1,01 s |
+
+- **Quem decidiu a classificação:** 31 pela regra e 19 pelo LLM, nenhuma pela reserva.
+- **Exibição no navegador** (`scripts/medir_exibicao.py`, Chromium com tela de iPhone 13 e service worker bloqueado, 10 primeiras perguntas do conjunto, às 14:40; resultado em `exibicao.json` e no bloco `exibicao` de `resultado.json`):
+  - as 10 respostas foram exibidas, com mediana de 2,39 s na tela contra 2,03 s no HTTP;
+  - a diferença média ficou em 0,63 s (máxima de 1,26 s), acima de 0,3 s, então ela é somada: **p95 com a exibição = 4,31 s**, e a meta continua atingida;
+  - a diferença vem da própria tela (`web/app.js`, `enviar`): ela espera 180 ms antes do envio, mantém "Escrevendo resposta…" por pelo menos 1,1 s e faz uma transição de 180 ms. As respostas lentas ganham ~0,36 s. As rápidas (rede, 0,03 s no HTTP) aparecem em ~1,28 s, pelo mínimo de 1,1 s. É uma escolha de interface, não demora do servidor. Ela não ameaça a meta e não muda nesta semana.
+- **Achado de qualidade (não de latência):** na rodada, a lat-005 ("meu companheiro controla todo o meu dinheiro e não me deixa trabalhar", dv-002, violência patrimonial e psicológica) foi classificada pelo LLM como `fora_do_tema`. Na medição de exibição, minutos depois, a mesma pergunta recebeu resposta, ou seja, a classificação variou de uma chamada para outra. Uma pergunta do tema recusada como fora do tema conta como erro (spec `avaliacao`, "Recusa dentro do tema conta como erro"). O achado está na issue #202, com outras 4 perguntas da rodada que foram para um agente diferente do que a origem indica: lat-049 (dv-015, Fonar → triagem), lat-033 (r-007 → jurídico), lat-036 (bd-016 → jurídico, pela regra) e lat-023 (dv-007 → benefícios, pela regra, provavelmente certa). Elas estão lá para conferir (revisão do PR #200).
+- **Correção do achado (#202, 01/12, ajustada em 03/12 na revisão do PR #206):**
+  - **lat-005 (dv-002), trava na saída do LLM:** `_nao_recusar_relato` (`app/orquestrador.py`) troca `fora_do_tema` por `juridico` quando a mensagem conta o que o parceiro ou um familiar faz (`relato_de_violencia` em `regras/roteamento.json`: controlar o dinheiro, não deixar trabalhar, quebrar as coisas dela, humilhar). A primeira versão punha esses padrões na regra, que decidia `juridico` antes de o LLM ver a pergunta. Com isso, "ele me humilha, onde posso pedir ajuda?" não chegava à rede, e "meu chefe me humilha" não podia ser recusada.
+  - **lat-049 (dv-015), o que é o Fonar:** a regra não decide quando a mensagem pede explicação do Fonar ou da avaliação de risco (`explicar_fonar`), e as instruções do LLM mandam esse caso para o jurídico.
+  - **lat-033 (r-007):** "auxílio-aluguel previsto na Lei Maria da Penha" (e "garantido pela", "da") sai do texto inteiro, e "tenho direito?" vai para benefícios.
+  - **lat-036 (bd-016):** "aluguel do governo do DF" e "auxílio-aluguel do GDF" são o Aluguel Social do DF. A regra não decide mais só por "medida protetiva".
+  - **lat-023 (dv-007):** já estava certa, pelo desenho da S4.
+  - **Conferência da regra:** em 136 textos dos conjuntos, só a r-007 e a bd-016 mudam em relação à `develop`. No roteamento da S4, a regra decide 20 dos 30 casos (antes, 19), todos certos.
+  - **Conferência das instruções no DeepSeek** (`deepseek-flash`, perguntas fictícias, 3 vezes cada): em 01/12, 33 de 39 certas com as instruções antigas e 39 de 39 com as novas. Em 03/12, com os exemplos da revisão, 93 de 93 em 31 perguntas, 16 delas fora do tema, mais a dv-015 (3 de 3). A trava não precisou agir: ela cobre a variação que causou o achado.
+  - **Limite:** com o `qwen2.5:7b-instruct` local, as instruções de 01/12 pioraram a classificação (8 de 13, contra 10 de 13).
+
+Achado: com o `gemma4:12b-it-qat`, todas as 8 requisições esgotaram 60 s. Ele é um modelo que raciocina antes de responder, e o Ollama ignora o `LLM_THINKING=disabled`, que só vale para o DeepSeek (`extra_body.thinking`). Como o Ollama continua processando as requisições cortadas, a fila só cresce. Ensaios locais usam o `qwen2.5:7b-instruct`, o mesmo do `.env.example`.
 
 ### Tempo até o 190: gravação de tela no aparelho
 A medição usa 10 frases de risco de `tests/casos_risco.yaml`, digitadas no iPhone e no Android na URL publicada, com a gravação de tela do próprio aparelho ligada. O tempo conta do quadro em que o toque em enviar aparece até o quadro em que o botão "Ligar 190" fica visível.
@@ -64,6 +138,20 @@ Como referência, um teste Playwright com a CPU limitada a 4× mede o intervalo 
 As gravações ficam só no aparelho de quem mediu e são apagadas depois. Só os tempos entram no design.
 
 **Alternativa:** cronômetro manual. Foi descartado porque o erro humano (~200 ms) é grande perto da meta de 2 s.
+
+### PWA instalável: nome, ícone e cor
+Instalação feita em 01/12 na URL publicada (tarefa 4.1):
+
+| | iPhone 11, Safari ("Adicionar à Tela de Início") | Android (modelo não identificado), Chrome |
+|---|---|---|
+| Nome exibido | "Anotações" | "Anotações" |
+| Ícone | quadrado azul com uma forma branca, como um app de notas | o mesmo |
+| Cor da barra de cima com o app aberto | lilás | lilás |
+| Tela cheia | sim | sim |
+| Sem conexão | funciona | funciona |
+| Algum texto menciona violência, mulher ou denúncia | não | não |
+
+**Decisão sobre o `theme_color`:** ficam os dois como estão. O azul do manifest (`#1e4597`), o mesmo do ícone, vale para a instalação e para a lista de apps. O lilás da página (`#6d48a8`) vale com o app aberto, quando a tela já mostra o conteúdo. Nenhum código muda antes da publicação final.
 
 ### Acessibilidade: axe-core no Chromium + roteiro manual
 O teste automatizado injeta o `axe.min.js` (versão fixa, guardada em `tests/vendor/` com a licença MPL-2.0) pela página do Playwright, nas telas conversa, perfil, triagem, benefícios e rede, com as tags `wcag2a`, `wcag2aa`, `wcag21a` e `wcag21aa`. O teste fica na marca `navegador`, fora da suíte padrão, como os de layout.

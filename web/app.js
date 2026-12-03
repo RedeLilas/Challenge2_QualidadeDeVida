@@ -409,7 +409,38 @@ function renderizarWizard() {
 
   const valorAtual = perfilUsuario[etapa.campo] || "";
 
+  // "select_E_opcoes" (etapa Localização): as 37 RAs num select nativo, e as opções especiais
+  // ("Moro fora do Distrito Federal" e "Prefiro não informar") em botões abaixo dele.
+  const opcoesDoSelect =
+    etapa.tipo === "select_E_opcoes" ? etapa.opcoes.filter((opcao) => DadosRedeLilas.RAS_DF.includes(opcao)) : [];
+  let campoSelect = null;
+  if (opcoesDoSelect.length) {
+    campoSelect = document.createElement("div");
+    campoSelect.className = "filter-field wizard-select";
+    const rotulo = document.createElement("label");
+    rotulo.htmlFor = "wizard-select-ra";
+    rotulo.textContent = "Região Administrativa";
+    const select = document.createElement("select");
+    select.id = "wizard-select-ra";
+    const vazia = document.createElement("option");
+    vazia.value = "";
+    vazia.textContent = "Escolha sua RA";
+    select.append(vazia);
+    opcoesDoSelect.forEach((opcao) => {
+      const op = document.createElement("option");
+      op.value = opcao;
+      op.textContent = opcao;
+      select.append(op);
+    });
+    select.value = opcoesDoSelect.includes(valorAtual) ? valorAtual : "";
+    select.addEventListener("change", () => {
+      if (select.value) selecionarOpcaoPerfil(etapa.campo, select.value);
+    });
+    campoSelect.append(rotulo, select);
+  }
+
   etapa.opcoes.forEach((opcao) => {
+    if (opcoesDoSelect.includes(opcao)) return;
     const botaoOpcao = document.createElement("button");
     botaoOpcao.type = "button";
     const selecionado = valorAtual === opcao;
@@ -422,39 +453,9 @@ function renderizarWizard() {
     gradeOpcoes.append(botaoOpcao);
   });
 
-  painel.append(titulo, sub, gradeOpcoes);
-
-  // Na etapa 1 (ra), também permite informar o CEP diretamente (conforme spec de privacidade-seguranca)
-  if (etapa.campo === "ra") {
-    const cepBox = document.createElement("div");
-    cepBox.style.cssText = "margin-top: 14px; padding-top: 12px; border-top: 1px solid #ece4f8; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;";
-    const cepAtual = /^\d{5}-?\d{3}$/.test(valorAtual) ? valorAtual : "";
-    cepBox.innerHTML = `
-      <label for="wizard-cep-input" style="font-size: 13px; font-weight: 700; color: #4a3d60;">Ou digite seu CEP (opcional):</label>
-      <input id="wizard-cep-input" type="text" inputmode="numeric" maxlength="9" placeholder="Ex.: 72215-110" value="${cepAtual}" style="padding: 8px 12px; border-radius: 10px; border: 1px solid #d5c7ec; font-size: 14px; width: 150px;">
-      <button type="button" class="secondary-button" id="wizard-cep-btn" style="padding: 8px 14px; font-size: 12.5px;">Usar CEP</button>
-    `;
-    painel.append(cepBox);
-
-    const inputCep = cepBox.querySelector("#wizard-cep-input");
-    const btnCep = cepBox.querySelector("#wizard-cep-btn");
-    const aplicarCep = () => {
-      const limpo = String(inputCep.value || "").replace(/\D/g, "");
-      if (limpo.length === 8) {
-        const formatado = `${limpo.slice(0, 5)}-${limpo.slice(5)}`;
-        selecionarOpcaoPerfil("ra", formatado);
-      } else {
-        mostrarToast("Digite um CEP válido com 8 números (ex.: 72215-110).");
-      }
-    };
-    btnCep?.addEventListener("click", aplicarCep);
-    inputCep?.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        aplicarCep();
-      }
-    });
-  }
+  painel.append(titulo, sub);
+  if (campoSelect) painel.append(campoSelect);
+  painel.append(gradeOpcoes);
 
   const btnAnterior = document.getElementById("wizard-prev-btn");
   btnAnterior.disabled = etapaAtualWizard === 0;
@@ -777,10 +778,14 @@ function formatarFonteUrl(url) {
     .split("/")[0];
 }
 
-// O perfil pode guardar um CEP no lugar da RA. O CEP não indica a RA: os Correios não separam o DF
-// por RA (s4-rede-atendimento, opção (a)). Ele só diz se a pessoa está no DF.
-const PADRAO_CEP_SOLTO = /^\d{2}\.?\d{3}-?\d{3}$/;
 const RAS_SEM_LOCAL = ["Prefiro não informar", "prefiro_nao_informar", "Outra RA do DF", "Moro fora do Distrito Federal"];
+
+// Os dados da rede gravam "SCIA/Estrutural", e o site usa "Estrutural (SCIA)". Com web/rede.js, vale
+// Rede.nomeNoSite; sem ele (falha de rede ou erro num navegador antigo), a mesma troca aqui.
+function nomeDaRaNoSite(ra) {
+  if (typeof Rede !== "undefined" && typeof Rede.nomeNoSite === "function") return Rede.nomeNoSite(ra);
+  return ra === "SCIA/Estrutural" ? "Estrutural (SCIA)" : ra;
+}
 
 function ordenarLocaisSemRede(servicos, raAlvo, tipo) {
   // Só se web/rede.js não carregar: mesma RA primeiro, depois os plantões 24 horas.
@@ -788,17 +793,67 @@ function ordenarLocaisSemRede(servicos, raAlvo, tipo) {
     .filter((s) => !tipo || s.tipo === tipo)
     .slice()
     .sort((a, b) => {
-      const aRa = raAlvo && a.ra === raAlvo ? 0 : 1;
-      const bRa = raAlvo && b.ra === raAlvo ? 0 : 1;
+      const aRa = raAlvo && nomeDaRaNoSite(a.ra) === raAlvo ? 0 : 1;
+      const bRa = raAlvo && nomeDaRaNoSite(b.ra) === raAlvo ? 0 : 1;
       if (aRa !== bRa) return aRa - bRa;
       return (String(a.horario).includes("24 horas") ? 0 : 1) - (String(b.horario).includes("24 horas") ? 0 : 1);
     });
 }
 
+function situacaoSemRede(escolhida, servicos) {
+  // Só se web/rede.js não carregar: sem RA de ordenação nem vizinhas. Conta os serviços da própria RA na
+  // lista já filtrada pelo tipo, como Rede.situacao, para o aviso não dizer que há unidade onde não há.
+  if (escolhida === "Moro fora do Distrito Federal") return { caso: "fora_do_df", ra: null, vizinhas: [] };
+  if (!escolhida || RAS_SEM_LOCAL.includes(escolhida)) return { caso: "sem_ra", ra: null, vizinhas: [] };
+  const proprios = servicos.filter((s) => nomeDaRaNoSite(s.ra) === escolhida).length;
+  return {
+    caso: proprios ? "ra_com_servico" : "ra_sem_servico",
+    ra: escolhida,
+    raOrdenacao: null,
+    vizinhas: [],
+    proprios: proprios,
+    semRede: true,
+  };
+}
+
+// primeiro: o primeiro serviço da lista já ordenada, para o aviso citar o que de fato está no topo;
+// primeiroPerto: se ele está na RA de ordenação, numa que ordena como ela ou numa vizinha.
+function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
+  if (situacao.caso === "fora_do_df") {
+    // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
+    return (
+      "<strong>Você informou que mora fora do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
+      'Para orientação em qualquer lugar do Brasil, ligue <a href="tel:180">180</a> (gratuito, 24 horas).'
+    );
+  }
+  if (situacao.caso === "sem_ra") {
+    return "<strong>Escolha sua RA para ver primeiro os locais mais próximos.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
+  }
+  const ra = situacao.ra;
+  const regiao = `<strong>Região selecionada: ${ra}</strong> — `;
+  if (situacao.caso === "ra_com_servico") {
+    // Ex.: Varjão -> depois, as do Plano Piloto (a RA de ordenação, que não é vizinha) e as das vizinhas.
+    const depois = situacao.semRede
+      ? "os plantões 24 horas"
+      : situacao.raOrdenacao !== ra
+        ? `as de ${situacao.raOrdenacao} e das RAs vizinhas`
+        : "as das RAs vizinhas";
+    return `${regiao}No topo, ${situacao.proprios} unidade(s) em ${ra}. Depois, ${depois} e as demais do DF.`;
+  }
+  // Sem serviço na própria RA: o texto cita a RA do primeiro serviço da lista, que depende do tipo
+  // escolhido (ex.: Água Quente -> Recanto das Emas; Águas Claras -> Arniqueira; só DEAM -> outra RA).
+  if (!primeiro) return `${regiao}Não há unidade em ${ra} nesta lista.`;
+  if (situacao.semRede || !primeiroPerto) {
+    // Sem web/rede.js, ou nenhuma unidade deste tipo perto (ex.: só DEAM, com Água Quente).
+    const perto = situacao.semRede ? "" : " nem nas RAs próximas";
+    return `${regiao}Não há unidade em ${ra}${perto}. No topo, os plantões 24 horas; depois, as demais do DF.`;
+  }
+  return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das RAs próximas; depois, as demais do DF.`;
+}
+
 function renderizarLocais() {
   const selectRa = document.getElementById("filtro-ra");
   const selectTipo = document.getElementById("filtro-tipo");
-  const campoCep = document.getElementById("filtro-cep");
   const avisoRa = document.getElementById("places-ra-notice");
   const container = document.getElementById("places-list");
   if (!container || !selectRa || !selectTipo) return;
@@ -822,8 +877,7 @@ function renderizarLocais() {
   if (opTodos && servicosRedeDF.length) opTodos.textContent = `Todos os serviços (${servicosRedeDF.length} unidades)`;
 
   const valorPerfil = String(perfilUsuario.ra || "").trim();
-  const perfilTemCep = PADRAO_CEP_SOLTO.test(valorPerfil);
-  const raPerfil = valorPerfil && !perfilTemCep && !RAS_SEM_LOCAL.includes(valorPerfil) ? valorPerfil : "";
+  const raPerfil = valorPerfil && !RAS_SEM_LOCAL.includes(valorPerfil) ? valorPerfil : "";
 
   // Se a usuária ainda não mexeu manualmente no select, seleciona a RA do perfil dela (se existir no select)
   if (!selectRa.dataset.escolhidoManual) {
@@ -832,45 +886,33 @@ function renderizarLocais() {
   }
 
   const tipoFiltro = selectTipo.value || "todos";
-  const raAlvo = selectRa.value !== "todas" ? selectRa.value : raPerfil;
-
-  // CEP digitado nesta tela ou guardado no perfil: conferido só no aparelho e nunca mostrado de volta.
-  const cep = (campoCep && campoCep.value.trim()) || (perfilTemCep ? valorPerfil : "");
-  const temRede = typeof Rede !== "undefined" && typeof Rede.ordenar === "function";
-  const dentroDF = cep && temRede ? Rede.cepParaRa(cep, faixasCepDF).dentroDF : null;
-
   const tipo = tipoFiltro === "todos" ? null : tipoFiltro;
-  const filtrados = temRede
-    ? Rede.ordenar(servicosRedeDF, { ra: raAlvo || null, tipo: tipo })
-    : ordenarLocaisSemRede(servicosRedeDF, raAlvo, tipo);
-  const vizinhas = temRede && raAlvo ? Rede.VIZINHAS[raAlvo] || [] : [];
+  const temRede = typeof Rede !== "undefined" && typeof Rede.situacao === "function";
+  // A RA escolhida no filtro vale mais que a do perfil; "Todas" volta para o perfil.
+  // O CEP saiu do formulário e desta tela em 01/12/2026 (s6-ajustes-perfil): fora do DF vem da opção do perfil.
+  const escolhida = selectRa.value !== "todas" ? selectRa.value : valorPerfil;
+  const doTipo = servicosRedeDF.filter((s) => !tipo || s.tipo === tipo);
+  const situacao = temRede ? Rede.situacao(escolhida, doTipo) : situacaoSemRede(escolhida, doTipo);
+  const raAlvo = situacao.ra || "";
 
+  const filtrados = temRede
+    ? Rede.ordenar(servicosRedeDF, { ra: raAlvo || null, tipo: tipo, propriaRaPrimeiro: true })
+    : ordenarLocaisSemRede(servicosRedeDF, raAlvo, tipo);
+
+  // "mesma": serviço na RA dela. "vizinha": na RA de ordenação, numa que ordena como ela ou numa vizinha.
   function grupo(s) {
     if (!raAlvo) return "";
-    const raDoSite = temRede && Rede.RA_ORDENACAO[s.ra] ? Rede.RA_ORDENACAO[s.ra] : s.ra;
-    if (s.ra === raAlvo || raDoSite === raAlvo) return "mesma";
-    if (vizinhas.includes(raDoSite)) return "vizinha";
+    if (nomeDaRaNoSite(s.ra) === raAlvo) return "mesma";
+    if (!temRede) return "";
+    const doSite = Rede.raDoSite(s.ra);
+    if (doSite === situacao.raOrdenacao || situacao.vizinhas.includes(doSite)) return "vizinha";
     return "";
   }
 
   if (avisoRa) {
+    // Tabela "Avisos da tela de rede" do design da s6-ajustes-perfil (tarefa 2.3).
     avisoRa.hidden = false;
-    if (dentroDF === false) {
-      avisoRa.innerHTML =
-        "<strong>Esse CEP não é do Distrito Federal.</strong> Esta lista mostra só serviços do DF. " +
-        "Para orientação em qualquer lugar do Brasil, ligue 180 (gratuito, 24 horas).";
-    } else if (dentroDF === true && !raAlvo) {
-      avisoRa.innerHTML =
-        "<strong>O CEP não indica a Região Administrativa.</strong> Escolha sua RA acima para ver primeiro os locais mais próximos. " +
-        "Enquanto isso, os plantões 24 horas aparecem primeiro.";
-    } else if (raAlvo) {
-      const naRegiao = filtrados.filter((s) => grupo(s) === "mesma").length;
-      avisoRa.innerHTML = naRegiao
-        ? `<strong>Região selecionada: ${raAlvo}</strong> — No topo, ${naRegiao} unidade(s) em ${raAlvo} ou na mesma região. Depois, as das RAs vizinhas e as demais do DF.`
-        : `<strong>Região selecionada: ${raAlvo}</strong> — Não há unidade desta lista em ${raAlvo}. No topo, as das RAs vizinhas${vizinhas.length ? ` (${vizinhas.slice(0, 3).join(", ")})` : ""}; depois, as demais do DF.`;
-    } else {
-      avisoRa.hidden = true;
-    }
+    avisoRa.innerHTML = textoDoAvisoDaRede(situacao, filtrados[0], Boolean(filtrados[0]) && grupo(filtrados[0]) !== "");
   }
 
   container.replaceChildren();
@@ -912,7 +954,6 @@ document.getElementById("filtro-ra")?.addEventListener("change", (e) => {
   renderizarLocais();
 });
 document.getElementById("filtro-tipo")?.addEventListener("change", renderizarLocais);
-document.getElementById("filtro-cep")?.addEventListener("input", renderizarLocais);
 
 // =========================================================================
 // AUTOAVALIAÇÃO DE RISCO (FONAR — web/triagem.js + regras/triagem_fonar.json)

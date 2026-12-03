@@ -31,25 +31,45 @@ DecididoPor = Literal["regra", "llm", "reserva"]
 # Os ids de regras/beneficios.json, mais "outro" para um benefício citado que não tem regra.
 Beneficio = Literal["bolsa_familia", "bpc", "auxilio_aluguel", "aluguel_social_df", "outro"]
 
-# As RAs de RAS_DF em web/dados.js, sem "Outra RA do DF" e "Prefiro não informar".
+# As 37 RAs do DF, na mesma ordem de RAS_DF em web/dados.js (s6-ajustes-perfil, tarefa 2.2).
 RAS_DO_SITE = (
-    "Plano Piloto",
-    "Ceilândia",
-    "Taguatinga",
-    "Samambaia",
-    "Gama",
-    "Planaltina",
-    "Sobradinho",
-    "Brazlândia",
-    "Paranoá",
-    "Núcleo Bandeirante",
-    "Santa Maria",
-    "Recanto das Emas",
+    "Água Quente",
     "Águas Claras",
-    "Guará",
-    "São Sebastião",
-    "Itapoã",
+    "Arapoanga",
+    "Arniqueira",
+    "Brazlândia",
+    "Candangolândia",
+    "Ceilândia",
+    "Cruzeiro",
     "Estrutural (SCIA)",
+    "Fercal",
+    "Gama",
+    "Guará",
+    "Itapoã",
+    "Jardim Botânico",
+    "Lago Norte",
+    "Lago Sul",
+    "Núcleo Bandeirante",
+    "Paranoá",
+    "Park Way",
+    "Planaltina",
+    "Plano Piloto",
+    "Ponte Alta",
+    "Recanto das Emas",
+    "Riacho Fundo",
+    "Riacho Fundo II",
+    "Samambaia",
+    "Santa Maria",
+    "São Sebastião",
+    "SIA",
+    "Sobradinho",
+    "Sobradinho II",
+    "Sol Nascente/Pôr do Sol",
+    "Sudoeste/Octogonal",
+    "Taguatinga",
+    "Varjão",
+    "Vicente Pires",
+    "26 de Setembro",
 )
 RaDoSite = Literal[RAS_DO_SITE]  # type: ignore[valid-type]
 
@@ -186,9 +206,11 @@ def _roteamento() -> dict:
         "varias": compilar(dados["marcas_varias_perguntas"]),
         "direito": compilar(dados["marcas_direito"]),
         "auxilio_aluguel": compilar(dados["auxilio_aluguel"]),
+        "explicar_fonar": compilar(dados["explicar_fonar"]),
         "agentes": {agente: compilar(p) for agente, p in dados["agentes"].items()},
         "beneficios": {beneficio: compilar(p) for beneficio, p in dados["beneficios"].items()},
-        "ras": {ra: compilar(p) for ra, p in dados["ras"].items()},
+        "ras": {ra: compilar([p.replace("{pista}", dados["pista_de_lugar"]) for p in ps]) for ra, ps in dados["ras"].items()},
+        "relato": compilar([dados["relato_de_violencia"]["quem"] + p for p in dados["relato_de_violencia"]["o_que_faz"]]),
         "sexual": compilar(sexual["menciona"]),
         "sexual_antiga": compilar(sexual["antiga"]),
     }
@@ -227,6 +249,8 @@ def por_regra(texto: str) -> Decisao | None:
     if varias_perguntas(texto):
         return None
     regras, normalizado = _roteamento(), normalizar(texto)
+    if _casa(regras["explicar_fonar"], normalizado):
+        return None  # "o que é o Fonar?" não é fazer a avaliação (triagem) nem buscar a delegacia que o aplica (#202)
     direito = _casa(regras["direito"], normalizado)
     agentes, resto = set(), normalizado
     if _casa(regras["auxilio_aluguel"], normalizado):
@@ -258,16 +282,23 @@ INSTRUCOES_CLASSIFICACAO = (
     "Para cada pergunta, escolha um agente desta lista fechada:\n"
     "- juridico: leis, direitos, crimes, medida protetiva, processo, guarda, divórcio, Lei Maria da Penha. "
     "Inclui explicar o auxílio-aluguel da Lei Maria da Penha (\"aluguel da Maria da Penha\", "
-    "\"aluguel do juiz\").\n"
+    "\"aluguel do juiz\"), o que é o Formulário Nacional de Avaliação de Risco, o Fonar (para que serve, "
+    "quem aplica, sigilo), e a mulher que descreve o que o parceiro faz, mesmo sem perguntar nada (\"ele controla meu "
+    "dinheiro e não me deixa trabalhar\", \"ele me humilha\"): isso é do tema, nunca fora_do_tema. "
+    "Se ela conta o que ele faz e pergunta outra coisa, vale a pergunta: onde pedir ajuda é rede, e medo do que "
+    "ele pode fazer é triagem.\n"
     "- beneficios: benefícios sociais (Bolsa Família, BPC, Aluguel Social do DF, Cartão Gás, Prato Cheio "
     "e outros). Use tipo \"direito\" só quando a pessoa pergunta se ela (ou a família dela) tem direito, "
     "pode receber ou se encaixa num benefício. Use tipo \"explicacao\" quando quer saber o que é, como "
     "funciona, quem pode receber ou se existe ajuda ou benefício para uma situação. Exemplos: \"tenho direito "
     "ao bolsa família?\" é direito; \"o governo ajuda quando nasce um bebê?\" e \"tem ajuda pra pagar "
-    "enterro?\" são explicacao.\n"
-    "- triagem: a pessoa quer saber se corre perigo ou qual o nível de risco.\n"
+    "enterro?\" são explicacao. O que é preciso para pedir um benefício é beneficios, mesmo citando "
+    "medida protetiva ou boletim de ocorrência (\"precisa ter medida protetiva pra pedir o aluguel social?\").\n"
+    "- triagem: a pessoa quer saber se ela corre perigo ou qual o nível de risco dela, ou quer fazer a "
+    "avaliação de risco.\n"
     "- rede: onde buscar atendimento (delegacia, CRAS, Defensoria, hospital, Casa da Mulher Brasileira).\n"
-    "- fora_do_tema: qualquer outro assunto.\n"
+    "- fora_do_tema: qualquer assunto sem relação com a violência, com os direitos de quem passa por ela ou "
+    "com benefícios sociais, como atendimento de banco, risco de investimento ou problema com o chefe.\n"
     "Campos tirados só do texto da mensagem, nunca supostos:\n"
     "- beneficio: \"bolsa_familia\", \"bpc\", \"auxilio_aluguel\", \"aluguel_social_df\", \"outro\" "
     "(benefício citado fora desses) ou null.\n"
@@ -367,6 +398,16 @@ def _ajustar_tipo(decisao: Decisao, pergunta: str) -> Decisao:
     return decisao
 
 
+def _nao_recusar_relato(decisao: Decisao, pergunta: str) -> Decisao:
+    """Trava sobre a saída do LLM: um relato do que o parceiro ou um familiar faz nunca é fora do tema (#202).
+
+    O LLM vê a pergunta inteira e pode escolher qualquer agente; a trava só troca a recusa pelo jurídico.
+    """
+    if decisao.agente == "fora_do_tema" and _casa(_roteamento()["relato"], normalizar(pergunta)):
+        return Decisao(agente="juridico", campos=decisao.campos)
+    return decisao
+
+
 def classificar(texto: str, cliente) -> Classificacao:
     """Regra, depois LLM, depois reserva no jurídico. A checagem de risco é feita antes, pela rota."""
     if decisao := por_regra(texto):
@@ -380,12 +421,13 @@ def classificar(texto: str, cliente) -> Classificacao:
     # Ordenação estável: triagem primeiro, depois a ordem em que a usuária escreveu.
     ordenadas = sorted(perguntas, key=lambda item: item[0].agente != "triagem")
     decisao, reescrita = ordenadas[0]
-    decisao = _ajustar_tipo(decisao, texto if len(perguntas) == 1 else reescrita)
+    pergunta = texto if len(perguntas) == 1 else reescrita
+    decisao = _nao_recusar_relato(_ajustar_tipo(decisao, pergunta), pergunta)
     return Classificacao(
         decidido_por="llm",
         decisao=decisao,
         # Com uma pergunta só, a reescrita não altera o que a usuária escreveu.
-        pergunta=texto if len(perguntas) == 1 else reescrita,
+        pergunta=pergunta,
         outras_perguntas=[p for _, p in ordenadas[1:MAXIMO_PERGUNTAS]],
         excedeu=len(perguntas) > MAXIMO_PERGUNTAS,
     )

@@ -238,3 +238,38 @@ def test_direito_continua_quando_ha_regra_ou_marca(texto, beneficio):
 def test_instrucao_traz_exemplos_dos_dois_tipos():
     assert "\"tenho direito ao bolsa família?\" é direito" in INSTRUCOES_CLASSIFICACAO
     assert "\"o governo ajuda quando nasce um bebê?\"" in INSTRUCOES_CLASSIFICACAO
+
+
+# --- Issue #202: um relato do que o parceiro faz nunca é recusado como fora do tema ------------------
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar",  # dv-002
+        "ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?",  # dv-001
+        "ele me humilhava e controlava meu salário",
+        "meu ex rasgou meus documentos",
+    ],
+)
+def test_relato_recusado_pelo_llm_vai_para_o_juridico(texto):
+    resultado = classificar(texto, LLMFalso(saida({"agente": "fora_do_tema"})))
+    assert (resultado.decidido_por, resultado.decisao.agente) == ("llm", "juridico")
+
+
+@pytest.mark.parametrize("agente", ["rede", "triagem"])
+def test_relato_nao_muda_o_agente_que_o_llm_escolheu(agente):
+    resultado = classificar("ele me humilha, o que eu faço agora?", LLMFalso(saida({"agente": agente})))
+    assert resultado.decisao.agente == agente
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "meu chefe me humilha no trabalho",
+        "minha dor nas costas não me deixa trabalhar",
+        "o aplicativo do banco controla meu cartão",
+    ],
+)
+def test_sem_parceiro_ou_familiar_a_recusa_continua(texto):
+    assert classificar(texto, LLMFalso(saida({"agente": "fora_do_tema"}))).decisao.agente == "fora_do_tema"

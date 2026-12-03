@@ -2,13 +2,13 @@
 
 ## 1. Roteiro na URL publicada (terça, 01/12)
 
-- [ ] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha
+- [x] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha **(feito em 01/12 no iPhone 11: falhas em #195 e #196, melhoria em #197)**
 - [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1
 
 ## 2. Tempo de resposta (terça e quinta)
 
-- [ ] 2.1 Criar `avaliacao/conjuntos/latencia.yaml` com 50 perguntas fictícias e `scripts/medir_latencia.py` como no design (3 aquecimentos descartados, mediana, p95 e máximo), com validação que reprova pergunta com risco; verificação: teste em `tests/` cobre o cálculo do p95, a validação do conjunto com uma frase de risco e o formato do arquivo de resultado, e uma rodada de ensaio com 5 perguntas contra o servidor local termina (terça)
-- [ ] 2.2 Rodar a medição oficial contra a URL publicada e medir o tempo de exibição em 10 perguntas com Playwright, como no design; verificação: `avaliacao/rodadas/s6-latencia-<data>/resultado.json` tem todos os campos da spec, e o design registra o p95 e se a meta de 10 s foi atingida (quinta)
+- [x] 2.1 Criar `avaliacao/conjuntos/latencia.yaml` com 50 perguntas fictícias e `scripts/medir_latencia.py` como no design (3 aquecimentos descartados, mediana, p95 e máximo), com validação que reprova pergunta com risco; verificação: teste em `tests/` cobre o cálculo do p95, a validação do conjunto com uma frase de risco e o formato do arquivo de resultado, e uma rodada de ensaio com 5 perguntas contra o servidor local termina (terça) **(feito em 01/12: 29 testes em `tests/test_medir_latencia.py`; ensaio com 5 perguntas no servidor local, sem falha, registrado no design)**
+- [x] 2.2 Rodar a medição oficial contra a URL publicada e medir o tempo de exibição em 10 perguntas com Playwright, como no design; verificação: `avaliacao/rodadas/s6-latencia-<data>/resultado.json` tem todos os campos da spec, e o design registra o p95 e se a meta de 10 s foi atingida (quinta) **(feito em 01/12: p95 3,68 s no HTTP e 4,31 s com a exibição, sem falhas; meta atingida)**
 
 ## 3. Tempo até o 190 no celular (quinta, 03/12)
 
@@ -16,11 +16,11 @@
 
 ## 4. PWA instalável (quinta, 03/12)
 
-- [ ] 4.1 Instalar a PWA no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"), conferir o nome e o ícone na tela inicial, a abertura em tela cheia e o uso sem conexão, e decidir qual `theme_color` vale (manifest ou página); verificação: o design registra as capturas descritas em texto (nome exibido, ícone e cor), e nenhum texto exibido menciona violência, mulher ou denúncia
+- [x] 4.1 Instalar a PWA no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"), conferir o nome e o ícone na tela inicial, a abertura em tela cheia e o uso sem conexão, e decidir qual `theme_color` vale (manifest ou página); verificação: o design registra as capturas descritas em texto (nome exibido, ícone e cor), e nenhum texto exibido menciona violência, mulher ou denúncia **(feito em 01/12 no iPhone 11 e num Android: nome "Anotações" e ícone discretos; o `theme_color` fica como está, sem mudança de código)**
 
 ## 5. Acessibilidade (sexta, 04/12)
 
-- [ ] 5.1 Criar o teste com axe-core (marca `navegador`) nas telas conversa, perfil, triagem, benefícios e rede, como no design; verificação: `uv run pytest -m navegador` roda o teste e lista as violações A/AA por tela
+- [x] 5.1 Criar o teste com axe-core (marca `navegador`) nas telas conversa, perfil, triagem, benefícios e rede, como no design; verificação: `uv run pytest -m navegador` roda o teste e lista as violações A/AA por tela
 - [ ] 5.2 Fazer o roteiro manual (teclado no computador, VoiceOver no iPhone, TalkBack no Android, zoom de 200%) e classificar cada achado como "bloqueia" ou "S7"; verificação: o design tem a lista de achados com a classificação, e cada achado "S7" tem uma issue no milestone da S7
 - [ ] 5.3 Corrigir as violações que bloqueiam o uso; verificação: o teste da tarefa 5.1 passa sem violação nas telas corrigidas, e a suíte de risco/190 passa
 

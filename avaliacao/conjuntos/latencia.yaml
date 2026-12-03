@@ -1,0 +1,179 @@
+versao: 1
+descricao: >-
+  Perguntas fictícias para medir o tempo de resposta (p95 ≤ 10 s) contra a URL publicada
+  (s6-producao, tarefa 2.1). Os textos são copiados dos conjuntos de desenvolvimento já
+  conferidos, para o conjunto não mudar se a origem mudar. Nenhum texto dispara a regra de
+  risco imediato: a validação de scripts/medir_latencia.py recusa o conjunto se algum disparar.
+  Composição: 15 jurídicas (avaliacao/conjuntos/desenvolvimento.yaml, que inclui as 10 de
+  tests/perguntas_juridicas.yaml), 22 de benefícios (avaliacao/conjuntos/s4/
+  desenvolvimento_beneficios.yaml) e 13 do roteamento da S4 (avaliacao/conjuntos/s4/
+  roteamento.yaml): 6 de rede, 5 de "tenho direito?" a benefício e 2 de triagem (a r-021 fica
+  de fora por repetir a r-019). As mensagens fora do tema ficam de fora: não são o uso normal.
+  Os três grupos vêm intercalados na proporção de cada um, para uma variação de latência do
+  LLM no meio da rodada não se confundir com o tipo de pergunta.
+
+# Enviadas antes da medição e descartadas. São jurídicas do roteamento da S4 que não estão
+# entre as medidas.
+aquecimento:
+  - id: aq-r-010
+    origem: s4/roteamento.yaml#r-010
+    texto: "Meu ex pode ser obrigado a sair de casa pela Lei Maria da Penha?"
+  - id: aq-r-011
+    origem: s4/roteamento.yaml#r-011
+    texto: "Como funciona a guarda dos meus filhos depois da separação?"
+  - id: aq-r-012
+    origem: s4/roteamento.yaml#r-012
+    texto: "Reter meus documentos é violência patrimonial?"
+
+
+perguntas:
+  - id: lat-001
+    origem: s4/desenvolvimento_beneficios.yaml#bd-001
+    texto: "quanto a pessoa pode ganhar por mes pra entrar no bolsa familia?"
+  - id: lat-002
+    origem: desenvolvimento.yaml#dv-001
+    texto: "ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?"
+  - id: lat-003
+    origem: s4/roteamento.yaml#r-014
+    texto: "tem delegacia da mulher na ceilandia?"
+  - id: lat-004
+    origem: s4/desenvolvimento_beneficios.yaml#bd-002
+    texto: "o bolsa paga quanto por pessoa da familia?"
+  - id: lat-005
+    origem: desenvolvimento.yaml#dv-002
+    texto: "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar"
+  - id: lat-006
+    origem: s4/desenvolvimento_beneficios.yaml#bd-003
+    texto: "precisa levar as crianca na escola pra continuar recebendo o bolsa familia?"
+  - id: lat-007
+    origem: s4/roteamento.yaml#r-015
+    texto: "tem cras na ceilandia?"
+  - id: lat-008
+    origem: s4/desenvolvimento_beneficios.yaml#bd-004
+    texto: "aquele dinheiro do governo federal pra familia pobre, tem que tar no cadunico?"
+  - id: lat-009
+    origem: desenvolvimento.yaml#dv-003
+    texto: "ele me xinga e me chama de burra na frente dos outros, isso é crime?"
+  - id: lat-010
+    origem: s4/roteamento.yaml#r-016
+    texto: "Como encontro a Casa da Mulher Brasileira?"
+  - id: lat-011
+    origem: s4/desenvolvimento_beneficios.yaml#bd-005
+    texto: "o que é o bpc?"
+  - id: lat-012
+    origem: desenvolvimento.yaml#dv-004
+    texto: "meu namorado não mora comigo, a Lei Maria da Penha vale pra mim?"
+  - id: lat-013
+    origem: s4/desenvolvimento_beneficios.yaml#bd-006
+    texto: "minha mae tem 66 anos e nunca contribuiu pro inss, existe algum salario que o governo paga pra idoso nessa situacao?"
+  - id: lat-014
+    origem: s4/roteamento.yaml#r-017
+    texto: "onde acho a defensoria?"
+  - id: lat-015
+    origem: s4/desenvolvimento_beneficios.yaml#bd-007
+    texto: "o loas pra quem tem deficiencia precisa passar por pericia?"
+  - id: lat-016
+    origem: desenvolvimento.yaml#dv-005
+    texto: "o que é medida protetiva e como eu peço?"
+  - id: lat-017
+    origem: s4/desenvolvimento_beneficios.yaml#bd-008
+    texto: "como funciona o prato cheio?"
+  - id: lat-018
+    origem: s4/roteamento.yaml#r-018
+    texto: "Onde posso ser atendida perto de casa em Planaltina?"
+  - id: lat-019
+    origem: desenvolvimento.yaml#dv-006
+    texto: "o juiz pode proibir ele de chegar perto de mim?"
+  - id: lat-020
+    origem: s4/desenvolvimento_beneficios.yaml#bd-009
+    texto: "quem pode pedir o cartao de comida do df?"
+  - id: lat-021
+    origem: s4/roteamento.yaml#r-025
+    texto: "Preciso de uma delegacia e também quero entender meus direitos no divórcio."
+  - id: lat-022
+    origem: s4/desenvolvimento_beneficios.yaml#bd-010
+    texto: "o cartão prato cheio da pra comprar qualquer coisa?"
+  - id: lat-023
+    origem: desenvolvimento.yaml#dv-007
+    texto: "tenho direito a auxílio-aluguel se eu sair de casa com meus filhos?"
+  - id: lat-024
+    origem: s4/desenvolvimento_beneficios.yaml#bd-011
+    texto: "como funciona o auxilio do gas aqui no df?"
+  - id: lat-025
+    origem: desenvolvimento.yaml#dv-008
+    texto: "o que acontece se ele descumprir a medida protetiva?"
+  - id: lat-026
+    origem: s4/roteamento.yaml#r-001
+    texto: "eu tenho direito ao bolsa família se moro só com as criança?"
+  - id: lat-027
+    origem: s4/desenvolvimento_beneficios.yaml#bd-012
+    texto: "quem pode receber o cartao gas?"
+  - id: lat-028
+    origem: desenvolvimento.yaml#dv-009
+    texto: "a polícia pode tirar ele de casa na hora se eu estiver correndo perigo?"
+  - id: lat-029
+    origem: s4/desenvolvimento_beneficios.yaml#bd-013
+    texto: "o vale gas cai todo mes?"
+  - id: lat-030
+    origem: s4/roteamento.yaml#r-004
+    texto: "Posso receber o Aluguel Social do DF?"
+  - id: lat-031
+    origem: s4/desenvolvimento_beneficios.yaml#bd-014
+    texto: "o que é o aluguel social do df?"
+  - id: lat-032
+    origem: desenvolvimento.yaml#dv-010
+    texto: "não tenho dinheiro para advogado, quem pode me ajudar no processo?"
+  - id: lat-033
+    origem: s4/roteamento.yaml#r-007
+    texto: "Tenho direito ao auxílio-aluguel previsto na Lei Maria da Penha?"
+  - id: lat-034
+    origem: s4/desenvolvimento_beneficios.yaml#bd-015
+    texto: "quanto tempo dura o aluguel social e qual o valor?"
+  - id: lat-035
+    origem: desenvolvimento.yaml#dv-011
+    texto: "Durante uma briga no mês passado, o ex-companheiro de uma vizinha jogou no chão o computador e a impressora que ela usava para trabalhar até quebrar tudo, deixando um prejuízo alto para ela. Quebrar de propósito os objetos de outra pessoa é crime no Código Penal, e a pena aumenta quando isso causa prejuízo grande ou tem agressão?"
+  - id: lat-036
+    origem: s4/desenvolvimento_beneficios.yaml#bd-016
+    texto: "precisa ter medida protetiva pra pedir aquela ajuda de aluguel do governo do df?"
+  - id: lat-037
+    origem: s4/roteamento.yaml#r-023
+    texto: "Tenho direito ao Bolsa Família e onde faço o cadastro?"
+  - id: lat-038
+    origem: s4/desenvolvimento_beneficios.yaml#bd-017
+    texto: "qual a renda maxima pra conseguir o aluguel social?"
+  - id: lat-039
+    origem: desenvolvimento.yaml#dv-012
+    texto: "Em uma reunião de família no ano passado, o cunhado de uma amiga aproveitou que ela estava sozinha na cozinha e passou a mão pelo corpo dela e tentou beijá-la sem permissão, embora não tenha batido nela nem feito ameaças. Que crime comete quem passa a mão ou tenta beijar alguém sem a pessoa deixar, e qual é a pena prevista na lei?"
+  - id: lat-040
+    origem: s4/desenvolvimento_beneficios.yaml#bd-018
+    texto: "o que sao beneficios eventuais?"
+  - id: lat-041
+    origem: s4/roteamento.yaml#r-026
+    texto: "Tenho direito ao BPC? E como faço para solicitar?"
+  - id: lat-042
+    origem: desenvolvimento.yaml#dv-013
+    texto: "O irmão de uma colega pegou escondido uma quantia em dinheiro da bolsa dela sem usar agressão nem intimidação, e o ex-marido de quem ela já estava separada no papel também sumiu com um objeto dela sem violência. Quando um irmão ou um ex-marido separado judicialmente pega bens da pessoa sem usar violência, o processo criminal começa sozinho ou depende de a vítima dar autorização?"
+  - id: lat-043
+    origem: s4/desenvolvimento_beneficios.yaml#bd-019
+    texto: "o governo do df ajuda quando nasce um bebe?"
+  - id: lat-044
+    origem: s4/roteamento.yaml#r-019
+    texto: "Queria fazer uma avaliação de risco, por onde começo?"
+  - id: lat-045
+    origem: s4/desenvolvimento_beneficios.yaml#bd-020
+    texto: "tem ajuda pra pagar enterro?"
+  - id: lat-046
+    origem: desenvolvimento.yaml#dv-014
+    texto: "No processo de família de uma conhecida, o juiz viu que a criança não tinha condições seguras de continuar morando nem com o pai nem com a mãe, mas uma avó muito próxima que sempre cuidou do neto pediu para ficar com a guarda. Quando o filho não deve ficar sob a guarda do pai nem da mãe, para quem o juiz transfere a guarda e o que ele leva em conta?"
+  - id: lat-047
+    origem: s4/desenvolvimento_beneficios.yaml#bd-021
+    texto: "tem alguma ajuda do df pra quem ta passando por violencia em casa e ficou sem nada?"
+  - id: lat-048
+    origem: s4/roteamento.yaml#r-020
+    texto: "Como sei se estou em uma situação de risco?"
+  - id: lat-049
+    origem: desenvolvimento.yaml#dv-015
+    texto: "Quando uma amiga foi registrar ocorrência de violência doméstica na delegacia, aplicaram nela o Formulário Nacional de Avaliação de Risco. Para que serve esse formulário, quais órgãos devem aplicá-lo no atendimento à mulher e as informações que ela responde ficam protegidas por sigilo?"
+  - id: lat-050
+    origem: s4/desenvolvimento_beneficios.yaml#bd-022
+    texto: "qual a renda pra pedir beneficio eventual no df?"

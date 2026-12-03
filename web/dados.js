@@ -5,54 +5,130 @@
 "use strict";
 
 var DadosRedeLilas = (function () {
+  // As 37 RAs do DF (tabela "Lista oficial das RAs" no design da s6-ajustes-perfil, conferida em 01/12/2026).
+  // Em ordem alfabética pelo nome por extenso: "26 de Setembro" ("Vinte e Seis") fica no fim.
+  // Escrita já na ordem final, sem ordenar em tempo de execução. A mesma lista, na mesma ordem, está em
+  // RAS_DO_SITE (app/orquestrador.py) e em "ras" (regras/roteamento.json).
   var RAS_DF = [
-    "Plano Piloto",
-    "Ceilândia",
-    "Taguatinga",
-    "Samambaia",
-    "Gama",
-    "Planaltina",
-    "Sobradinho",
-    "Brazlândia",
-    "Paranoá",
-    "Núcleo Bandeirante",
-    "Santa Maria",
-    "Recanto das Emas",
+    "Água Quente",
     "Águas Claras",
-    "Guará",
-    "São Sebastião",
-    "Itapoã",
+    "Arapoanga",
+    "Arniqueira",
+    "Brazlândia",
+    "Candangolândia",
+    "Ceilândia",
+    "Cruzeiro",
     "Estrutural (SCIA)",
-    "Outra RA do DF",
-    "Prefiro não informar",
+    "Fercal",
+    "Gama",
+    "Guará",
+    "Itapoã",
+    "Jardim Botânico",
+    "Lago Norte",
+    "Lago Sul",
+    "Núcleo Bandeirante",
+    "Paranoá",
+    "Park Way",
+    "Planaltina",
+    "Plano Piloto",
+    "Ponte Alta",
+    "Recanto das Emas",
+    "Riacho Fundo",
+    "Riacho Fundo II",
+    "Samambaia",
+    "Santa Maria",
+    "São Sebastião",
+    "SIA",
+    "Sobradinho",
+    "Sobradinho II",
+    "Sol Nascente/Pôr do Sol",
+    "Sudoeste/Octogonal",
+    "Taguatinga",
+    "Varjão",
+    "Vicente Pires",
+    "26 de Setembro",
   ];
+
+  // Cópia de pista_de_lugar e de ras de regras/roteamento.json, para a resposta local da conversa.
+  // "{pista}" vira PISTA_DE_LUGAR: nomes que também são palavras comuns só contam como RA depois de
+  // um verbo de moradia ("moro no Gama") ou de um serviço ("delegacia do Gama").
+  var PISTA_DE_LUGAR = "(?:\\b(?:moro|mora|moram|moramos|morar|morando|vivo|vive|vivem|vivemos|resido|reside|sou|somos|venho|fico|perto|proximo|proxima|regiao|cidade|bairro) (?:d[oa]s?|n[oa]s?|em|de)|\\b(?:delegacia|deam|cras|creas|ceam|hospital|upa|ubs|posto|defensoria|forum|juizado|administracao)(?: da mulher| regional| de saude)? (?:d[oa]s?|n[oa]s?|em)) ";
+  var PADROES_RA = {
+    "Água Quente": ["{pista}agua quente\\b"],
+    "Águas Claras": ["\\baguas claras\\b"],
+    "Arapoanga": ["\\barapoanga\\b"],
+    "Arniqueira": ["\\barniqueiras?\\b"],
+    "Brazlândia": ["\\bbrazlandia\\b"],
+    "Candangolândia": ["\\bcandangolandia\\b"],
+    "Ceilândia": ["\\bceilandia\\b"],
+    "Cruzeiro": ["{pista}cruzeiro\\b"],
+    "Estrutural (SCIA)": ["{pista}(?:cidade )?estrutural\\b", "\\bscia\\b"],
+    "Fercal": ["\\bfercal\\b"],
+    "Gama": ["{pista}gama\\b"],
+    "Guará": ["\\bguara\\b"],
+    "Itapoã": ["\\bitapoa\\b"],
+    "Jardim Botânico": ["{pista}jardim botanico\\b"],
+    "Lago Norte": ["{pista}lago norte\\b"],
+    "Lago Sul": ["{pista}lago sul\\b"],
+    "Núcleo Bandeirante": ["\\bnucleo bandeirante\\b"],
+    "Paranoá": ["\\bparanoa\\b"],
+    "Park Way": ["\\bpark ?way\\b"],
+    "Planaltina": ["\\bplanaltina\\b"],
+    "Plano Piloto": ["\\bplano piloto\\b", "\\basa (sul|norte)\\b"],
+    "Ponte Alta": ["{pista}ponte alta\\b"],
+    "Recanto das Emas": ["\\brecanto das emas\\b"],
+    "Riacho Fundo": ["\\briacho fundo\\b(?! ?(ii|2)\\b)"],
+    "Riacho Fundo II": ["\\briacho fundo ?(ii|2)\\b"],
+    "Samambaia": ["\\bsamambaia\\b"],
+    "Santa Maria": ["\\bsanta maria\\b"],
+    "São Sebastião": ["\\bsao sebastiao\\b"],
+    "SIA": ["{pista}sia\\b"],
+    "Sobradinho": ["\\bsobradinho\\b(?! ?(ii|2)\\b)"],
+    "Sobradinho II": ["\\bsobradinho ?(ii|2)\\b"],
+    "Sol Nascente/Pôr do Sol": ["\\bsol nascente\\b", "{pista}por do sol\\b"],
+    "Sudoeste/Octogonal": ["\\bsudoeste\\b", "\\boctogonal\\b"],
+    "Taguatinga": ["\\btaguatinga\\b"],
+    "Varjão": ["\\bvarjao\\b"],
+    "Vicente Pires": ["\\bvicente pires\\b"],
+    "26 de Setembro": ["{pista}(?:26|vinte e seis) de setembro\\b"],
+  };
+
+  function normalizarTexto(texto) {
+    return String(texto || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  // A RA citada no texto, ou null se nenhuma ou mais de uma casar (como campos_do_texto no servidor).
+  function raDoTexto(texto) {
+    var t = normalizarTexto(texto);
+    var achadas = [];
+    for (var i = 0; i < RAS_DF.length; i++) {
+      var padroes = PADROES_RA[RAS_DF[i]] || [];
+      for (var j = 0; j < padroes.length; j++) {
+        if (new RegExp(padroes[j].replace("{pista}", PISTA_DE_LUGAR)).test(t)) {
+          achadas.push(RAS_DF[i]);
+          break;
+        }
+      }
+    }
+    return achadas.length === 1 ? achadas[0] : null;
+  }
 
   var ETAPAS_PERFIL = [
     {
       campo: "ra",
       aba: "Localização",
       icone: "pin",
-      pergunta: "Em qual Região Administrativa (RA) ou CEP você está?",
-      ajuda: "Escolha sua Região Administrativa para ordenar os locais mais próximos. O CEP é opcional e serve apenas para conferir neste aparelho se o endereço está no DF (nunca é enviado ao servidor).",
-      motivo: "Permite mostrar primeiro as delegacias (DEAM), CEAMs, Defensoria e Juizados da sua região.",
+      pergunta: "Em qual Região Administrativa (RA) você mora?",
+      ajuda: "Escolha sua RA na lista. Não pedimos endereço nem CEP.",
+      motivo: "Permite mostrar primeiro as delegacias (DEAM), CEAMs, Defensoria e Juizados da sua região e das RAs vizinhas.",
+      // As 37 RAs vão num select nativo; as duas opções especiais, em botões abaixo dele (web/app.js).
       tipo: "select_E_opcoes",
-      opcoes: [
-        "Ceilândia",
-        "Plano Piloto",
-        "Samambaia",
-        "Taguatinga",
-        "Gama",
-        "Planaltina",
-        "Sobradinho",
-        "Santa Maria",
-        "Recanto das Emas",
-        "Brazlândia",
-        "Paranoá",
-        "Núcleo Bandeirante",
-        "Outra RA do DF",
-        "Moro fora do Distrito Federal",
-        "Prefiro não informar",
-      ],
+      opcoes: RAS_DF.concat(["Moro fora do Distrito Federal", "Prefiro não informar"]),
     },
     {
       campo: "moradia",
@@ -480,15 +556,7 @@ var DadosRedeLilas = (function () {
     }
 
     if (t.indexOf("atendimento") !== -1 || t.indexOf("delegacia") !== -1 || t.indexOf("deam") !== -1 || t.indexOf("onde") !== -1) {
-      var raEncontrada = null;
-      for (var i = 0; i < RAS_DF.length; i++) {
-        var r = RAS_DF[i];
-        if (r !== "Outra RA do DF" && r !== "Prefiro não informar" && t.indexOf(r.toLowerCase()) !== -1) {
-          raEncontrada = r;
-          break;
-        }
-      }
-      if (!raEncontrada && t.indexOf("ceilandia") !== -1) raEncontrada = "Ceilândia";
+      var raEncontrada = raDoTexto(pergunta);
       return {
         risco_imediato: false,
         categoria_risco: null,
@@ -533,6 +601,9 @@ var DadosRedeLilas = (function () {
 
   return {
     RAS_DF: RAS_DF,
+    PISTA_DE_LUGAR: PISTA_DE_LUGAR,
+    PADROES_RA: PADROES_RA,
+    raDoTexto: raDoTexto,
     ETAPAS_PERFIL: ETAPAS_PERFIL,
     DETALHES_BENEFICIOS: DETALHES_BENEFICIOS,
     DIREITOS_LEIS: DIREITOS_LEIS,

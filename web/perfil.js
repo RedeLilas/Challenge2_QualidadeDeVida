@@ -68,6 +68,26 @@ var Perfil = (function () {
     return String(valor).trim();
   }
 
+  // Faixas de CEP do DF da Busca Faixa de CEP dos Correios: as mesmas de dados/cep_ra_df.csv
+  // (tests/test_perfil.py confere). Ficam aqui porque a conversão do perfil antigo roda ao ler o
+  // perfil, antes de a tabela chegar do servidor.
+  var FAIXAS_CEP_DF = [
+    [70000000, 72799999],
+    [73000000, 73699999],
+  ];
+
+  // Perfil antigo com CEP no lugar da RA (o formulário deixou de pedir CEP em 01/12/2026, s6-ajustes-perfil):
+  // CEP do DF vira "sem RA"; CEP de fora vira "Moro fora do Distrito Federal". O CEP não é guardado.
+  function raSemCep(valor) {
+    var digitos = String(valor || "").replace(/\D/g, "");
+    if (!/^\d{2}\.?\d{3}-?\d{3}$/.test(String(valor || "").trim()) || digitos.length !== 8) return valor;
+    var numero = Number(digitos);
+    for (var i = 0; i < FAIXAS_CEP_DF.length; i++) {
+      if (numero >= FAIXAS_CEP_DF[i][0] && numero <= FAIXAS_CEP_DF[i][1]) return "";
+    }
+    return "Moro fora do Distrito Federal";
+  }
+
   // Converte opções antigas (de 10 etapas) para o formato atual de 13 etapas, sem perder dados
   // nem inventar respostas quando a opção antiga era ambígua.
   function migrarPerfilAntigo(dados) {
@@ -76,6 +96,10 @@ var Perfil = (function () {
     var chaves = Object.keys(dados);
     for (var i = 0; i < chaves.length; i++) {
       copia[chaves[i]] = dados[chaves[i]];
+    }
+
+    if (copia.ra) {
+      copia.ra = raSemCep(copia.ra);
     }
 
     if (copia.filhos === "Sim, filho(a) ou dependente com deficiência") {
@@ -113,7 +137,12 @@ var Perfil = (function () {
           base[campo] = normalizarCampo(lido[campo]);
         }
       }
-      return migrarPerfilAntigo(base);
+      var migrado = migrarPerfilAntigo(base);
+      // Um CEP antigo sai do armazenamento já na leitura, sem esperar a próxima resposta do formulário.
+      if (migrado.ra !== base.ra) {
+        s.setItem(CHAVE, JSON.stringify(migrado));
+      }
+      return migrado;
     } catch (_e) {
       return vazio();
     }

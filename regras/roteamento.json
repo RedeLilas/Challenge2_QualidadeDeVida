@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "descricao": "Primeira etapa do orquestrador (s4-orquestrador-agentes, tarefa 2.1). Expressões regulares aplicadas ao texto em minúsculas e sem acento (app.risco.normalizar). A regra só decide quando casa exatamente um agente e a mensagem não tem marca de várias perguntas; senão, o LLM escolhe. Lida só pelo servidor (app/orquestrador.py).",
+  "descricao": "Primeira etapa do orquestrador (s4-orquestrador-agentes, tarefa 2.1). Expressões regulares aplicadas ao texto em minúsculas e sem acento (app.risco.normalizar). A regra só decide quando casa exatamente um agente e a mensagem não tem marca de várias perguntas; senão, o LLM escolhe. Em ras, {pista} é trocado por pista_de_lugar: nomes que também são palavras comuns (Gama, Estrutural, Água Quente, 26 de Setembro...) só contam como RA depois de um verbo de moradia ou de um serviço seguido de preposição (s6-ajustes-perfil, tarefa 2.2). Lida pelo servidor (app/orquestrador.py); web/dados.js tem uma cópia de pista_de_lugar e de ras para a resposta local, conferida em tests/test_roteamento_regra.py.",
   "minimo_interrogacoes_para_varias": 2,
   "marcas_varias_perguntas": [
     "\\be tambem\\b",
@@ -16,10 +16,21 @@
     "\\b(recebo|receberia|ganharia) (algum|alguma|algo)\\b"
   ],
   "auxilio_aluguel": [
-    "\\bauxilio[- ]?aluguel\\b(?! social)",
+    "\\bauxilio[- ]?aluguel(?: (?:previst|garantid)[oa])?(?: (?:na|da|pela|em))? (?:lei )?maria da penha\\b",
+    "\\bauxilio[- ]?aluguel\\b(?! (?:social|do (?:governo do df|gdf))\\b)",
     "\\baluguel da (lei )?maria da penha\\b",
     "\\baluguel do juiz\\b"
   ],
+  "explicar_fonar": ["^(?=.*\\b(?:o que e|(?:para|pra) que serve|quem (?:aplica|preenche))\\b).*\\b(?:fonar|avaliacao de risco)\\b"],
+  "relato_de_violencia": {
+    "quem": "\\b(?:ele|ela|ex|marido|esposo|esposa|companheir[oa]|namorad[oa]|noiv[oa]|parceir[oa]|pai|padrasto|irmao|filho|sogro|cunhado)\\b[^.!?]{0,60}",
+    "o_que_faz": [
+      "\\bcontrol(?:a|ava|ou)\\b.{0,25}\\b(?:dinheiro|salario|cartao)\\b",
+      "\\bnao (?:me )?deix(?:a|ava|ou) (?:eu )?(?:trabalhar|estudar)\\b",
+      "\\b(?:quebr(?:a|ava|ou)|rasg(?:a|ava|ou)|destroi|destruia|destruiu) (?:as |os )?(?:minhas|meus) (?:coisas|documentos|roupas)\\b",
+      "\\bme humilh(?:a|ava|ou)\\b"
+    ]
+  },
   "agentes": {
     "juridico": [
       "\\bmedidas? protetivas?\\b",
@@ -50,6 +61,7 @@
       "\\bprato cheio\\b",
       "\\bcartao (de )?comida\\b",
       "\\baluguel social\\b",
+      "\\baluguel do (governo do df|gdf)\\b",
       "\\bcesta basica\\b"
     ],
     "triagem": [
@@ -78,9 +90,9 @@
     ]
   },
   "beneficios": {
-    "aluguel_social_df": ["\\baluguel social\\b"],
+    "aluguel_social_df": ["\\baluguel social\\b", "\\baluguel do (governo do df|gdf)\\b"],
     "auxilio_aluguel": [
-      "\\bauxilio[- ]?aluguel\\b(?! social)",
+      "\\bauxilio[- ]?aluguel\\b(?! (?:social|do (?:governo do df|gdf))\\b)",
       "\\baluguel da (lei )?maria da penha\\b",
       "\\baluguel do juiz\\b"
     ],
@@ -98,24 +110,45 @@
       "\\baposentadoria\\b"
     ]
   },
+  "pista_de_lugar": "(?:\\b(?:moro|mora|moram|moramos|morar|morando|vivo|vive|vivem|vivemos|resido|reside|sou|somos|venho|fico|perto|proximo|proxima|regiao|cidade|bairro) (?:d[oa]s?|n[oa]s?|em|de)|\\b(?:delegacia|deam|cras|creas|ceam|hospital|upa|ubs|posto|defensoria|forum|juizado|administracao)(?: da mulher| regional| de saude)? (?:d[oa]s?|n[oa]s?|em)) ",
   "ras": {
-    "Plano Piloto": ["\\bplano piloto\\b", "\\basa (sul|norte)\\b"],
-    "Ceilândia": ["\\bceilandia\\b"],
-    "Taguatinga": ["\\btaguatinga\\b"],
-    "Samambaia": ["\\bsamambaia\\b"],
-    "Gama": ["\\bgama\\b"],
-    "Planaltina": ["\\bplanaltina\\b"],
-    "Sobradinho": ["\\bsobradinho\\b(?! ?(ii|2)\\b)"],
-    "Brazlândia": ["\\bbrazlandia\\b"],
-    "Paranoá": ["\\bparanoa\\b"],
-    "Núcleo Bandeirante": ["\\bnucleo bandeirante\\b"],
-    "Santa Maria": ["\\bsanta maria\\b"],
-    "Recanto das Emas": ["\\brecanto das emas\\b"],
+    "Água Quente": ["{pista}agua quente\\b"],
     "Águas Claras": ["\\baguas claras\\b"],
+    "Arapoanga": ["\\barapoanga\\b"],
+    "Arniqueira": ["\\barniqueiras?\\b"],
+    "Brazlândia": ["\\bbrazlandia\\b"],
+    "Candangolândia": ["\\bcandangolandia\\b"],
+    "Ceilândia": ["\\bceilandia\\b"],
+    "Cruzeiro": ["{pista}cruzeiro\\b"],
+    "Estrutural (SCIA)": ["{pista}(?:cidade )?estrutural\\b", "\\bscia\\b"],
+    "Fercal": ["\\bfercal\\b"],
+    "Gama": ["{pista}gama\\b"],
     "Guará": ["\\bguara\\b"],
-    "São Sebastião": ["\\bsao sebastiao\\b"],
     "Itapoã": ["\\bitapoa\\b"],
-    "Estrutural (SCIA)": ["\\bestrutural\\b", "\\bscia\\b"]
+    "Jardim Botânico": ["{pista}jardim botanico\\b"],
+    "Lago Norte": ["{pista}lago norte\\b"],
+    "Lago Sul": ["{pista}lago sul\\b"],
+    "Núcleo Bandeirante": ["\\bnucleo bandeirante\\b"],
+    "Paranoá": ["\\bparanoa\\b"],
+    "Park Way": ["\\bpark ?way\\b"],
+    "Planaltina": ["\\bplanaltina\\b"],
+    "Plano Piloto": ["\\bplano piloto\\b", "\\basa (sul|norte)\\b"],
+    "Ponte Alta": ["{pista}ponte alta\\b"],
+    "Recanto das Emas": ["\\brecanto das emas\\b"],
+    "Riacho Fundo": ["\\briacho fundo\\b(?! ?(ii|2)\\b)"],
+    "Riacho Fundo II": ["\\briacho fundo ?(ii|2)\\b"],
+    "Samambaia": ["\\bsamambaia\\b"],
+    "Santa Maria": ["\\bsanta maria\\b"],
+    "São Sebastião": ["\\bsao sebastiao\\b"],
+    "SIA": ["{pista}sia\\b"],
+    "Sobradinho": ["\\bsobradinho\\b(?! ?(ii|2)\\b)"],
+    "Sobradinho II": ["\\bsobradinho ?(ii|2)\\b"],
+    "Sol Nascente/Pôr do Sol": ["\\bsol nascente\\b", "{pista}por do sol\\b"],
+    "Sudoeste/Octogonal": ["\\bsudoeste\\b", "\\boctogonal\\b"],
+    "Taguatinga": ["\\btaguatinga\\b"],
+    "Varjão": ["\\bvarjao\\b"],
+    "Vicente Pires": ["\\bvicente pires\\b"],
+    "26 de Setembro": ["{pista}(?:26|vinte e seis) de setembro\\b"]
   },
   "violencia_sexual": {
     "menciona": [
