@@ -79,8 +79,6 @@ let servicosRedeDF = [];
 let faixasCepDF = [];
 let respostasFonar = {};
 let ordemRespostasFonar = [];
-// Respostas específicas de benefícios (mantidas exclusivamente em memória, nunca salvas nem enviadas)
-let respostasEspecificasBeneficios = {};
 let regrasDeBeneficios = null;
 let regrasDeTriagem = null;
 
@@ -168,7 +166,6 @@ function sair() {
   // Primeiro a gravação: o microfone desliga antes de qualquer outra coisa.
   if (typeof Gravacao !== "undefined") Gravacao.cancelar();
   apagarConversa();
-  respostasEspecificasBeneficios = {};
   respostasFonar = {};
   ordemRespostasFonar = [];
   if (typeof Perfil !== "undefined") Perfil.apagar();
@@ -193,7 +190,6 @@ function apagarMeusDados() {
   if (typeof Perfil !== "undefined") {
     perfilUsuario = Perfil.apagar();
   }
-  respostasEspecificasBeneficios = {};
   respostasFonar = {};
   ordemRespostasFonar = [];
   etapaAtualWizard = 0;
@@ -545,104 +541,55 @@ function criarChipsResumoPerfil(containerId) {
   }
 }
 
-function obterEspecificasBeneficios() {
-  const moradiaBruta = perfilUsuario.moradia || "";
-  let necessidadePadrao = "prefiro_nao_informar";
-  if (
-    moradiaBruta.startsWith("Preciso sair") ||
-    moradiaBruta.startsWith("Já saí") ||
-    moradiaBruta.startsWith("Moro em imóvel alugado")
-  ) {
-    necessidadePadrao = "sim";
-  } else if (moradiaBruta.startsWith("Moro em imóvel próprio")) {
-    necessidadePadrao = "nao";
-  }
-
-  // Só assume "sim" para deficiência se ela já informou dependente com deficiência no perfil;
-  // caso contrário permanece "prefiro_nao_informar" até que ela responda a pergunta específica.
-  let deficienciaPadrao = "prefiro_nao_informar";
-  if (perfilUsuario.filhos === "Sim, filho(a) ou dependente com deficiência") {
-    deficienciaPadrao = "sim";
-  }
-
-  // Pela Lei 14.550/2023 é possível pedir/ter medida protetiva sem BO prévio.
-  // Só marcamos "nao" quando ela declarou que não fez BO nem pediu medida; nos demais casos
-  // fica "prefiro_nao_informar" até que ela confirme na pergunta específica de BO.
-  let boletimPadrao = "prefiro_nao_informar";
-  if (perfilUsuario.medida_protetiva === "Ainda não fiz BO nem pedi medida protetiva") {
-    boletimPadrao = "nao";
-  }
-
-  return {
-    deficiencia: respostasEspecificasBeneficios.deficiencia || deficienciaPadrao,
-    boletim_ocorrencia: respostasEspecificasBeneficios.boletim_ocorrencia || boletimPadrao,
-    acompanhamento_psicossocial:
-      respostasEspecificasBeneficios.acompanhamento_psicossocial || "prefiro_nao_informar",
-    necessidade_moradia:
-      respostasEspecificasBeneficios.necessidade_moradia || necessidadePadrao,
-  };
+function abrirEtapaFormulario(campo, destino = "benefits") {
+  const etapas = (typeof DadosRedeLilas !== "undefined" && DadosRedeLilas.ETAPAS_PERFIL) || [];
+  const indice = etapas.findIndex((e) => e.campo === campo);
+  etapaAtualWizard = indice >= 0 ? indice : 0;
+  destinoAposPerfil = destino;
+  irParaSecao("screening");
 }
 
-function renderizarPerguntasEspecificasBeneficios() {
-  const box = document.getElementById("benefits-specific-questions");
-  if (!box || typeof DadosRedeLilas === "undefined") return;
-  box.replaceChildren();
+function nomeAbaEtapa(campo) {
+  const etapas = (typeof DadosRedeLilas !== "undefined" && DadosRedeLilas.ETAPAS_PERFIL) || [];
+  const etapa = etapas.find((e) => e.campo === campo);
+  return (etapa && etapa.aba) || campo;
+}
 
-  const cabecalho = document.createElement("div");
-  cabecalho.className = "specific-questions-head";
-  cabecalho.innerHTML = `
-    <div>
-      <span class="specific-kicker">PERGUNTAS ESPECÍFICAS DESTA CONSULTA (APENAS EM MEMÓRIA)</span>
-      <h2>Ajuste os detalhes da sua situação atual</h2>
-      <p>Estas 4 respostas complementam a análise dos benefícios e nunca são salvas no aparelho nem enviadas ao servidor.</p>
-    </div>
-  `;
+function etapaFaltanteParaBeneficio(item, entradaPerfil) {
+  const e = entradaPerfil || {};
+  const faltas = Array.isArray(item && item.falta) ? item.falta : [];
+  const naoInformado = (v) => v === undefined || v === null || v === "" || v === "prefiro_nao_informar";
 
-  const grade = document.createElement("div");
-  grade.className = "specific-questions-grid";
-
-  const atuais = obterEspecificasBeneficios();
-  const opcoes = [
-    { valor: "sim", rotulo: "Sim" },
-    { valor: "nao", rotulo: "Não" },
-    { valor: "prefiro_nao_informar", rotulo: "Prefiro não informar" },
-  ];
-
-  (DadosRedeLilas.PERGUNTAS_ESPECIFICAS_BENEFICIOS || []).forEach((item) => {
-    const linha = document.createElement("div");
-    linha.className = "specific-question-item";
-
-    const textoDiv = document.createElement("div");
-    textoDiv.className = "specific-question-copy";
-    textoDiv.innerHTML = `
-      <strong>${item.pergunta}</strong>
-      <small>${item.detalhe}</small>
-    `;
-
-    const botoesDiv = document.createElement("div");
-    botoesDiv.className = "specific-question-pills";
-    botoesDiv.setAttribute("role", "group");
-    botoesDiv.setAttribute("aria-label", item.pergunta);
-
-    const selecionado = atuais[item.campo] || "prefiro_nao_informar";
-    opcoes.forEach((op) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `specific-pill ${selecionado === op.valor ? "active" : ""}`;
-      btn.textContent = op.rotulo;
-      btn.setAttribute("aria-pressed", String(selecionado === op.valor));
-      btn.addEventListener("click", () => {
-        respostasEspecificasBeneficios[item.campo] = op.valor;
-        renderizarBeneficios();
-      });
-      botoesDiv.append(btn);
-    });
-
-    linha.append(textoDiv, botoesDiv);
-    grade.append(linha);
-  });
-
-  box.append(cabecalho, grade);
+  for (const textoFalta of faltas) {
+    const f = String(textoFalta || "").toLowerCase();
+    if (f.includes("acompanhamento psicossocial") && naoInformado(e.acompanhamento_psicossocial)) {
+      return "acompanhamento_psicossocial";
+    }
+    if (f.includes("medida protetiva") || f.includes("boletim de ocorrência")) {
+      if (naoInformado(e.medida_protetiva)) return "medida_protetiva";
+      if (naoInformado(e.boletim_ocorrencia)) return "boletim_ocorrencia";
+    }
+    if (f.includes("idade") || f.includes("deficiência")) {
+      if (naoInformado(e.deficiencia)) return "deficiencia";
+      if (naoInformado(e.idade)) return "idade";
+    }
+    if (f.includes("sair emergencialmente") || f.includes("imóvel alugado") || f.includes("moradia")) {
+      if (naoInformado(e.necessidade_moradia)) return "moradia";
+    }
+    if (f.includes("distrito federal") && naoInformado(e.localizacao)) {
+      return "ra";
+    }
+    if (f.includes("renda") && naoInformado(e.renda_total)) {
+      return "renda";
+    }
+    if (f.includes("número de pessoas") && naoInformado(e.numero_pessoas)) {
+      return "pessoas_casa";
+    }
+    if (f.includes("cadúnico") && naoInformado(e.cadunico)) {
+      return "cadunico";
+    }
+  }
+  return null;
 }
 
 function tomDoStatusBeneficio(status, rotulo) {
@@ -654,7 +601,6 @@ function tomDoStatusBeneficio(status, rotulo) {
 
 function renderizarBeneficios() {
   criarChipsResumoPerfil("benefits-profile-chips");
-  renderizarPerguntasEspecificasBeneficios();
 
   const container = document.getElementById("benefits-list");
   if (!container) return;
@@ -666,8 +612,7 @@ function renderizarBeneficios() {
       typeof Perfil !== "undefined" && Perfil.paraAvaliacaoBeneficios
         ? Perfil.paraAvaliacaoBeneficios(perfilUsuario)
         : perfilUsuario;
-    const especificas = obterEspecificasBeneficios();
-    const avaliados = Beneficios.avaliar(regrasDeBeneficios, entradaPerfil, especificas);
+    const avaliados = Beneficios.avaliar(regrasDeBeneficios, entradaPerfil);
     const detalhesMapa = (typeof DadosRedeLilas !== "undefined" && DadosRedeLilas.DETALHES_BENEFICIOS) || {};
 
     // Ordena priorizando Aluguel Social DF e Auxílio-aluguel ou mantendo a relevância
@@ -721,6 +666,11 @@ function renderizarBeneficios() {
         )
         .join(" · ");
 
+      const campoFaltante =
+        item.status === "faltam_informacoes"
+          ? etapaFaltanteParaBeneficio(item, entradaPerfil)
+          : null;
+
       body.innerHTML = `
         <h3>Análise dos critérios para o seu perfil</h3>
         <ul>${motivosHtml}</ul>
@@ -729,12 +679,21 @@ function renderizarBeneficios() {
             ? `<h3>O que falta ou próximos passos</h3><ol>${faltaHtml}</ol>`
             : ""
         }
+        ${
+          campoFaltante
+            ? `<p><button type="button" class="secondary-button benefit-shortcut-btn" data-responder-etapa="${campoFaltante}">Responder "${nomeAbaEtapa(campoFaltante)}" no formulário</button></p>`
+            : ""
+        }
         <div class="where">
           <strong>Onde solicitar:</strong> ${item.onde_pedir}<br>
           <strong>Aviso importante:</strong> ${item.aviso}<br>
           <small>Referência legal: ${fontesTexto}</small>
         </div>
       `;
+
+      body.querySelector("[data-responder-etapa]")?.addEventListener("click", () => {
+        abrirEtapaFormulario(campoFaltante, "benefits");
+      });
 
       head.addEventListener("click", () => {
         const aberto = card.classList.toggle("rec-open");
@@ -1394,7 +1353,6 @@ function responderLocalComConversa(texto, opcoes = {}) {
     const blocos = Conversa.paraBlocos(simulada, {
       regrasBeneficios: regrasDeBeneficios,
       perfil: perfilUsuario,
-      especificas: obterEspecificasBeneficios(),
       servicos: servicosRedeDF,
       ajudando: modoAjudando,
       pergunta: texto,
@@ -1568,7 +1526,6 @@ async function enviar(texto, opcoes = {}) {
     const blocos = Conversa.paraBlocos(dados, {
       regrasBeneficios: regrasDeBeneficios,
       perfil: perfilUsuario,
-      especificas: obterEspecificasBeneficios(),
       servicos: servicosRedeDF,
       ajudando: modoAjudando,
       pergunta: texto,
