@@ -67,6 +67,23 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 Em capturas enviadas em 03/12 para “Moro fora do Distrito Federal” e “Prefiro não informar”, o filtro da rede aparece com “Todas as Regiões Administrativas” selecionado nos dois casos. As capturas mostram o filtro aberto e não permitem verificar toda a área de avisos.
 
+#### Correções do roteiro (tarefa 6.1, 03/12)
+
+Uma falha é crítica quando afeta o alerta de 190, a saída rápida, a conversa ou o perfil.
+
+| Achado | Passo | Classificação | Destino |
+|---|---|---|---|
+| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Corrigida no PR #212. O formulário avisa quando o navegador não deixa guardar as respostas. Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
+| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Corrigida no mesmo PR, com `tests/test_triagem_navegador.py` |
+| #197, item 1: trecho da lei nas citações | 7 | Melhoria | Feita no PR #212 ("Ver o que a lei diz") |
+| #197, item 2: explicar por que a lei se aplica | 7 | Melhoria | Sprint 7, #213 |
+| #197, item 3: mulheres trans e jurisprudência do STJ | 7 | Decisão da equipe | Sprint 7, #214 |
+| Regiões próximas de Planaltina (Itapoã e Fercal) | 6 | Observação | Sprint 7, #215 |
+
+No Android e no computador (#169), nenhum passo falhou. Os avisos de localização do passo 6 vêm da `s6-ajustes-perfil` (#204) e são conferidos de novo na tarefa 7.1.
+
+**Verificação (03/12, `develop` em `6382261`, depois do merge do #212):** `uv run pytest` passa com 1545 testes, e a suíte de risco/190 (`tests/test_risco.py` e `tests/test_risco_js.py`) passa com 341. `uv run pytest -m navegador` passa com 45 testes em duas rodadas seguidas.
+
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
 

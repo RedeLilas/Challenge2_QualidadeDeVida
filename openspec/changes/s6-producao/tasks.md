@@ -3,7 +3,7 @@
 ## 1. Roteiro na URL publicada (terça, 01/12)
 
 - [x] 1.1 Percorrer no iPhone (Safari) os 13 passos do roteiro do design na URL publicada, incluindo no passo 6 as três opções especiais de RA e uma RA fora da lista (Água Quente), e abrir uma issue por falha; verificação: a coluna do iPhone na seção "Roteiro na URL publicada (S6)" do design tem data, aparelho, navegador e resultado de cada passo, com o número da issue em cada falha **(feito em 01/12 no iPhone 11: falhas em #195 e #196, melhoria em #197)**
-- [ ] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1 **(rodada em 01/12 no Moto G75 5G e no MacBook Air; largura medida no Safari: 1470 px; registro em revisão)**
+- [x] 1.2 Percorrer o mesmo roteiro no Android (Chrome) e no computador (1280 px ou mais), e abrir uma issue por falha; verificação: as colunas do Android e do computador estão preenchidas como na tarefa 1.1 **(feito em 01/12 no Moto G75 5G e num MacBook Air com 1470 px, pelo PR #205: nenhum passo falhou)** **(rodada em 01/12 no Moto G75 5G e no MacBook Air; largura medida no Safari: 1470 px; registro em revisão)**
 
 ## 2. Tempo de resposta (terça e quinta)
 
@@ -26,7 +26,7 @@
 
 ## 6. Correções do roteiro (sexta, 04/12)
 
-- [ ] 6.1 Corrigir as falhas críticas das tarefas 1.1 e 1.2 (as que afetam o alerta de 190, a saída rápida, a conversa ou o perfil) e mover as demais para a S7; verificação: cada issue crítica fechada tem PR com teste, a suíte de risco/190 passa, e as demais estão no milestone da S7
+- [x] 6.1 Corrigir as falhas críticas das tarefas 1.1 e 1.2 (as que afetam o alerta de 190, a saída rápida, a conversa ou o perfil) e mover as demais para a S7; verificação: cada issue crítica fechada tem PR com teste, a suíte de risco/190 passa, e as demais estão no milestone da S7 **(feito em 03/12: a única crítica, #195, foi corrigida com teste no PR #212, junto com a #196; o resto foi para a Sprint 7 em #213, #214 e #215)**
 
 ## 7. Publicação e fechamento (sexta, 04/12)
 
