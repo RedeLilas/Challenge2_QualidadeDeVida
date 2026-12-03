@@ -107,6 +107,20 @@ As três passam a ter as 37 RAs. `Rede.ordenar` já traduz cada uma para a RA de
 
 **Alternativa:** manter o cartão e mostrar só as perguntas que mudam o resultado. Foi descartada pela equipe em 01/12: deixaria duas fontes de resposta e duas regras de privacidade para o mesmo tipo de dado.
 
+#### Medição pelo formulário (tarefa 3.4, 03/12/2026)
+
+`scripts/medir_s6_elegibilidade.py` monta cada um dos 20 perfis de `avaliacao/conjuntos/s4/elegibilidade.yaml` como respostas do formulário, com os rótulos de `web/dados.js`: moradia ("Preciso sair de casa com urgência para me proteger" ou "Moro em imóvel próprio em segurança"), deficiência, boletim de ocorrência, acompanhamento psicossocial e medida protetiva. Renda, idade e número de pessoas ficam numéricos, e o CadÚnico fica com o valor do caso, que a conversão já aceita. Morar no DF entra pela RA ("Ceilândia" ou "Moro fora do Distrito Federal"). Campo ausente vira "Prefiro não informar". As respostas passam por `Perfil.paraAvaliacaoBeneficios` e depois por `Beneficios.avaliar`, com o mesmo gabarito.
+
+| Medição | Acertos | Acurácia |
+|---|---|---|
+| Pelo formulário (`scripts/medir_s6_elegibilidade.py`) | 80/80 | 100% (meta ≥ 90%) |
+| Perfil já convertido (`scripts/medir_s4.py`, referência) | 80/80 | 100% |
+| Quebra de propósito: rótulo de moradia que a conversão não conhece | 66/80 | 82,5% |
+| Quebra de propósito: conversão sem a necessidade de moradia | 65/80 | 81,3% |
+| Quebra de propósito: conversão sem o boletim de ocorrência | 77/80 | 96,3% |
+
+As quebras ficam em `tests/test_medir_s6_elegibilidade.py`, junto com um teste que confere se os rótulos usados existem nas opções do formulário. A meta foi atingida, e a medição não bloqueia o merge das 4 perguntas.
+
 ### Privacidade das etapas novas
 Deficiência é dado de saúde, sensível pelo art. 5º, II, da LGPD. As etapas novas ficam no mesmo `localStorage` neutro do perfil, com "Prefiro não informar", e saem com "Apagar dados" e com a saída rápida. Nunca vão ao servidor nem ao LLM: `normalizarPerfilParaBeneficios` roda só no navegador, e o envio da conversa não leva o perfil. A tarefa 3.3 cobre isso com teste.
 
