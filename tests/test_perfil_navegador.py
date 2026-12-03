@@ -68,3 +68,42 @@ def test_sem_acesso_ao_armazenamento_o_alerta_de_190_e_o_aviso_aparecem(navegado
         assert not erros, erros
     finally:
         contexto.close()
+
+
+# --- Valor aproximado da renda (#217) -------------------------------------------------------------
+
+
+def _renda_salva(pagina):
+    return pagina.evaluate("Perfil.ler().renda")
+
+
+def test_valor_digitado_substitui_a_faixa_e_continua_depois_de_recarregar(navegador, endereco):
+    contexto, pagina = _abrir_perfil(navegador, endereco, bloquear=False)
+    try:
+        pagina.evaluate('abrirEtapaFormulario("renda")')
+        faixa = pagina.locator("#wizard-question-panel button.option", has_text="Até R$ 600 por mês")
+        faixa.click()
+        assert _renda_salva(pagina) == "Até R$ 600 por mês"
+
+        campo = pagina.get_by_label("valor aproximado")
+        campo.fill("1.5")  # ainda digitando: a faixa continua valendo
+        assert _renda_salva(pagina) == "Até R$ 600 por mês"
+        campo.fill("1.500")
+        assert _renda_salva(pagina) == "1500"
+        assert faixa.get_attribute("aria-pressed") == "false"
+        campo.fill("")  # apagou o valor: volta a faixa que estava marcada
+        assert _renda_salva(pagina) == "Até R$ 600 por mês"
+        assert faixa.get_attribute("aria-pressed") == "true"
+
+        campo.fill("300")
+        pagina.click("#wizard-next-btn")
+        assert _renda_salva(pagina) == "300"
+        pagina.reload()
+        pagina.evaluate('abrirEtapaFormulario("renda")')
+        assert pagina.get_by_label("valor aproximado").input_value() == "300"
+
+        faixa.click()  # marcar uma faixa apaga o valor digitado
+        assert _renda_salva(pagina) == "Até R$ 600 por mês"
+        assert pagina.get_by_label("valor aproximado").input_value() == ""
+    finally:
+        contexto.close()

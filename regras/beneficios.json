@@ -40,7 +40,8 @@
     "aviso_cadunico_sem_agressor": "O cálculo considera a renda da casa como ficará sem o agressor. Lembre-se de que o CadÚnico precisa ser atualizado no CRAS para refletir essa mudança na composição familiar.",
     "orientacao_cras": "Procure o CRAS mais próximo da sua Região Administrativa no DF.",
     "motivo_pessoas_invalido": "Informe um número válido de pessoas na casa (pelo menos 1) para calcular a renda por pessoa.",
-    "motivo_renda_nao_informada": "Informe a renda total aproximada da casa (sem o agressor) para avaliar o critério de renda."
+    "motivo_renda_nao_informada": "Informe a renda total aproximada da casa (sem o agressor) para avaliar o critério de renda.",
+    "motivo_faixa_de_renda": "Só com a faixa de renda marcada não dá para saber se a renda por pessoa fica dentro do limite. Digite o valor aproximado no formulário."
   },
   "regras": [
     {

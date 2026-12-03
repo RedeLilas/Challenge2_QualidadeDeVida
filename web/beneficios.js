@@ -186,8 +186,18 @@ var Beneficios = (function () {
     var pessoasValidas = pessoas !== null && pessoas >= 1 && Math.floor(pessoas) === pessoas;
     var perCapita = rendaValida && pessoasValidas ? renda / pessoas : null;
 
+    // Renda marcada por faixa: `renda` é o maior valor da faixa e `renda_minima`, o menor (#217).
+    // Com a renda exata, os dois são iguais.
+    var minima = lerNumero(entrada.renda_minima);
+    if (minima === null || minima < 0 || minima > renda) {
+      minima = renda;
+    }
+
     return {
       rendaTotal: rendaValida ? renda : null,
+      rendaMinima: rendaValida ? minima : null,
+      perCapitaMinima: perCapita === null ? null : minima / pessoas,
+      motivoFaixa: textosGerais.motivo_faixa_de_renda,
       numeroPessoas: pessoasValidas ? pessoas : null,
       rendaPerCapita: perCapita,
       rendaInformada: rendaInformada,
@@ -258,6 +268,18 @@ var Beneficios = (function () {
     }
 
     var limite = regra.requisitos.renda_per_capita_max;
+    if (infoRenda.rendaPerCapita > limite && infoRenda.perCapitaMinima <= limite) {
+      return {
+        id: regra.id,
+        status: "faltam_informacoes",
+        rotulo: rotulos.faltam_informacoes,
+        motivos: [infoRenda.motivoFaixa],
+        falta: [t.falta_renda],
+        onde_pedir: regra.onde_pedir,
+        fontes: fontes,
+        aviso: t.aviso
+      };
+    }
     if (infoRenda.rendaPerCapita > limite) {
       return {
         id: regra.id,
@@ -309,7 +331,8 @@ var Beneficios = (function () {
     var atendeDeficiencia = deficiencia === true;
     var publicoAtendido = atendeDeficiencia || atendeIdade;
     var publicoDescartado = deficiencia === false && idade !== null && idade < regra.requisitos.idade_minima;
-    var rendaAcima = infoRenda.rendaPerCapita !== null && infoRenda.rendaPerCapita > limiteRenda;
+    var rendaAcima = infoRenda.rendaPerCapita !== null && infoRenda.perCapitaMinima > limiteRenda;
+    var faixaCruzaLimite = !rendaAcima && infoRenda.rendaPerCapita > limiteRenda;
 
     if (publicoDescartado || rendaAcima) {
       var motivosNaoAplicavel = [];
@@ -331,15 +354,18 @@ var Beneficios = (function () {
       };
     }
 
-    if (!publicoAtendido || infoRenda.rendaPerCapita === null) {
+    if (!publicoAtendido || infoRenda.rendaPerCapita === null || faixaCruzaLimite) {
       var faltaInfo = [];
       var motivosFalta = [];
       if (!publicoAtendido) {
         faltaInfo.push(t.falta_idade_ou_deficiencia);
         motivosFalta.push(t.falta_idade_ou_deficiencia);
       }
-      if (!infoRenda.rendaValida) {
+      if (!infoRenda.rendaValida || faixaCruzaLimite) {
         faltaInfo.push(t.falta_renda);
+      }
+      if (faixaCruzaLimite) {
+        motivosFalta.push(infoRenda.motivoFaixa);
       }
       if (!infoRenda.pessoasValidas) {
         faltaInfo.push(t.falta_pessoas);
@@ -451,8 +477,12 @@ var Beneficios = (function () {
     // Os critérios da Portaria SMDF 49/2026, art. 2º, I são alternativos: renda total <= 2 SM já basta
     // sem o número de pessoas. Com renda total > 2 SM e pessoas desconhecidas, a per capita ainda pode
     // atender, então falta informar o número de pessoas.
-    var rendaAvaliavel = infoRenda.rendaPerCapita !== null || rendaFamiliarOk;
-    var rendaAcima = infoRenda.rendaPerCapita !== null && !rendaAtendida;
+    var rendaMinimaAtende =
+      infoRenda.rendaPerCapita !== null &&
+      (infoRenda.perCapitaMinima <= limitePerCapita || infoRenda.rendaMinima <= limiteFamiliar);
+    var faixaCruzaLimite = rendaMinimaAtende && !rendaAtendida;
+    var rendaAvaliavel = (infoRenda.rendaPerCapita !== null || rendaFamiliarOk) && !faixaCruzaLimite;
+    var rendaAcima = infoRenda.rendaPerCapita !== null && !rendaAtendida && !faixaCruzaLimite;
 
     // 1. Requisitos estruturais não atendidos -> "Não aplicável"
     if (moradiaDf === false || necessidadeMoradia === false || rendaAcima) {
@@ -511,8 +541,11 @@ var Beneficios = (function () {
         faltaInfo.push(t.falta_localizacao);
       }
       if (!rendaAvaliavel) {
-        if (!infoRenda.rendaValida) {
+        if (!infoRenda.rendaValida || faixaCruzaLimite) {
           faltaInfo.push(t.falta_renda);
+        }
+        if (faixaCruzaLimite) {
+          motivosInfo.push(infoRenda.motivoFaixa);
         }
         if (!infoRenda.pessoasValidas) {
           faltaInfo.push(t.falta_pessoas);

@@ -152,6 +152,10 @@ var DadosRedeLilas = (function () {
       pergunta: "Qual é a renda mensal total aproximada da sua casa (sem o agressor)?",
       ajuda: "Considere a soma dos ganhos da casa como ficará sem o agressor. Lembre-se de atualizar o CadÚnico no CRAS para refletir essa mudança.",
       motivo: "Os programas sociais calculam a renda familiar total ou por pessoa considerando a casa sem o agressor.",
+      campoValor: {
+        rotulo: "Se souber, digite o valor aproximado (opcional)",
+        ajuda: "Só números, como 650. Com o valor, a resposta sobre os benefícios fica mais certa. Se não souber, marque uma faixa abaixo.",
+      },
       opcoes: [
         "Sem renda no momento",
         "Até R$ 218 por mês",
