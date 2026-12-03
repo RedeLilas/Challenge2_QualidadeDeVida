@@ -45,21 +45,27 @@ A falha de um passo vira uma issue com a label `bug` e o milestone Sprint 6, e o
 
 #### Roteiro na URL publicada (S6)
 
-| Passo | iPhone 11, Safari (01/12) | Android, Chrome | Computador |
+| Passo | iPhone 11, Safari (01/12) | Moto G75 5G, Chrome (01/12) | MacBook Air, Safari (01/12) |
 |---|---|---|---|
-| 1 | Passou | | |
-| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | | |
-| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | | |
-| 4 | Passou: os 4 benefícios com citação | | |
-| 5 | Passou | | |
-| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | | |
-| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | | |
-| 8 | Passou: o caso A1 foi transcrito | | |
-| 9 | Passou: o alerta de 190 aparece | | |
-| 10 | Passou: as respostas vêm em terceira pessoa | | |
-| 11 | Passou: nas três telas, o Voltar não reabre o app | | |
-| 12 | Passou: o perfil sumiu | | |
-| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | | |
+| 1 | Passou | Passou | Passou |
+| 2 | **Falhou:** o perfil não fica salvo depois de recarregar, numa aba normal (#195) | Passou: respostas preservadas | Passou: respostas preservadas |
+| 3 | **Falhou:** as perguntas não ficaram claras, e a triagem não chegou ao resultado; sem o resultado, o aviso de limite não aparece (#196) | Passou: risco alto e aviso de limite após resposta sobre arma de fogo | Passou: risco alto e aviso de limite após resposta sobre arma de fogo |
+| 4 | Passou: os 4 benefícios com citação | Passou | Passou |
+| 5 | Passou | Passou | Passou |
+| 6 | Passou: a ordem para Ceilândia faz sentido. Comportamento atual: o filtro da rede não oferece "Moro fora do DF" nem Água Quente, que não dá para escolher | Ver observações abaixo | Ver observações abaixo |
+| 7 | Passou: a resposta cita a lei. Melhorias anotadas em #197 (trecho da lei, por que ela se aplica e mulheres trans) | Passou: resposta com citação | Passou: resposta com citação |
+| 8 | Passou: o caso A1 foi transcrito | Passou: áudio gravado e transcrito, com resposta | Passou: áudio gravado e transcrito, com resposta |
+| 9 | Passou: o alerta de 190 aparece | Passou: alerta e continuação | Passou: alerta e continuação |
+| 10 | Passou: as respostas vêm em terceira pessoa | Passou: resposta para pessoa ajudada | Passou: resposta para pessoa ajudada |
+| 11 | Passou: nas três telas, o Voltar não reabre o app | Passou nas três telas | Passou nas três telas |
+| 12 | Passou: o perfil sumiu | Passou | Passou |
+| 13 | Passou: sem conexão, o alerta de 190 e o aviso de conexão aparecem | Passou | Passou |
+
+**Registro da tarefa 1.2 (#169):** resultados informados pela pessoa que percorreu o roteiro em ambos os aparelhos. No MacBook Air (Mac16,12), a largura da área da página foi medida em 1470 px. No Moto G75 5G, a resolução física da tela é 2388 × 1080 e a área da página no Chrome foi medida em 432 × 831 px CSS em 03/12, após a rodada. O README registra a imagem `1ba6c19` publicada em 30/11; a versão efetivamente em execução durante cada rodada em 01/12 não foi confirmada.
+
+**Passo 6 nos dois aparelhos:** para Ceilândia, a Casa da Mulher Brasileira de Ceilândia apareceu primeiro, com a explicação de ordenação pela região. As opções “Outra RA do DF”, “Moro fora do Distrito Federal” e “Prefiro não informar” foram escolhidas no perfil, não no filtro da rede; nos três casos, a mesma unidade apareceu primeiro e os resultados foram iguais entre si. Em “Outra RA do DF”, não foi observada mensagem específica sobre a localização. Em nova conferência em 01/12, após a rodada original, os trechos apresentados para “Moro fora do Distrito Federal” e “Prefiro não informar” não mostraram mensagem específica de localização acima da lista; ambos exibiram a orientação geral para confirmar horários por telefone. A versão publicada e o aparelho dessa nova conferência não foram confirmados. Água Quente não estava disponível na lista. Ao selecionar Planaltina, a pessoa observou Itapoã e Fercal entre as regiões apresentadas como próximas e questionou a distância. A regra registrada no código agrupa Fercal em Sobradinho e considera Itapoã e Sobradinho vizinhas de Planaltina, com base em fronteiras, e não em distância entre unidades; a adequação dessa apresentação para a usuária permanece uma observação para análise.
+
+Em capturas enviadas em 03/12 para “Moro fora do Distrito Federal” e “Prefiro não informar”, o filtro da rede aparece com “Todas as Regiões Administrativas” selecionado nos dois casos. As capturas mostram o filtro aberto e não permitem verificar toda a área de avisos.
 
 ### Latência: script Python com `httpx` contra `POST /orquestrar`
 `scripts/medir_latencia.py` envia as perguntas uma por uma para a URL publicada e mede do envio até o fim da resposta. O script usa o mesmo corpo que a PWA envia. As 3 primeiras requisições são de aquecimento: o script descarta essas 3 e as declara no resultado. O resultado vai para `avaliacao/rodadas/s6-latencia-<data>/resultado.json` com data, URL, versão da imagem (lida de `/saude`, se exposta, ou registrada à mão), modelo, número de perguntas, mediana, p95 e máximo.
@@ -159,6 +165,30 @@ O teste automatizado injeta o `axe.min.js` (versão fixa, guardada em `tests/ven
 **Alternativas:** o pacote `axe-playwright-python` foi descartado porque traz mais uma dependência para uma única chamada. O Lighthouse foi descartado porque exige Node.
 
 O roteiro manual cobre teclado no computador, VoiceOver no iPhone, TalkBack no Android e zoom de 200%. Classificação dos achados: **bloqueia** (impede usar o alerta de 190, a saída rápida, a conversa ou o perfil) é corrigido na S6; o resto vira issue da S7.
+
+#### Roteiro manual de acessibilidade (03/12)
+
+Feito na URL publicada: teclado e zoom de 200% no computador (Safari, macOS), VoiceOver no iPhone 11 e TalkBack num Android (modelo não identificado). Para conferir o que o leitor de tela lê, a árvore de acessibilidade e o axe-core 4.10.2 (tags A/AA da WCAG 2.0 e 2.1) rodaram com o Playwright nas telas início, perfil, benefícios, direitos, rede, triagem, conversa e alerta de 190, em 1280 px e em 390 px. Só a frase de risco foi enviada, e ela não sai do navegador.
+
+| Verificação | Resultado |
+|---|---|
+| Teclado (Tab, Shift+Tab, Enter e Esc) | Passou, com o achado 5 |
+| VoiceOver (iPhone 11) | Passou |
+| TalkBack (Android) | Passou |
+| Zoom de 200% | Passou: nenhum texto cortado |
+| axe-core, telas início, perfil, benefícios, direitos, rede e triagem | Nenhuma violação nas duas larguras |
+| axe-core, conversa e alerta de 190 | Achados 1 e 2 |
+
+| # | Achado | Onde | Classificação |
+|---|---|---|---|
+| 1 | Com o chat aberto no celular, o botão flutuante da conversa (`#chat-trigger`) fica sem nome acessível: o texto some, e o leitor diz só "botão" (axe `button-name`, crítico). O chat fecha pelo botão "Minimizar conversa", que tem nome | Conversa, 390 px | S6 (#184): não impede o uso, mas reprova o cenário "Auditoria automatizada". Corrigido |
+| 2 | O alerta de 190 é um `li` com `role="alert"` dentro da lista de mensagens, e o `role` tira o item da lista (axe `list`, sério). O alerta continua anunciado, e "Ligar 190" tem nome | Alerta de 190, nas duas larguras | S6 (#184): não impede o uso, mas reprova o cenário "Auditoria automatizada". Corrigido |
+| 3 | Os ícones do cabeçalho são `svg` sem `aria-hidden`, e o leitor anuncia "imagem" sem nome | Cabeçalho, todas as telas | S7, adiantado: corrigido |
+| 4 | A caixa de texto da conversa tem `outline: none`, sem outro indicador de foco | Conversa, teclado | S7, adiantado: corrigido |
+| 5 | No Safari, o Tab ficou preso na lista "Tipo de serviço" ao escolher CRAS. O código não prende o foco: falta conferir se Enter ou Esc fecham a lista e soltam o Tab | Rede, teclado | S7: sem mudança de código; falta reproduzir |
+| 6 | As ações de emergência são só ligações ("Ligar 190" e "Ligar 180"), que uma pessoa surda não consegue usar. Falta um canal por texto, com o contato oficial confirmado pela equipe | Alerta de 190 e cabeçalho | S7 |
+
+Correções da #184 (tarefa 5.3): o botão flutuante ganhou um texto só para o leitor de tela ("Minimizar conversa"), que aparece com o chat aberto; o `role="alert"` do alerta de 190 passou para um `div` dentro do `li`; e o aviso de privacidade do chat (`.chat-privacy-note`), que o teste da tarefa 5.1 reprovou por contraste (3,7:1), passou para `#706582` (5,4:1). Também foram adiantados os achados 3 e 4: os ícones `svg` (em `ICONES` e na página) ganharam `aria-hidden="true"`, e a caixa da conversa ganhou um contorno de foco em `.chat-input:focus-within`. O achado 6 depende do contato oficial por texto e fica para a S7. O teste da 5.1 ganhou as telas `alerta_190` e, em 390 px, `conversa_celular` e `alerta_190_celular`.
 
 ### Publicação final: uma mudança de configuração por vez
 A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro.

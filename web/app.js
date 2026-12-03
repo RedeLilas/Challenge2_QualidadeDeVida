@@ -54,6 +54,12 @@ const ICONES = {
   info: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>',
 };
 
+// Os ícones são decorativos: o texto ou o aria-label do botão já dizem o que ele faz.
+// Sem aria-hidden, o leitor de tela anuncia "imagem" sem nome.
+for (const nome of Object.keys(ICONES)) {
+  ICONES[nome] = ICONES[nome].replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
+}
+
 function aplicarIcones(raiz = document) {
   raiz.querySelectorAll("[data-icon]").forEach((el) => {
     const nome = el.getAttribute("data-icon");
@@ -1363,7 +1369,9 @@ function mostrarLinha190(textoAlerta) {
   alternarChat(true);
   const item = document.createElement("li");
   item.className = "msg msg--alerta msg--linha-190 msg--nova";
-  item.setAttribute("role", "alert");
+  // O role="alert" fica num div dentro do li: no próprio li, ele tiraria o item da lista.
+  const aviso = document.createElement("div");
+  aviso.setAttribute("role", "alert");
 
   const titulo = document.createElement("p");
   titulo.className = "alerta__titulo";
@@ -1379,7 +1387,8 @@ function mostrarLinha190(textoAlerta) {
   ligar180.href = "tel:180";
   ligar180.textContent = "Ligar 180 (gratuito, 24 horas)";
 
-  item.append(titulo, ligar190, ligar180);
+  aviso.append(titulo, ligar190, ligar180);
+  item.append(aviso);
   lista.append(item);
   irParaOFim();
 }
@@ -1389,7 +1398,10 @@ function mostrarAlerta(opcoes = {}) {
   alternarChat(true);
   const item = document.createElement("li");
   item.className = "msg msg--alerta msg--nova";
-  item.setAttribute("role", "alert");
+  // O role="alert" fica num div dentro do li: no próprio li, ele tiraria o item da lista.
+  const aviso = document.createElement("div");
+  aviso.setAttribute("role", "alert");
+  item.append(aviso);
 
   const titulo = document.createElement("p");
   titulo.className = "alerta__titulo";
@@ -1408,7 +1420,7 @@ function mostrarAlerta(opcoes = {}) {
   ligar180.href = "tel:180";
   ligar180.textContent = "Ligar 180 para conversar com alguém (gratuito, 24 horas)";
 
-  item.append(titulo, ligar190, outra, ligar180);
+  aviso.append(titulo, ligar190, outra, ligar180);
 
   if (opcoes.comContinuar && textoAguardandoAlerta) {
     const btnContinuar = document.createElement("button");
@@ -1425,7 +1437,7 @@ function mostrarAlerta(opcoes = {}) {
       await enviar(pendente, { alertaVisto: true });
       botaoEnviar.disabled = false;
     });
-    item.append(btnContinuar);
+    aviso.append(btnContinuar);
   }
 
   lista.append(item);
