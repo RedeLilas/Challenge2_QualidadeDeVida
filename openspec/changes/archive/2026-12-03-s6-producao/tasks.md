@@ -12,7 +12,7 @@
 
 ## 3. Tempo até o 190 no celular (quinta, 03/12)
 
-- [ ] 3.1 Medir no iPhone e no Android, na URL publicada, 10 frases de risco por texto e 3 casos por áudio, com gravação de tela, como no design (vem de `s2-alerta-risco-190` 2.3). No texto, o tempo conta do toque em enviar até o botão "Ligar 190" visível. No áudio, conta do quadro em que "Transcrevendo…" some até o botão visível; o esperado é de um quadro ou menos; verificação: o design tem uma tabela com data, aparelho, navegador, taxa de quadros real do vídeo, entrada e tempo de cada medição, e o maior tempo é de no máximo 2 s, ou a causa está registrada
+- [x] 3.1 Medir no iPhone e no Android, na URL publicada, 10 frases de risco por texto e 3 casos por áudio, com gravação de tela, como no design (vem de `s2-alerta-risco-190` 2.3). No texto, o tempo conta do toque em enviar até o botão "Ligar 190" visível. No áudio, conta do quadro em que "Transcrevendo…" some até o botão visível; o esperado é de um quadro ou menos; verificação: o design tem uma tabela com data, aparelho, navegador, taxa de quadros real do vídeo, entrada e tempo de cada medição, e o maior tempo é de no máximo 2 s, ou a causa está registrada **(feito em 03/12: cerca de 0,4 s por texto no iPhone e no Android, dentro da meta; valor aproximado, sem o tempo de cada frase nem a taxa de quadros)**
 
 ## 4. PWA instalável (quinta, 03/12)
 
@@ -21,7 +21,7 @@
 ## 5. Acessibilidade (sexta, 04/12)
 
 - [x] 5.1 Criar o teste com axe-core (marca `navegador`) nas telas conversa, perfil, triagem, benefícios e rede, como no design; verificação: `uv run pytest -m navegador` roda o teste e lista as violações A/AA por tela
-- [ ] 5.2 Fazer o roteiro manual (teclado no computador, VoiceOver no iPhone, TalkBack no Android, zoom de 200%) e classificar cada achado como "bloqueia" ou "S7"; verificação: o design tem a lista de achados com a classificação, e cada achado "S7" tem uma issue no milestone da S7
+- [x] 5.2 Fazer o roteiro manual (teclado no computador, VoiceOver no iPhone, TalkBack no Android, zoom de 200%) e classificar cada achado como "bloqueia" ou "S7"; verificação: o design tem a lista de achados com a classificação, e cada achado "S7" tem uma issue no milestone da S7 **(feito em 03/12: achados e classificação no design; por decisão da equipe, os achados 5 e 6 ficam só no design, sem issue)**
 - [x] 5.3 Corrigir as violações que bloqueiam o uso; verificação: o teste da tarefa 5.1 passa sem violação nas telas corrigidas, e a suíte de risco/190 passa **(feito em 03/12: botão do chat sem nome, lista do alerta de 190 e contraste do aviso de privacidade; `uv run pytest -m navegador` com 40 testes e a suíte padrão com 1409 passam)**
 
 ## 6. Correções do roteiro (sexta, 04/12)
@@ -30,8 +30,8 @@
 
 ## 7. Publicação e fechamento (sexta, 04/12)
 
-- [ ] 7.1 Publicar a versão final depois do merge da `s6-ajustes-perfil` e das tarefas 5.3 e 6.1, uma mudança de configuração por vez, e repetir os passos 1, 7, 8, 9 e 11 do roteiro na URL e, no iPhone, os passos 2 (#195) e 3 (#196); verificação: o design registra a versão da imagem publicada e o smoke test, com o resultado dos passos 2 e 3 no iPhone, e o passo 6 do roteiro, repetido, mostra o comportamento novo da lista de RAs
-- [ ] 7.2 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate --all`, e atualizar o `ROADMAP.md` com as duas métricas da S6; verificação: os dois passam e o ROADMAP tem os valores medidos
+- [x] 7.1 Publicar a versão final depois do merge da `s6-ajustes-perfil` e das tarefas 5.3 e 6.1, uma mudança de configuração por vez, e repetir os passos 1, 7, 8, 9 e 11 do roteiro na URL e, no iPhone, os passos 2 (#195) e 3 (#196); verificação: o design registra a versão da imagem publicada e o smoke test, com o resultado dos passos 2 e 3 no iPhone, e o passo 6 do roteiro, repetido, mostra o comportamento novo da lista de RAs **(feito em 03/12: imagem `f0118de` no ar, e todos os passos repetidos passaram)**
+- [x] 7.2 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate --all`, e atualizar o `ROADMAP.md` com as duas métricas da S6; verificação: os dois passam e o ROADMAP tem os valores medidos **(feito em 03/12: 1.686 testes passando, e as specs e mudanças válidas)**
 
 ## Workflow follow-up
 

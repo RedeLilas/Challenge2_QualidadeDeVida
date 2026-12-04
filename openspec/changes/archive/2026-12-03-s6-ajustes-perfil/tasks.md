@@ -21,7 +21,7 @@
 
 ## 4. Fechamento (sexta, 04/12)
 
-- [ ] 4.1 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate s6-ajustes-perfil`, e entregar para a publicação final da `s6-producao` (tarefa 7.1); verificação: os dois passam, e o passo 6 do roteiro na URL publicada mostra os avisos novos
+- [x] 4.1 Rodar a suíte inteira (`uv run pytest -m ""`), incluindo a de risco/190, e `openspec validate s6-ajustes-perfil`, e entregar para a publicação final da `s6-producao` (tarefa 7.1); verificação: os dois passam, e o passo 6 do roteiro na URL publicada mostra os avisos novos **(feito em 03/12: 1.686 testes passando, mudança válida e avisos conferidos na URL, com a imagem `f0118de`)**
 
 ## Workflow follow-up
 
