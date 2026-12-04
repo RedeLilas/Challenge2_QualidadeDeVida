@@ -127,15 +127,17 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 **Nunca cortar:** alerta de 190, saída rápida, ausência de histórico e citação de fontes. Se o áudio entrar, entra sem guardar o arquivo e sem nada nos logs.
 **Cabe na semana?** O áudio cabe na terça se a equipe dividir as frentes (servidor, navegador, casos e medição). O deploy na quinta cabe só se a aprovação de gasto e a conta estiverem prontas antes; sem isso, a publicação vai para a S6 (item 5).
 
-### S6: Integração completa (ter 01, qui 03, sex 04/12)
+### S6: Integração completa (ter 01, qui 03, sex 04/12) ✅
 
 **Entregável do curso:** aplicação funcional.
 **Pronto quando:** **tempo até o 190 ≤ 2 s** e **95% das respostas em até 10 s** no ambiente publicado.
 
 | Mudança (proposta na terça, 01/12) | Status |
 | :--- | :--- |
-| `s6-producao`: roteiro ponta a ponta na URL publicada (iPhone, Android e computador), medição de latência (p95), medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição), PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, correções críticas e publicação final | Proposta em 01/12 (0/12) |
-| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 37 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Proposta em 01/12 (6/10) |
+| `s6-producao`: roteiro ponta a ponta na URL publicada (iPhone, Android e computador), medição de latência (p95), medição no celular do tempo até o alerta de 190 (≤ 2 s; vem de `s2-alerta-risco-190` 2.3, e no áudio conta a partir da chegada da transcrição), PWA instalável com nome e ícone discretos, auditoria WCAG 2.1 AA, correções críticas e publicação final | Arquivada em 03/12 (12/12) |
+| `s6-ajustes-perfil`: bolinha do cabeçalho do chat, CEP fora do formulário e da tela de rede, as 37 RAs no formulário e no filtro com avisos para "fora do DF" e "sem RA", e as 4 perguntas de benefícios levadas ao formulário | Arquivada em 03/12 (11/11) |
+
+**Resultado:** as duas metas foram atingidas. O alerta de 190 aparece em cerca de 0,4 s por texto no iPhone e no Android (03/12, valor aproximado). O p95 das respostas é de 4,31 s, com a exibição na tela (01/12, imagem `1ba6c19`, anterior à versão final). Versão final publicada em 03/12: imagem `f0118de`.
 
 **Ordem de corte da S6:**
 1. Correções WCAG que não bloqueiam o uso (vão para a S7)
@@ -166,8 +168,8 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | Fidelidade às fontes | 100% citadas; ≤ 5% sem suporte | S3 |
 | Acurácia de elegibilidade | ≥ 90% | S4 |
 | Sensibilidade para risco alto | 100% (nenhum falso negativo) | S2 (190), S4 (triagem) |
-| Tempo até o 190 | ≤ 2 s | S6 |
-| Tempo de resposta | p95 ≤ 10 s | S6 |
+| Tempo até o 190 | ≤ 2 s | S6: cerca de 0,4 s (03/12) |
+| Tempo de resposta | p95 ≤ 10 s | S6: 4,31 s (01/12) |
 | Usabilidade (SUS com colegas) | ≥ 70 | S7 |
 
 ## Ordem de corte se atrasar

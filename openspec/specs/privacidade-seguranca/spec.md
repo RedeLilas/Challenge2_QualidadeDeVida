@@ -6,7 +6,7 @@ Proteger a usuária diante de um agressor que pode ter acesso ao celular e trata
 ## Requirements
 
 ### Requirement: Perfil opcional e mínimo
-O sistema SHALL oferecer um formulário de perfil com apenas: Região Administrativa ou CEP, renda total aproximada da casa, número de pessoas da casa, inscrição no CadÚnico, vínculo com o INSS, número de filhos, existência de medida protetiva, idade e estado civil. O perfil MUST NOT pedir nome, CPF ou documento, e MUST ficar armazenado apenas no aparelho.
+O sistema SHALL oferecer um formulário de perfil com apenas: Região Administrativa, situação de moradia, renda total aproximada da casa, número de pessoas da casa, inscrição no CadÚnico, vínculo com o INSS, número de filhos, existência de medida protetiva, registro de boletim de ocorrência, deficiência da usuária ou de dependente, acompanhamento psicossocial na rede, idade e estado civil. O perfil MUST NOT pedir nome, CPF, documento, endereço ou CEP, e MUST ficar armazenado apenas no aparelho. As etapas de boletim de ocorrência, deficiência e acompanhamento psicossocial MUST NOT ser exigidas para abrir Benefícios e Onde buscar ajuda.
 
 #### Scenario: Uso sem perfil
 - **WHEN** a usuária nunca preenche o perfil
@@ -23,6 +23,14 @@ O sistema SHALL oferecer um formulário de perfil com apenas: Região Administra
 #### Scenario: Prefiro não informar
 - **WHEN** a usuária marca "prefiro não informar" em um campo
 - **THEN** o formulário é aceito como preenchido, e nenhum valor é inventado para esse campo
+
+#### Scenario: Perfil salvo antes das novas etapas
+- **WHEN** o perfil salvo no aparelho não tem as etapas de boletim de ocorrência, deficiência e acompanhamento psicossocial
+- **THEN** Benefícios e Onde buscar ajuda abrem sem pedir o formulário de novo, e essas etapas são tratadas como não informadas
+
+#### Scenario: Novas etapas apagadas com o perfil
+- **WHEN** a usuária toca em "Apagar dados" ou na saída rápida
+- **THEN** as respostas de boletim de ocorrência, deficiência e acompanhamento psicossocial são apagadas junto com o resto do perfil
 
 ### Requirement: Saída rápida
 O sistema SHALL exibir em todas as telas um botão de saída rápida que, com um toque, substitui a página por um site neutro e apaga a conversa em andamento e o perfil guardado.

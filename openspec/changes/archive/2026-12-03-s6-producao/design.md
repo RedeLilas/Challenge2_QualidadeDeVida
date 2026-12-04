@@ -73,8 +73,8 @@ Uma falha é crítica quando afeta o alerta de 190, a saída rápida, a conversa
 
 | Achado | Passo | Classificação | Destino |
 |---|---|---|---|
-| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Aviso incluído no PR #212, causa não confirmada: o erro não foi reproduzido. O formulário avisa quando o navegador não deixa guardar as respostas. Falta conferir no iPhone (tarefa 7.1). Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
-| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Instruções mais claras no mesmo PR, com `tests/test_triagem_navegador.py`. Falta conferir no iPhone (tarefa 7.1) |
+| #195: o perfil não fica salvo depois de recarregar (iPhone) | 2 | Crítica (perfil) | Aviso incluído no PR #212, causa não confirmada: o erro não foi reproduzido. O formulário avisa quando o navegador não deixa guardar as respostas. Conferido no iPhone em 03/12: o perfil continua salvo (tarefa 7.1). Testes em `tests/test_perfil.py` e `tests/test_perfil_navegador.py` |
+| #196: a triagem não chega ao resultado com o aviso de limite (iPhone) | 3 | Não crítica (triagem) | Instruções mais claras no mesmo PR, com `tests/test_triagem_navegador.py`. Conferido no iPhone em 03/12: a triagem chega ao resultado com o aviso de limite (tarefa 7.1) |
 | #197, item 1: trecho da lei nas citações | 7 | Melhoria | Feita no PR #212 ("Ver o que a lei diz") |
 | #197, item 2: explicar por que a lei se aplica | 7 | Melhoria | Sprint 7, #213 |
 | #197, item 3: mulheres trans e jurisprudência do STJ | 7 | Decisão da equipe | Sprint 7, #214 |
@@ -162,6 +162,26 @@ As gravações ficam só no aparelho de quem mediu e são apagadas depois. Só o
 
 **Alternativa:** cronômetro manual. Foi descartado porque o erro humano (~200 ms) é grande perto da meta de 2 s.
 
+#### Resultado da medição do 190 (03/12): meta atingida, com valores aproximados
+
+| Aparelho | Texto (meta: até 2 s) | Áudio |
+|---|---|---|
+| iPhone | cerca de 0,4 s | alerta logo depois da transcrição |
+| Android | cerca de 0,4 s | alerta logo depois da transcrição |
+
+Os valores foram informados pela equipe. **Limite:** não há registro do tempo de cada frase, da taxa de quadros do vídeo, do modelo dos aparelhos nem do navegador. Por isso, a tabela detalhada pedida na tarefa 3.1 não existe, e o relatório deve tratar 0,4 s como valor aproximado. O resultado do áudio é o da #180.
+
+**Referência por simulação** (Chromium em tela de celular, na URL publicada com a imagem `f0118de`, 10 frases por situação, do clique em enviar até o botão "Ligar 190" visível):
+
+| Situação | Mediana | Máximo |
+|---|---:|---:|
+| CPU 4× mais lenta | 26 ms | 34 ms |
+| CPU 6× mais lenta e internet lenta (400 ms de latência) | 29 ms | 49 ms |
+| Regras de risco sem carregar (o alerta vem do servidor), CPU 4× mais lenta | 275 ms | 282 ms |
+| Regras sem carregar, CPU 6× mais lenta e internet lenta | 683 ms | 710 ms |
+
+A simulação não substitui a medição nos aparelhos.
+
 ### PWA instalável: nome, ícone e cor
 Instalação feita em 01/12 na URL publicada (tarefa 4.1):
 
@@ -209,6 +229,32 @@ Correções da #184 (tarefa 5.3): o botão flutuante ganhou um texto só para o 
 
 ### Publicação final: uma mudança de configuração por vez
 A publicação final só acontece depois do merge da `s6-ajustes-perfil` e das correções críticas, seguindo o que o README descreve (decisão de 25/11). O smoke test repete os passos 1, 7, 8, 9 e 11 do roteiro e, no iPhone, os passos 2 (#195) e 3 (#196).
+
+#### Publicação final (tarefa 7.1, 03/12)
+
+**Versão no ar:** imagem `f0118de` (`interface-v31`), publicada às 21:07 (horário de Brasília). A troca levou 1 min 36 s, e `/saude` respondeu o tempo todo. Antes dela, às 20:31, foi publicada a `3e45399`. Na conferência dessa versão, frases como "ele me ameaçou de morte" e "estou em perigo agora" não mostravam o alerta de 190. O PR #219 corrigiu isso, e a `f0118de` inclui a correção. Rollback: imagem `3e45399`.
+
+**Smoke test na `f0118de`**, num Chromium com tela de celular e dados fictícios, menos onde indicado:
+
+| Passo | Resultado |
+|---|---|
+| 1. Abrir a conversa | Passou |
+| 2. Perfil salvo depois de recarregar (#195) | Passou no iPhone, conferido pela equipe |
+| 3. Triagem até o resultado com o aviso de limite (#196) | Passou no iPhone, conferido pela equipe |
+| 6. Avisos da rede | Passou: ver a tabela abaixo |
+| 7. Pergunta jurídica | Passou. A primeira depois da troca levou 14,3 s, e as 5 seguintes, cerca de 2 s |
+| 8. Áudio (caso A1) | Passou: "Ele pode tirar meus filhos de mim?", em 9,7 s |
+| 9. Frase de risco e "Continuar" | Passou: nenhum texto saiu do aparelho antes do toque em "Continuar" |
+| 11. Saída rápida em três telas | Passou: o perfil foi apagado, e o Voltar não reabriu o app |
+
+| Passo 6: opção no perfil | Aviso na tela de rede |
+|---|---|
+| Ceilândia | 8 unidades de Ceilândia no topo, depois as das RAs vizinhas |
+| "Outra RA do DF" (valor antigo) e "Prefiro não informar" | Pede para escolher a RA; os plantões 24 horas vêm primeiro |
+| "Moro fora do Distrito Federal" | Diz que a lista é só do DF e indica o Ligue 180 |
+| Água Quente | Diz que não há unidade lá; as de Recanto das Emas e das RAs próximas vêm primeiro |
+
+A causa da #195 não foi confirmada: o erro não voltou a acontecer. Antes de uma apresentação, vale fazer uma pergunta para aquecer o servidor.
 
 ### Ordem de corte da S6
 A mesma ordem do ROADMAP, que vale para as duas mudanças da semana:
