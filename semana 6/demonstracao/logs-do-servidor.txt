@@ -1,0 +1,16 @@
+===== Servidor normal (passos 1 a 7) =====
+2026-12-04 15:39:23,167 INFO rede_lilas.http POST /transcrever 200 1215ms
+2026-12-04 15:39:28,037 INFO rede_lilas.orquestrador roteamento decidido_por=regra agente=juridico
+2026-12-04 15:39:28,981 INFO httpx2 HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 15:39:30,116 INFO rede_lilas.http POST /orquestrar 200 2086ms
+2026-12-04 15:39:50,307 INFO rede_lilas.orquestrador roteamento decidido_por=regra agente=beneficios
+2026-12-04 15:39:50,307 INFO rede_lilas.http POST /orquestrar 200 1ms
+2026-12-04 15:40:07,327 INFO rede_lilas.orquestrador roteamento decidido_por=regra agente=rede
+2026-12-04 15:40:07,327 INFO rede_lilas.http POST /orquestrar 200 1ms
+2026-12-04 15:40:25,512 INFO httpx2 HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-12-04 15:40:26,129 INFO rede_lilas.orquestrador roteamento decidido_por=llm agente=triagem
+2026-12-04 15:40:26,129 INFO rede_lilas.http POST /orquestrar 200 1474ms
+
+===== Servidor sem acesso ao LLM (passo 8) =====
+2026-12-04 15:40:52,975 INFO rede_lilas.orquestrador roteamento decidido_por=regra agente=juridico
+2026-12-04 15:40:53,067 INFO rede_lilas.http POST /orquestrar 503 98ms
