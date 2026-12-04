@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa da Rede Lilás</title>
+<!--
+  Mapa navegável da arquitetura da Rede Lilás. Um arquivo só, sem bibliotecas: abre sem internet.
+  O conteúdo fica em FAIXAS, CARTOES, LIGACOES, FLUXOS e DECISOES. A posição é calculada: para mudar um
+  cartão de lugar, troque a faixa (f) ou a coluna (c).
+-->
+<style>
+:root{--fundo:#f3effb;--faixa:#fff;--tinta:#231f2e;--suave:#5a5568;--linha:#d5c4f0;--lilas:#6943a6;--escuro:#3a2463;
+  --claro:#e8def8;--rosa:#be123c;--verde:#0f766e;--fonte:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:grid;grid-template-columns:264px 1fr;overflow:hidden;background:var(--fundo);color:var(--tinta);font:15px/1.5 var(--fonte)}
+[hidden]{display:none!important}button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p,ul{margin:0}:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+
+/* Menu */
+#menu{display:flex;flex-direction:column;gap:20px;min-height:0;overflow:auto;padding:20px 14px;background:var(--escuro);color:#fff}
+.marca{display:flex;align-items:center;gap:12px;padding:0 8px}.marca svg{width:44px;flex:none}
+.marca h1{font-size:19px;line-height:1.2}.marca p{font-size:13px;color:var(--linha)}
+#menu h2{padding:0 8px 6px;font-size:13px;font-weight:600;color:var(--linha)}
+#menu .item{display:block;width:100%;padding:6px 8px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px;line-height:1.35}
+#menu .item:hover{background:#ffffff1f}#menu .item[aria-current=true]{background:#fff;color:var(--escuro);font-weight:600}
+.zoom{display:flex;gap:6px;padding:0 8px}.zoom button{min-width:38px;height:36px;padding:0 10px;border:1px solid #ffffff73;border-radius:8px;background:none;font-size:14px}
+.zoom button:hover{background:#ffffff1f}.credito{padding:0 8px;font-size:12px;line-height:1.45;color:var(--linha)}
+#abrir-menu{display:none}
+
+/* Mapa */
+#palco{position:relative;min-width:0;overflow:hidden}
+#visor{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#visor.arrastando{cursor:grabbing}#mundo{position:absolute;left:0;top:0;transform-origin:0 0}
+#linhas{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.faixa{position:absolute;border-radius:24px;background:var(--faixa)}.faixa.fora{background:none;border:2px dashed #b9a3de}
+.nome{position:absolute;width:210px}.nome h2{font-size:25px;line-height:1.15;letter-spacing:-.01em}.nome p{margin-top:6px;font-size:14px;line-height:1.4;color:var(--suave)}
+.cartao{position:absolute;display:flex;flex-direction:column;gap:6px;padding:15px 16px;border:1.5px solid var(--linha);border-radius:14px;
+  background:#fff;text-align:left;transition:opacity .2s}
+.cartao:hover{border-color:var(--lilas)}.cartao b{font-size:17px;line-height:1.25}.cartao span{font-size:14px;line-height:1.42}
+.cartao i{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:8px;text-align:center;font-style:normal;font-weight:700;line-height:1.05}
+.pessoa{background:var(--claro);border-color:var(--claro)}.agente{background:var(--lilas);border-color:var(--lilas);color:#fff}
+.seguranca{background:var(--rosa);border-color:var(--rosa);color:#fff}.dado{background:#e3f3f0;border-color:#a9d5ce}
+.externo{background:var(--fundo);border:2px dashed var(--suave)}
+.cartao.escolhido{outline:5px solid #f59e0b;outline-offset:2px}.cartao.apagado{opacity:.2}
+.longe .cartao>b,.longe .cartao>span{visibility:hidden}.longe .cartao i{display:flex}
+.longe .nome{width:244px}.longe .nome h2{font-size:34px;line-height:1.08}.longe .nome p{display:none}
+.lig{fill:none;stroke:#a99bc4;stroke-width:2}.lig.fluxo{stroke:var(--lilas);stroke-width:3.5}.lig.dados{stroke:var(--verde);stroke-dasharray:7 6}
+.lig.acesa{stroke:#d97706;stroke-width:5;stroke-dasharray:none}.lig.apagado{opacity:.13}
+.rotulo{position:absolute;transform:translate(-50%,-50%);padding:2px 9px;border-radius:7px;background:#fde9c4;color:#4a2c05;font-size:14px;line-height:1.35;white-space:nowrap;pointer-events:none}
+.longe .rotulo{visibility:hidden}
+
+/* Ficha, legenda e fluxo guiado */
+#ficha{position:absolute;inset:0 0 0 auto;z-index:3;width:min(400px,100%);overflow:auto;overscroll-behavior:contain;padding:20px 24px 32px;background:#fff;box-shadow:-10px 0 30px #30204f26}
+#ficha .fechar{float:right;width:38px;height:38px;margin:-4px -8px 0 8px;border:0;border-radius:50%;background:var(--fundo);font-size:20px;line-height:1}
+#ficha .onde{font-size:13px;color:var(--suave)}#ficha h2{margin:2px 0 10px;font-size:24px;line-height:1.2}
+#ficha h3{margin:20px 0 6px;font-size:15px;color:var(--lilas)}#ficha ul{padding-left:18px}#ficha li{margin:4px 0}
+#ficha .ir{display:block;width:100%;margin:6px 0;padding:8px 12px;border:0;border-radius:10px;background:var(--fundo);text-align:left}
+#ficha .ir:hover{background:var(--claro)}#ficha .ir small{display:block;font-size:13px;color:var(--suave)}
+#ficha a{display:block;margin:5px 0;font:13px/1.5 var(--mono);color:var(--lilas);overflow-wrap:anywhere}
+#guia{position:absolute;z-index:2;left:20px;bottom:20px;width:min(680px,calc(100% - 40px));padding:16px 20px;border-radius:16px;background:#fff;box-shadow:0 10px 34px #30204f40}
+#guia .topo{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--suave)}#guia p{margin:6px 0 14px;font-size:17px;line-height:1.45}
+#guia .acoes{display:flex;gap:8px}#guia .acoes button{height:40px;padding:0 16px;border:1.5px solid var(--linha);border-radius:10px;background:#fff;font-weight:600}
+#guia .acoes .seguir{background:var(--lilas);border-color:var(--lilas);color:#fff}#guia .acoes button:disabled{opacity:.4;cursor:default}#guia .sair{margin-left:auto}
+#legenda{position:absolute;display:grid;grid-template-columns:repeat(3,44px auto);gap:14px 16px;white-space:nowrap;align-content:center;align-items:center;font-size:23px;line-height:1.2}
+#legenda .cor{height:26px;padding:0;border-radius:5px;border-width:1.5px;border-style:solid}#legenda .externo{border-style:dashed}#legenda svg{width:44px;height:10px}
+
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  #abrir-menu{display:block;padding:12px 16px;border:0;background:var(--escuro);color:#fff;text-align:left;font-weight:600}
+  #menu{position:fixed;inset:0 20% 0 0;z-index:5;visibility:hidden;transform:translateX(-100%);transition:transform .2s,visibility .2s}#menu.aberto{visibility:visible;transform:none}
+  #ficha{inset:auto 0 0;width:100%;height:62%;border-radius:18px 18px 0 0}#guia{left:10px;bottom:10px;width:calc(100% - 20px);padding:14px 16px}#guia p{font-size:15px}
+  #guia .acoes button{padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<button id="abrir-menu" type="button" aria-expanded="false" aria-controls="menu">☰ Mapa da Rede Lilás</button>
+<nav id="menu" aria-label="Navegação do mapa">
+  <div class="marca">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#8b63ce"/><path d="M20 9.5c5.8 2.2 8.7 5.2 8.7 10.6 0 6.1-4.1 9.6-8.7 11.4-4.6-1.8-8.7-5.3-8.7-11.4 0-5.4 2.9-8.4 8.7-10.6Z" fill="#ffffff38"/><path d="M20 14.5c2.5-2.6 6.2-1.7 6.2 1.8 0 3.4-3.7 5.8-6.2 7.8-2.5-2-6.2-4.4-6.2-7.8 0-3.5 3.7-4.4 6.2-1.8Z" fill="#fff"/></svg>
+    <div><h1>Mapa da Rede Lilás</h1><p>Arquitetura da aplicação</p></div>
+  </div>
+  <div><h2>Fluxos guiados</h2><div id="lista-fluxos"></div></div>
+  <div><h2>Partes do sistema</h2><div id="lista-faixas"></div></div>
+  <div><button class="item" id="ver-decisoes" type="button">Decisões de arquitetura</button></div>
+  <div class="zoom"><button type="button" id="menos" aria-label="Afastar">−</button><button type="button" id="mais" aria-label="Aproximar">+</button><button type="button" id="tudo">Ver tudo</button></div>
+  <p class="credito">Arraste para mover, role para aproximar e clique num cartão para ver os detalhes. Formato inspirado no Mapa da Dona Checa (Grupo 04) e no mapa FOMO + VeritAI (Grupo 5).</p>
+</nav>
+<main id="palco">
+  <div id="visor"><div id="mundo"><svg id="linhas" aria-hidden="true"><defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto"><path d="M0 0 10 5 0 10z" fill="context-stroke"/></marker>
+  </defs></svg>
+  <div id="legenda">
+    <span class="cor agente"></span>Agente<span class="cor seguranca"></span>Segurança da usuária<span class="cor dado"></span>Dados e regras<span class="cor externo"></span>Serviço externo
+    <svg viewBox="0 0 34 8"><path class="lig fluxo" d="M0 4H34"/></svg>Caminho da pergunta<svg viewBox="0 0 34 8"><path class="lig dados" d="M0 4H34"/></svg>Dados
+  </div>
+  </div></div>
+  <section id="guia" aria-live="polite" hidden></section>
+  <aside id="ficha" aria-label="Detalhes" hidden></aside>
+</main>
+<script>
+"use strict";
+const REPO = "https://github.com/RedeLilas/Challenge2_QualidadeDeVida/blob/develop/";
+
+const FAIXAS = [
+  ["Quem usa", "Sem cadastro e sem login"],
+  ["Interface", "Aplicativo web (PWA), no celular"],
+  ["No aparelho", "Regras e agentes que respondem sem enviar o perfil"],
+  ["Servidor", "FastAPI: recebe, confere e encaminha"],
+  ["Agentes com RAG", "Respondem com a norma citada"],
+  ["Dados e regras", "Versionados no repositório"],
+  ["Fora da aplicação", "Serviços de terceiros", "fora"],
+  ["Publicação e qualidade", "Do código ao site no ar"],
+];
+
+// f: faixa; c: coluna (0 a 5); k: tipo; t: título; far: nome curto, para o mapa afastado; x: resumo;
+// faz: como funciona; pq: por que assim; num: números; cod: arquivos.
+const CARTOES = [
+  {id:"usuaria",f:0,c:1,k:"pessoa",t:"Mulher que busca orientação",far:"Usuária",x:"Pergunta por texto ou por áudio, do próprio celular.",
+   faz:"Ela abre o site, pergunta e recebe uma resposta em linguagem simples. O formulário de perfil só é preciso para as telas de benefícios, direitos e locais de atendimento.",
+   pq:["O público é de mulheres em situação ou risco de violência doméstica no Distrito Federal.","Não houve teste com usuárias reais: todos os casos são fictícios."],cod:["PRODUCT.md"]},
+  {id:"ajuda",f:0,c:2,k:"pessoa",t:"Quem ajuda outra pessoa",far:"Quem ajuda",x:"Liga o modo “Estou ajudando outra pessoa”.",
+   faz:"A resposta jurídica passa a falar da vítima em terceira pessoa e inclui como apoiar sem expor a vítima ao agressor.",
+   pq:["A orientação respeita as decisões da vítima."],cod:["app/orquestrador.py"]},
+
+  {id:"audio",f:1,c:0,t:"Pergunta por áudio",far:"Áudio",x:"Grava até 30 segundos. O texto volta para ela conferir antes de enviar.",
+   faz:"A gravação fica só na memória da página e vai ao servidor da própria aplicação. Se a transcrição tiver sinal de perigo, o alerta de 190 aparece na hora.",
+   pq:["O reconhecimento de voz do navegador foi descartado porque envia a voz ao Google ou à Apple."],num:["Limite de 30 segundos e 1 MB"],cod:["web/audio.js"]},
+  {id:"conversa",f:1,c:1,t:"Conversa",x:"O chat, disponível em todas as telas.",
+   faz:"Envia só o texto da pergunta e duas indicações: se ela já viu o alerta e se está ajudando outra pessoa. Depois transforma a resposta em texto, cartões e botões.",
+   pq:["A conversa fica só na memória da página e some quando ela fecha."],cod:["web/conversa.js","web/app.js"]},
+  {id:"telas",f:1,c:2,t:"Telas e formulário",far:"Telas",x:"Perfil, benefícios, direitos, locais de atendimento e avaliação de risco.",
+   faz:"As mesmas regras usadas na conversa alimentam as telas. Todo campo do formulário aceita “Prefiro não informar”.",cod:["web/index.html","web/dados.js"]},
+  {id:"perfil",f:1,c:3,k:"dado",t:"Perfil no aparelho",far:"Perfil",x:"Fica salvo só no navegador dela e pode ser apagado com um toque.",
+   faz:"Guarda as respostas do formulário no armazenamento do navegador, com um nome neutro.",
+   pq:["O servidor recusa pedidos que tragam o perfil."],cod:["web/perfil.js"]},
+  {id:"saida",f:1,c:4,k:"seguranca",t:"Saída rápida",x:"Apaga a conversa e o perfil e abre um site de previsão do tempo.",
+   faz:"Desliga o microfone, cancela o pedido em andamento, apaga os dados e troca a página. O site neutro substitui a Rede Lilás no histórico da aba. A tecla Esc também funciona.",
+   cod:["web/app.js"]},
+  {id:"offline",f:1,c:5,t:"Abre sem internet",far:"Sem internet",x:"Guarda a interface, as regras e a lista de serviços. Nunca guarda a conversa.",
+   faz:"O service worker mantém uma cópia do aplicativo. Sem conexão, o alerta de 190, as regras e a lista de serviços continuam funcionando.",cod:["web/sw.js"]},
+
+  {id:"alerta",f:2,c:0,k:"seguranca",t:"Alerta de 190",far:"Alerta 190",x:"Aparece na hora, com o botão para ligar.",
+   faz:"O texto só vai ao servidor se ela tocar em “Continuar com minha pergunta”. O 190 continua visível acima da resposta.",
+   num:["Cerca de 0,4 s por texto, para uma meta de 2 s"],cod:["web/app.js"]},
+  {id:"risco",f:2,c:1,k:"seguranca",t:"Regra de risco",far:"Regra de risco",x:"Procura sinais de perigo imediato antes de qualquer envio.",
+   faz:"Compara o texto com padrões de ameaça de morte, arma, agressão em andamento, cárcere, ferimento grave e criança em perigo. Não usa LLM nem internet.",
+   pq:["Uma regra fixa responde na hora e dá sempre o mesmo resultado."],num:["27 regras em 6 categorias"],cod:["web/risco.js","regras/risco_imediato.json"]},
+  {id:"guardada",f:2,c:2,t:"Orientação guardada",far:"Orientação guardada",x:"Resposta pronta para quando falta internet ou o LLM cai.",
+   faz:"Mostra um texto mais genérico, guardado no aparelho.",pq:["Limitação atual: quando o LLM cai, a tela não avisa que a resposta completa falhou."],cod:["web/dados.js","web/app.js"]},
+  {id:"beneficios",f:2,c:3,k:"agente",t:"Agente de benefícios",far:"Benefícios",x:"Responde “tenho direito?” com regras e o perfil.",
+   faz:"Avalia Bolsa Família, BPC, auxílio-aluguel e Aluguel Social do DF. O resultado é indicativo, como “Provável” ou “Faltam informações”.",
+   pq:["Quem concede o benefício é o órgão responsável."],num:["80 de 80 casos fictícios corretos, após uma correção (79 antes)"],cod:["web/beneficios.js","regras/beneficios.json"]},
+  {id:"triagem",f:2,c:4,k:"agente",t:"Agente de triagem",far:"Triagem",x:"Avaliação de risco adaptada do Fonar, o formulário nacional.",
+   faz:"Faz 13 perguntas e mostra uma orientação conforme as respostas, que ficam só na memória da página.",
+   pq:["Ela nunca vê “risco baixo”: isso poderia passar uma segurança falsa."],num:["38 de 38 casos fictícios de risco alto reconhecidos, somando a triagem e a regra de risco"],cod:["web/triagem.js","regras/triagem_fonar.json"]},
+  {id:"rede",f:2,c:5,k:"agente",t:"Agente da rede",far:"Rede",x:"Mostra onde buscar ajuda no DF, com endereço e telefone.",
+   faz:"Ordena os serviços pela região citada na pergunta ou salva no perfil e mostra a data em que cada um foi verificado.",cod:["web/rede.js"]},
+
+  {id:"transcricao",f:3,c:0,t:"Transcrição",x:"O Whisper transforma o áudio em texto no próprio servidor.",
+   faz:"O áudio é lido em memória e descartado. Uma transcrição roda por vez.",pq:["Nenhum serviço externo recebe a voz dela."],num:["Modelo small, na CPU"],cod:["app/transcricao.py"]},
+  {id:"entrada",f:3,c:1,t:"Entrada da pergunta",far:"Entrada",x:"Valida o pedido e confere o risco de novo.",
+   faz:"Aceita só o texto e duas indicações. Se houver sinal de perigo e ela ainda não tiver visto o alerta, devolve só o alerta, sem chamar o LLM.",
+   pq:["A segunda conferência protege quem estiver com uma versão antiga da tela."],cod:["app/main.py","app/risco.py"]},
+  {id:"orquestrador",f:3,c:2,t:"Orquestrador",x:"Escolhe qual agente responde.",
+   faz:"Primeiro tenta por palavras-chave. Se a regra não decide, o LLM escolhe numa lista fechada. Se o LLM falhar, a pergunta vai para o agente jurídico.",
+   pq:["A regra é imediata e gratuita; o LLM entra só na dúvida."],num:["28 a 29 acertos em 30 perguntas, em três rodadas"],cod:["app/orquestrador.py","regras/roteamento.json"]},
+  {id:"foradotema",f:3,c:3,t:"Fora do tema",x:"Recusa padrão, com o Ligue 180 e a Defensoria.",
+   faz:"Responde com um texto fixo, sem buscar normas. Um relato do que o parceiro ou um familiar faz nunca é recusado aqui: vai para o agente jurídico.",cod:["app/orquestrador.py"]},
+  {id:"erros",f:3,c:4,t:"Tratamento de erros",far:"Erros",x:"Cada falha tem uma resposta própria, sem travar a tela.",
+   faz:"LLM fora do ar devolve 503. Áudio longo, ilegível ou sem fala devolve uma mensagem que sugere digitar.",num:["O servidor espera o LLM por até 30 s"],cod:["app/main.py","app/llm.py"]},
+  {id:"logs",f:3,c:5,t:"Logs de monitoramento",far:"Logs",x:"Rota, status, duração, tipo de erro e agente escolhido.",
+   faz:"O texto, o áudio e o perfil nunca são registrados.",pq:["Um relato de violência não pode ficar num arquivo de log.","No Azure, o armazenamento dos logs fica desligado pelo mesmo motivo."],cod:["app/logs.py"]},
+
+  {id:"juridico",f:4,c:0,k:"agente",t:"Agente jurídico",far:"Jurídico",x:"Responde dúvidas sobre direitos com o artigo da lei.",
+   faz:"Usa a Lei Maria da Penha, a lei do Fonar e partes do Código Penal, do Código Civil e do Código de Processo Civil.",
+   num:["Precisão de 16 em 30 (53,3%), abaixo da meta de 90%. Nova medição prevista para a Semana 7"],cod:["app/rag/resposta.py"]},
+  {id:"explicacao",f:4,c:1,k:"agente",t:"Explicação de benefícios",far:"Explica benefícios",x:"Conta o que é um benefício e quem pode pedir.",
+   faz:"É a parte do agente de benefícios que roda no servidor. Usa 11 normas federais e do DF e informa a data da consulta.",pq:["Não diz se ela tem direito: isso fica com o aparelho, que tem o perfil."],cod:["app/rag/resposta.py"]},
+  {id:"banco",f:4,c:2,k:"dado",t:"Banco vetorial",x:"Acha os 5 trechos de norma mais parecidos com a pergunta.",
+   faz:"É um índice próprio, em memória, com filtro por tema. Se nenhum trecho for parecido o bastante, o sistema recusa sem chamar o LLM.",
+   pq:["O Chroma foi avaliado e descartado: com 578 trechos, a busca em memória leva milissegundos e dispensa outro serviço."],cod:["app/rag/indice.py"]},
+  {id:"llm",f:4,c:3,t:"Integração com o LLM",far:"LLM",x:"Envia a pergunta e os trechos e recebe o texto.",
+   faz:"O mesmo código fala com o DeepSeek e com o Ollama. O provedor muda só pela configuração.",cod:["app/llm.py","app/config.py"]},
+  {id:"conferencia",f:4,c:4,t:"Conferência das citações",far:"Confere citações",x:"Cada artigo citado precisa estar entre os trechos buscados.",
+   faz:"O código lê os artigos citados na resposta e compara com os trechos. Também confere se o texto está em português.",
+   pq:["Um artigo inventado pelo LLM não chega a ela."],cod:["app/rag/resposta.py"]},
+  {id:"recusa",f:4,c:5,k:"seguranca",t:"Recusa segura",far:"Recusa",x:"Sem base na lei, o sistema diz que não sabe.",
+   faz:"No lugar da resposta, indica o Ligue 180 e a Defensoria Pública ou, para benefícios, o CRAS.",cod:["app/rag/resposta.py"]},
+
+  {id:"coleta",f:5,c:0,k:"dado",t:"Coleta das normas",far:"Coleta",x:"Baixa o texto oficial e aponta o que mudou.",
+   faz:"Guarda cada versão coletada e gera um relatório de mudanças. Uma pessoa revisa antes de a mudança entrar na busca.",cod:["app/rag/coleta.py","dados/fontes/fontes.yaml"]},
+  {id:"trechos",f:5,c:1,k:"dado",t:"Trechos de lei",far:"Trechos",x:"18 normas federais e do DF, divididas por artigo.",
+   faz:"Só entram textos em vigor. Cada trecho guarda a norma, o artigo, o link oficial e a data da coleta.",num:["578 trechos"],cod:["app/rag/ingestao.py","dados/normas.csv"]},
+  {id:"vetores",f:5,c:2,k:"dado",t:"Vetores",x:"Cada trecho vira números que representam o significado.",
+   faz:"O modelo multilingual-e5-base roda no próprio servidor. Os vetores já vão prontos na imagem publicada.",cod:["app/rag/indice.py"]},
+  {id:"regras",f:5,c:3,k:"dado",t:"Regras",x:"Risco, benefícios, triagem e escolha do agente.",
+   faz:"São arquivos de texto que o aplicativo e o servidor leem. Mudar uma regra não exige mudar o código.",cod:["regras/risco_imediato.json","regras/beneficios.json","regras/triagem_fonar.json","regras/roteamento.json"]},
+  {id:"servicos",f:5,c:5,k:"dado",t:"Serviços do DF",far:"Serviços",x:"CRAS, delegacias, saúde, Defensoria e outros.",
+   faz:"Cada serviço tem fonte oficial e data de verificação.",num:["67 serviços"],cod:["dados/rede_protecao_df.csv"]},
+
+  {id:"oficiais",f:6,c:0,k:"externo",t:"Planalto e SINJ-DF",far:"Sites oficiais",x:"Textos oficiais das leis federais e distritais.",faz:"São consultados só durante a coleta, nunca durante uma pergunta.",cod:["app/rag/planalto.py"]},
+  {id:"hf",f:6,c:2,k:"externo",t:"Hugging Face",x:"De onde vêm o Whisper e o modelo de vetores.",faz:"Os modelos são baixados ao montar a imagem. O site publicado não baixa modelos.",cod:["Dockerfile"]},
+  {id:"deepseek",f:6,c:3,k:"externo",t:"DeepSeek",x:"O LLM que classifica a pergunta e escreve a resposta.",
+   faz:"Recebe o texto da pergunta e os trechos de lei. Não recebe o perfil nem o áudio.",pq:["Por causa da LGPD, só casos fictícios são enviados nesta fase."],num:["Modelo deepseek-flash, sem raciocínio"],cod:[".env.example"]},
+  {id:"ollama",f:6,c:4,k:"externo",t:"Ollama",x:"LLM local, usado só nos testes da equipe.",faz:"Roda o qwen2.5:7b-instruct na máquina de quem desenvolve.",cod:[".env.example"]},
+
+  {id:"openspec",f:7,c:0,t:"OpenSpec",x:"Cada mudança começa por uma especificação.",faz:"Proposta, desenho e tarefas são escritos e revisados antes do código.",num:["18 mudanças arquivadas"],cod:["openspec/specs/conversa/spec.md"]},
+  {id:"testes",f:7,c:1,t:"Testes",x:"Servidor, regras, interface e áudio.",faz:"Os testes rápidos usam um LLM falso. Os do Whisper e do navegador rodam na máquina da equipe.",num:["1.686 testes passando na suíte completa"],cod:["tests/test_orquestrar_contrato.py","pyproject.toml"]},
+  {id:"actions",f:7,c:2,t:"GitHub Actions",x:"Roda os testes em cada pull request.",cod:[".github/workflows/testes.yml"]},
+  {id:"docker",f:7,c:3,t:"Imagem Docker",far:"Docker",x:"Aplicação, modelos e vetores num único container.",faz:"A chave do LLM nunca entra na imagem.",num:["Cerca de 3,6 GB"],cod:["Dockerfile"]},
+  {id:"azure",f:7,c:4,t:"Azure App Service",far:"Azure",x:"Onde o site fica no ar.",faz:"O site é rede-lilas.azurewebsites.net. O passo a passo para publicar está no README.",num:["95% das respostas em até 4,31 s, em 50 perguntas (01/12, antes da versão final)"],cod:["README.md"]},
+  {id:"avaliacao",f:7,c:5,t:"Avaliação",x:"Casos fictícios com gabarito medem cada agente.",faz:"As perguntas, as rodadas e os resultados ficam no repositório, inclusive os que não atingiram a meta.",cod:["avaliacao/conjuntos/oficial.yaml","avaliacao/rubricas/precisao.md"]},
+];
+
+// [de, para, tipo, o que passa]
+const LIGACOES = [
+  ["usuaria","conversa","fluxo","escreve"],["usuaria","audio","fluxo","grava"],["ajuda","conversa","","pergunta por outra pessoa"],
+  ["audio","transcricao","fluxo","áudio"],["transcricao","conversa","fluxo","texto para conferir"],["telas","perfil","","respostas do formulário"],
+  ["conversa","risco","fluxo","pergunta"],["risco","alerta","fluxo","perigo imediato"],["risco","entrada","fluxo","sem perigo"],["alerta","entrada","","“Continuar com minha pergunta”"],
+  ["perfil","beneficios","dados","perfil"],["perfil","rede","dados","região"],["offline","guardada","","sem internet"],
+  ["entrada","orquestrador","fluxo","texto"],["orquestrador","foradotema","","outro assunto"],["entrada","logs","","só dados técnicos"],
+  ["orquestrador","beneficios","fluxo","“tenho direito?”"],["orquestrador","triagem","fluxo","“estou em risco?”"],["orquestrador","rede","fluxo","“onde tem?”"],
+  ["orquestrador","juridico","fluxo","dúvida sobre direitos"],["orquestrador","explicacao","fluxo","“o que é?”"],["orquestrador","llm","","classifica, na dúvida"],
+  ["juridico","banco","fluxo","pergunta"],["explicacao","banco","fluxo","pergunta"],["banco","llm","fluxo","5 trechos"],["llm","conferencia","fluxo","texto com citações"],
+  ["conferencia","conversa","fluxo","resposta conferida"],["conferencia","recusa","","citação sem base"],["llm","erros","","LLM fora do ar"],["erros","guardada","","503"],
+  ["llm","deepseek","fluxo","pergunta e trechos"],["llm","ollama","","nos testes"],
+  ["oficiais","coleta","dados","texto das normas"],["coleta","trechos","dados","normas revisadas"],["trechos","vetores","dados","578 trechos"],["vetores","banco","dados","vetores"],
+  ["regras","risco","dados","regras de risco"],["regras","beneficios","dados","regras de benefícios"],["regras","triagem","dados","perguntas do Fonar"],["regras","orquestrador","dados","palavras-chave"],
+  ["servicos","rede","dados","lista de serviços"],["hf","docker","dados","modelos"],
+  ["openspec","testes","","comportamento esperado"],["testes","actions","","suíte padrão"],["docker","azure","","publicação"],
+];
+
+const FLUXOS = [
+  ["Componentes obrigatórios",[
+    [["conversa","telas","audio"],"Interface: um aplicativo web feito para o celular, com conversa, telas e gravação de áudio."],
+    [["juridico","explicacao","banco","llm","conferencia"],"Pipeline RAG: busca os trechos de norma, gera a resposta e confere cada citação."],
+    [["banco","vetores","trechos"],"Banco vetorial: um índice próprio, em memória, com 578 trechos de 18 normas."],
+    [["llm","deepseek"],"Integração com LLM: o DeepSeek classifica as perguntas em dúvida e escreve as respostas."],
+    [["orquestrador","beneficios","triagem","rede","juridico","explicacao","transcricao"],"Workflow multiagente multimodal: o orquestrador escolhe entre quatro agentes. A pergunta chega por texto ou por áudio."],
+    [["logs","entrada"],"Logs de monitoramento: rota, status, duração e agente escolhido, sem o texto da usuária."],
+    [["erros","guardada","llm"],"Tratamento de erros: se o LLM cai, o aplicativo mostra uma orientação guardada."],
+  ]],
+  ["Uma pergunta por áudio",[
+    [["usuaria","audio"],"Ela grava: “Como funciona a medida protetiva?”"],
+    [["audio","transcricao","conversa"],"O Whisper transcreve no próprio servidor. O texto volta para ela conferir."],
+    [["conversa","risco","entrada"],"Antes do envio, o celular procura sinais de perigo. Não há, e a pergunta segue."],
+    [["entrada","orquestrador","juridico"],"O orquestrador reconhece uma dúvida sobre direitos e escolhe o agente jurídico."],
+    [["juridico","banco","llm"],"O banco vetorial acha os 5 trechos mais parecidos, e o LLM escreve a partir deles."],
+    [["llm","conferencia","conversa"],"O sistema confere os artigos citados. A resposta chega com o link e o texto da lei."],
+  ]],
+  ["Perigo imediato",[
+    [["conversa","risco"],"Ela escreve: “Ele disse que vai me matar”."],
+    [["risco","alerta"],"A regra reconhece a ameaça no celular e mostra o botão do 190. Nada foi enviado."],
+    [["alerta","entrada"],"Se ela quiser continuar, a pergunta segue, e o 190 continua visível."],
+    [["saida"],"A saída rápida apaga tudo e abre um site de previsão do tempo."],
+  ]],
+  ["“Tenho direito?”",[
+    [["telas","perfil"],"As respostas do formulário ficam só no celular dela."],
+    [["orquestrador","beneficios"],"O servidor recebe só a pergunta e responde qual agente deve cuidar dela."],
+    [["perfil","beneficios"],"O celular aplica as regras ao perfil e mostra um resultado indicativo, com a norma."],
+  ]],
+  ["Quando algo falha",[
+    [["llm","erros"],"Se o LLM não responde, o servidor devolve um erro tratado."],
+    [["erros","guardada"],"O aplicativo mostra uma orientação guardada no aparelho."],
+    [["offline","guardada"],"Sem internet, acontece o mesmo, com um aviso. O alerta de 190 continua funcionando."],
+    [["conferencia","recusa"],"Se a resposta não tiver base na lei, o sistema diz que não sabe e indica quem pode ajudar."],
+  ]],
+];
+
+const DECISOES = [
+  ["Perigo por regra, no aparelho","O alerta de 190 não depende de LLM nem de internet.",["risco","alerta"]],
+  ["O perfil nunca sai do aparelho","Benefícios, triagem e rede respondem no navegador.",["perfil","beneficios","triagem","rede"]],
+  ["Regra primeiro, LLM na dúvida","Perguntas claras são encaminhadas na hora, sem custo.",["orquestrador","llm"]],
+  ["Sem citação conferida, sem resposta","O sistema prefere recusar a mostrar um artigo inventado.",["conferencia","recusa"]],
+  ["Índice próprio no lugar do Chroma","São poucos trechos: a busca em memória basta.",["banco","vetores"]],
+  ["Transcrição no próprio servidor","A voz não vai para serviços externos e não é guardada.",["transcricao","audio"]],
+  ["Logs sem conteúdo","Só dados técnicos são registrados.",["logs"]],
+  ["Só casos fictícios no DeepSeek","Decisão de LGPD para esta fase do projeto.",["deepseek"]],
+  ["Um único container","O mesmo pacote roda na máquina da equipe e no Azure.",["docker","azure"]],
+];
+
+/* ---------- Montagem ---------- */
+const $ = (s) => document.querySelector(s);
+const el = (tag, classe, html = "") => { const e = document.createElement(tag); e.className = classe; e.innerHTML = html; return e; };
+const mundo = $("#mundo"), linhas = $("#linhas"), visor = $("#visor"), palco = $("#palco"), ficha = $("#ficha"), guia = $("#guia"), menu = $("#menu");
+const porId = Object.fromEntries(CARTOES.map((c) => [c.id, c]));
+const LARG = 270, VAO = 64, X0 = 290, colX = (c) => X0 + c * (LARG + VAO), LARGURA = colX(5) + LARG + 60;
+
+const faixas = FAIXAS.map(([t, x, tipo], i) => {
+  const f = {t, caixa: el("div", "faixa " + (tipo || "")), nome: el("div", "nome", `<h2>${t}</h2><p>${x}</p>`)};
+  mundo.insertBefore(f.caixa, linhas); mundo.append(f.nome);
+  const b = el("button", "item", t); b.type = "button";
+  b.onclick = () => { fecharMenu(); encerrar(); fecharFicha(); voar(enquadrar([0, f.y, LARGURA, f.h], 16)); };
+  $("#lista-faixas").append(b);
+  return f;
+});
+for (const c of CARTOES) {
+  c.x0 = colX(c.c);
+  c.el = el("button", "cartao " + (c.k || ""), `<b>${c.t}</b><span>${c.x}</span><i aria-hidden="true">${c.far || c.t}</i>`);
+  c.el.type = "button"; c.el.style.cssText = `left:${c.x0}px;width:${LARG}px`;
+  c.el.onclick = () => abrir(c.id);
+  // Com o teclado, o cartão em foco precisa estar na tela.
+  c.el.onfocus = () => { if (c.el.matches(":focus-visible") && !naTela(c)) centralizar(c); };
+  mundo.append(c.el);
+}
+
+/* ---------- Ligações: andam só pelos corredores entre faixas e entre colunas ---------- */
+const ligs = LIGACOES.map(([de, para, tipo, rotulo]) => ({de, para, tipo, rotulo, a: porId[de], b: porId[para]}));
+function planejar() {
+  const portas = {};
+  const porta = (l, ponta, c, lado, alvo) => (portas[c.id + lado] ||= []).push({l, ponta, c, alvo});
+  for (const l of ligs) {
+    const {a, b} = l, df = b.f - a.f;
+    l.reta = df === 0 && Math.abs(b.c - a.c) === 1;
+    if (l.reta) continue;
+    const desce = df > 0;
+    l.ladoA = desce ? "b" : "t"; l.ladoB = df < 0 ? "b" : "t";
+    // Corredor h fica acima da faixa h.
+    l.h1 = desce ? a.f + 1 : a.f; l.h2 = df < 0 ? b.f + 1 : b.f;
+    // Corredor vertical v fica à esquerda da coluna v. Usa o mais próximo do caminho.
+    l.v = l.h1 === l.h2 ? null : b.c < a.c ? b.c + 1 : b.c;
+    porta(l, "xa", a, l.ladoA, l.v === null ? b.x0 : colX(l.v) - VAO / 2 - LARG / 2);
+    porta(l, "xb", b, l.ladoB, l.v === null ? a.x0 : colX(l.v) - VAO / 2 - LARG / 2);
+  }
+  for (const grupo of Object.values(portas)) {
+    grupo.sort((p, q) => p.alvo - q.alvo);
+    grupo.forEach((p, i) => { p.l[p.ponta] = p.c.x0 + LARG * (i + 1) / (grupo.length + 1); });
+  }
+  // Cada trecho ganha uma pista própria no corredor, para as linhas não se sobreporem.
+  const pistas = (trechos) => {
+    const fim = [];
+    for (const t of trechos.sort((p, q) => p.de - q.de)) {
+      let i = fim.findIndex((x) => x < t.de - 14);
+      if (i < 0) i = fim.length;
+      fim[i] = t.ate; t.guardar(i);
+    }
+    return fim.length;
+  };
+  const vert = {};
+  for (const l of ligs) if (l.v != null) (vert[l.v] ||= []).push({de: Math.min(l.h1, l.h2) * 100, ate: Math.max(l.h1, l.h2) * 100, guardar: (i) => { l.pv = i; }});
+  const nv = {}; for (const v in vert) nv[v] = pistas(vert[v]);
+  const hor = {};
+  const juntar = (h, x1, x2, guardar) => (hor[h] ||= []).push({de: Math.min(x1, x2), ate: Math.max(x1, x2), guardar});
+  for (const l of ligs) {
+    if (l.reta) continue;
+    if (l.v === null) { juntar(l.h1, l.xa, l.xb, (i) => { l.p1 = i; }); continue; }
+    l.xv = colX(l.v) - VAO / 2 + (l.pv - (nv[l.v] - 1) / 2) * Math.min(9, 48 / nv[l.v]);
+    juntar(l.h1, l.xa, l.xv, (i) => { l.p1 = i; }); juntar(l.h2, l.xv, l.xb, (i) => { l.p2 = i; });
+  }
+  const nh = {}; for (const h in hor) nh[h] = pistas(hor[h]);
+  return nh;
+}
+function curvas(pts, r = 12) {
+  pts = pts.filter((p, i) => !i || Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) > .5);
+  let d = "M" + pts[0];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], perto = (q) => { const n = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.min(r, n / 2) / n; return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; };
+    d += `L${perto(pts[i - 1])}Q${p} ${perto(pts[i + 1])}`;
+  }
+  return d + "L" + pts[pts.length - 1];
+}
+let ALTURA = 0;
+function dispor() {
+  const nh = planejar(), PISTA = 13, corredor = (h) => 74 + PISTA * Math.max(0, (nh[h] || 0) - 1);
+  let y = 0;
+  faixas.forEach((f, i) => {
+    const meus = CARTOES.filter((c) => c.f === i), g = corredor(i);
+    y += g; f.topo = y; f.alt = Math.max(...meus.map((c) => c.el.offsetHeight), f.nome.offsetHeight);
+    f.y = y - (g - 14) / 2; f.h = f.alt + (g - 14) / 2 + (corredor(i + 1) - 14) / 2;
+    f.caixa.style.cssText = `left:0;top:${f.y}px;width:${LARGURA}px;height:${f.h}px`;
+    f.nome.style.cssText = `left:36px;top:${y}px`;
+    for (const c of meus) { c.y0 = y; c.h = f.alt; c.el.style.top = y + "px"; c.el.style.height = f.alt + "px"; }
+    y += f.alt;
+  });
+  ALTURA = y + corredor(faixas.length);
+  $("#legenda").style.cssText = `left:${colX(3)}px;top:${faixas[0].topo}px;height:${faixas[0].alt}px`;
+  linhas.setAttribute("width", LARGURA); linhas.setAttribute("height", ALTURA);
+  const yPista = (h, p) => (h < faixas.length ? faixas[h].topo : ALTURA) - corredor(h) / 2 + (p - ((nh[h] || 1) - 1) / 2) * PISTA;
+  for (const l of ligs) {
+    const {a, b} = l;
+    if (l.reta) {
+      const dir = b.c > a.c, ym = a.y0 + a.h / 2;
+      l.pts = [[dir ? a.x0 + LARG : a.x0, ym], [dir ? b.x0 - 2 : b.x0 + LARG + 2, ym]];
+    } else {
+      const ya = l.ladoA === "b" ? a.y0 + a.h : a.y0, yb = l.ladoB === "b" ? b.y0 + b.h + 2 : b.y0 - 2, y1 = yPista(l.h1, l.p1);
+      l.pts = l.v === null ? [[l.xa, ya], [l.xa, y1], [l.xb, y1], [l.xb, yb]]
+        : [[l.xa, ya], [l.xa, y1], [l.xv, y1], [l.xv, yPista(l.h2, l.p2)], [l.xb, yPista(l.h2, l.p2)], [l.xb, yb]];
+    }
+    l.path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    l.path.setAttribute("d", curvas(l.pts)); l.path.setAttribute("marker-end", "url(#seta)"); linhas.append(l.path);
+    l.tag = el("div", "rotulo", l.rotulo); l.tag.hidden = true; mundo.append(l.tag);
+  }
+  // Nome curto do mapa afastado: a maior letra que cabe no cartão.
+  for (const c of CARTOES) {
+    const i = c.el.querySelector("i"); i.style.display = "flex"; let s = 46;
+    do i.style.fontSize = s + "px"; while ((i.scrollWidth > i.clientWidth || i.scrollHeight > i.clientHeight) && --s > 18);
+    i.style.fontSize = s * .9 + "px";
+    i.style.display = "";
+  }
+}
+// O rótulo fica no maior trecho da linha e se afasta de outro rótulo que já esteja ali.
+function porRotulos(acesas) {
+  const postos = [];
+  for (const l of ligs) l.tag.hidden = !acesas.includes(l);
+  for (const l of acesas) {
+    const w = l.tag.offsetWidth / 2 + 4, opcoes = [];
+    for (let i = 1; i < l.pts.length; i++) {
+      const [p, q] = [l.pts[i - 1], l.pts[i]], n = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      for (const t of [.5, .3, .7, .15, .85]) opcoes.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, n]);
+    }
+    opcoes.sort((p, q) => q[2] - p[2]);
+    const bate = ([x, y]) => postos.some((o) => Math.abs(o[0] - x) < o[2] + w && Math.abs(o[1] - y) < 27) ||
+      CARTOES.some((c) => x + w > c.x0 && x - w < c.x0 + LARG && y + 12 > c.y0 && y - 12 < c.y0 + c.h);
+    let pos = opcoes.find((o) => !bate(o));
+    // Entre dois cartões vizinhos não cabe texto: o rótulo vai para o corredor logo acima.
+    if (!pos) { const [x, y] = l.reta ? [(l.pts[0][0] + l.pts[1][0]) / 2, l.a.y0 - 16] : opcoes[0]; pos = [x, y]; while (bate(pos) && pos[1] > y - 60) pos = [x, pos[1] - 6]; }
+    l.tag.style.left = pos[0] + "px"; l.tag.style.top = pos[1] + "px"; postos.push([pos[0], pos[1], w]);
+  }
+}
+
+/* ---------- Destaque ---------- */
+function destacar(ids, centro) {
+  const acesas = [];
+  for (const c of CARTOES) { c.el.classList.toggle("apagado", !!ids && !ids.includes(c.id)); c.el.classList.toggle("escolhido", c.id === centro); }
+  for (const l of ligs) {
+    const acesa = !!ids && (centro ? l.de === centro || l.para === centro : ids.includes(l.de) && ids.includes(l.para));
+    if (acesa) acesas.push(l);
+    l.path.setAttribute("class", `lig ${l.tipo} ${acesa ? "acesa" : ids ? "apagado" : ""}`);
+  }
+  porRotulos(acesas);
+}
+
+/* ---------- Câmera ---------- */
+const cam = {x: 0, y: 0, k: .3}; let quadro = 0;
+const limitar = (k) => Math.min(2, Math.max(.12, k));
+function aplicar() { mundo.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`; mundo.classList.toggle("longe", cam.k < .7); }
+function voar(alvo, ms = 450) {
+  cancelAnimationFrame(quadro);
+  if (!ms || matchMedia("(prefers-reduced-motion:reduce)").matches) { Object.assign(cam, alvo); return aplicar(); }
+  const de = {...cam}, t0 = performance.now();
+  const passo = (agora) => {
+    const t = Math.min(1, Math.max(0, (agora - t0) / ms)), s = 1 - (1 - t) ** 3;
+    for (const e of ["x", "y", "k"]) cam[e] = de[e] + (alvo[e] - de[e]) * s;
+    aplicar(); if (t < 1) quadro = requestAnimationFrame(passo);
+  };
+  quadro = requestAnimationFrame(passo);
+}
+function area() {
+  let w = palco.clientWidth, h = palco.clientHeight;
+  if (!ficha.hidden) { if (w > 760) w -= ficha.offsetWidth; else h -= ficha.offsetHeight; }
+  if (!guia.hidden) h -= guia.offsetHeight + 24;
+  return [Math.max(w, 100), Math.max(h, 100)];
+}
+function enquadrar([x, y, w, h], margem = 50, max = 1.1) {
+  const [aw, ah] = area(), k = limitar(Math.min(max, (aw - 2 * margem) / w, (ah - 2 * margem) / h));
+  return {k, x: (aw - w * k) / 2 - x * k, y: (ah - h * k) / 2 - y * k};
+}
+function caixa(ids) {
+  const cs = ids.map((i) => porId[i]), x = Math.min(...cs.map((c) => c.x0)), y = Math.min(...cs.map((c) => c.y0));
+  return [x, y, Math.max(...cs.map((c) => c.x0 + LARG)) - x, Math.max(...cs.map((c) => c.y0 + c.h)) - y];
+}
+const verTudo = (ms) => voar(enquadrar([0, faixas[0].y, LARGURA, ALTURA - faixas[0].y - 30], 14), ms);
+const centralizar = (c) => { const [w, h] = area(), k = Math.max(cam.k, .85); voar({k, x: w / 2 - (c.x0 + LARG / 2) * k, y: h / 2 - (c.y0 + c.h / 2) * k}); };
+function naTela(c) { const [w, h] = area(), x = c.x0 * cam.k + cam.x, y = c.y0 * cam.k + cam.y; return x >= 0 && y >= 0 && x + LARG * cam.k <= w && y + c.h * cam.k <= h; }
+function zoom(f, px, py) {
+  const [w, h] = area(); px ??= w / 2; py ??= h / 2; cancelAnimationFrame(quadro);
+  const k = limitar(cam.k * f); cam.x = px - (px - cam.x) * k / cam.k; cam.y = py - (py - cam.y) * k / cam.k; cam.k = k; aplicar();
+}
+
+/* ---------- Mouse, toque e teclado ---------- */
+const dedos = new Map(); let moveu = false;
+visor.addEventListener("pointerdown", (e) => { if (e.button) return; if (!dedos.size) moveu = false; dedos.set(e.pointerId, [e.clientX, e.clientY, e.clientX, e.clientY]); cancelAnimationFrame(quadro); });
+addEventListener("pointermove", (e) => {
+  const d = dedos.get(e.pointerId); if (!d) return;
+  const antes = [...dedos.values()].map((p) => [p[0], p[1]]), dx = e.clientX - d[0], dy = e.clientY - d[1];
+  if (!moveu && Math.hypot(e.clientX - d[2], e.clientY - d[3]) < 5) return;
+  moveu = true; visor.classList.add("arrastando"); d[0] = e.clientX; d[1] = e.clientY;
+  if (dedos.size === 1) { cam.x += dx; cam.y += dy; return aplicar(); }
+  const depois = [...dedos.values()], r = visor.getBoundingClientRect(), dist = (p) => Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), meio = (p, i) => (p[0][i] + p[1][i]) / 2;
+  cam.x += meio(depois, 0) - meio(antes, 0); cam.y += meio(depois, 1) - meio(antes, 1);
+  zoom(dist(depois) / Math.max(1, dist(antes)), meio(depois, 0) - r.left, meio(depois, 1) - r.top);
+});
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, (e) => { dedos.delete(e.pointerId); if (!dedos.size) visor.classList.remove("arrastando"); });
+visor.addEventListener("click", (e) => {
+  // Arrastar não é clicar. Um clique pelo teclado (detail 0) sempre vale.
+  if (moveu && e.detail) { e.stopPropagation(); moveu = false; return; }
+  if (!e.target.closest(".cartao") && guia.hidden) fecharFicha();
+}, true);
+visor.addEventListener("wheel", (e) => {
+  e.preventDefault(); const r = visor.getBoundingClientRect();
+  zoom(Math.exp(-e.deltaY * (e.deltaMode ? 33 : 1) * (e.ctrlKey ? .01 : .0016)), e.clientX - r.left, e.clientY - r.top);
+}, {passive: false});
+visor.addEventListener("scroll", () => visor.scrollTo(0, 0)); // o foco não pode rolar o visor
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape") { if (menu.classList.contains("aberto")) fecharMenu(); else if (!ficha.hidden) fecharFicha(); else encerrar(); }
+  else if (!guia.hidden && e.key === "ArrowRight") andar(1);
+  else if (!guia.hidden && e.key === "ArrowLeft") andar(-1);
+  else if (e.key === "+" || e.key === "=") zoom(1.25); else if (e.key === "-") zoom(.8); else if (e.key === "0") verTudo();
+});
+
+/* ---------- Ficha ---------- */
+const parte = (t, html) => html ? `<h3>${t}</h3>${html}` : "";
+const lista = (v) => v ? `<ul>${v.map((x) => `<li>${x}</li>`).join("")}</ul>` : "";
+const ir = (id, nota) => `<button class="ir" type="button" data-ir="${id}">${porId[id].t}<small>${nota}</small></button>`;
+let origem = null;
+function mostrarFicha(html) {
+  if (ficha.hidden) origem = document.activeElement;
+  ficha.innerHTML = `<button class="fechar" type="button" aria-label="Fechar detalhes">×</button>${html}`;
+  ficha.hidden = false; ficha.scrollTop = 0; ficha.querySelector(".fechar").focus({preventScroll: true});
+}
+function abrir(id) {
+  const c = porId[id], vem = ligs.filter((l) => l.para === id), vai = ligs.filter((l) => l.de === id);
+  mostrarFicha(`<p class="onde">${FAIXAS[c.f][0]}</p><h2>${c.t}</h2><p>${c.x}</p>` + parte("Como funciona", c.faz && `<p>${c.faz}</p>`) +
+    parte("Por que assim", lista(c.pq)) + parte("Números", lista(c.num)) + parte("Recebe de", vem.map((l) => ir(l.de, l.rotulo)).join("")) +
+    parte("Envia para", vai.map((l) => ir(l.para, l.rotulo)).join("")) + parte("No código", c.cod.map((p) => `<a href="${REPO + p}" target="_blank" rel="noopener">${p}</a>`).join("")));
+  if (!guia.hidden) return;
+  destacar([id, ...vem.map((l) => l.de), ...vai.map((l) => l.para)], id); centralizar(c);
+}
+function fecharFicha() {
+  if (!ficha.hidden) { ficha.hidden = true; if (origem?.isConnected) origem.focus({preventScroll: true}); }
+  if (guia.hidden) destacar(null);
+}
+ficha.onclick = (e) => {
+  const b = e.target.closest("[data-ir]"), d = e.target.closest("[data-decisao]");
+  if (e.target.closest(".fechar")) fecharFicha();
+  else if (b) { encerrar(); abrir(b.dataset.ir); }
+  else if (d) { const ids = DECISOES[d.dataset.decisao][2]; destacar(ids); voar(enquadrar(caixa(ids), 60)); }
+};
+$("#ver-decisoes").onclick = () => {
+  fecharMenu(); encerrar();
+  mostrarFicha(`<h2>Decisões de arquitetura</h2><p>Escolha uma para ver onde ela aparece no mapa.</p>` + DECISOES.map(([t, x], i) => `<button class="ir" type="button" data-decisao="${i}"><b>${t}</b><small>${x}</small></button>`).join(""));
+};
+
+/* ---------- Fluxos guiados ---------- */
+let fluxo = 0, passo = 0;
+FLUXOS.forEach(([t], i) => {
+  const b = el("button", "item", t); b.type = "button";
+  b.onclick = () => { fecharMenu(); ficha.hidden = true; fluxo = i; passo = 0; guia.hidden = false; mostrarPasso(); };
+  $("#lista-fluxos").append(b);
+});
+function mostrarPasso(foco) {
+  const [t, passos] = FLUXOS[fluxo], [ids, texto] = passos[passo], fim = passo === passos.length - 1;
+  guia.innerHTML = `<div class="topo"><span>${t}</span><span>${passo + 1} de ${passos.length}</span></div><p>${texto}</p><div class="acoes">
+    <button type="button" data-p="-1" ${passo ? "" : "disabled"}>Voltar</button><button class="seguir" type="button" data-p="1">${fim ? "Concluir" : "Seguir"}</button>${fim ? "" : '<button class="sair" type="button" data-p="0">Sair do fluxo</button>'}</div>`;
+  [...$("#lista-fluxos").children].forEach((b, i) => b.setAttribute("aria-current", i === fluxo));
+  (guia.querySelector(`[data-p="${foco}"]:not(:disabled)`) || guia.querySelector(".seguir")).focus({preventScroll: true});
+  destacar(ids); voar(enquadrar(caixa(ids), 60, 1));
+}
+function andar(n) { const q = passo + n; if (q < 0) return; if (q >= FLUXOS[fluxo][1].length) { encerrar(); return verTudo(); } passo = q; mostrarPasso(n); }
+function encerrar() {
+  if (guia.hidden) return;
+  guia.hidden = true; $("#lista-fluxos").children[fluxo].setAttribute("aria-current", false); destacar(null);
+}
+guia.onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; if (+b.dataset.p) andar(+b.dataset.p); else { encerrar(); verTudo(); } };
+
+/* ---------- Menu ---------- */
+const abrirMenu = $("#abrir-menu");
+function fecharMenu() { menu.classList.remove("aberto"); abrirMenu.setAttribute("aria-expanded", false); }
+abrirMenu.onclick = () => abrirMenu.setAttribute("aria-expanded", menu.classList.toggle("aberto"));
+palco.addEventListener("pointerdown", fecharMenu);
+$("#mais").onclick = () => zoom(1.25); $("#menos").onclick = () => zoom(.8);
+$("#tudo").onclick = () => { fecharMenu(); encerrar(); fecharFicha(); verTudo(); };
+addEventListener("resize", () => { if (guia.hidden && ficha.hidden) verTudo(0); });
+
+dispor(); destacar(null); verTudo(0);
+</script>
+</body>
+</html>
