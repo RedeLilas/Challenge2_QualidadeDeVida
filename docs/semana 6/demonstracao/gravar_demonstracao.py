@@ -6,7 +6,7 @@ fictícios. Gasta poucas chamadas do LLM configurado no .env.
 
 Na raiz do repositório:
     uv run playwright install chromium        # uma vez por máquina
-    uv run --env-file .env python "semana 6/demonstracao/gravar_demonstracao.py"
+    uv run --env-file .env python "docs/semana 6/demonstracao/gravar_demonstracao.py"
 
 Grava nesta pasta: demonstracao.mp4, logs-do-servidor.txt, integracao.json e imagens/.
 """
@@ -29,7 +29,7 @@ import httpx
 from playwright.async_api import async_playwright
 
 PASTA = Path(__file__).resolve().parent
-RAIZ = PASTA.parents[1]
+RAIZ = PASTA.parents[2]
 IMAGENS = PASTA / "imagens"
 LARGURA, ALTURA, FPS = 1280, 720, 15
 # Linhas da aplicação e das chamadas ao LLM, sem os arquivos da interface nem as barras de progresso dos modelos.
