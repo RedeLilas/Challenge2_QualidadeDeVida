@@ -126,6 +126,18 @@ RECUSA = (
     "que atende de graça."
 )
 
+# Mulheres trans e identidade de gênero (#214; s7-validacao-final, decisão 6): a base tem só normas, e a
+# proteção vem de jurisprudência do STJ, fora da base. A equipe decidiu encaminhar sem afirmar: texto fixo,
+# sem índice e sem LLM, para a conversa não atribuir à lei o que ela não diz (com o modelo local, a resposta
+# afirmou que o art. 1º fala em "identidade de gênero"; com o DeepSeek, uma confundiu com orientação sexual).
+RE_IDENTIDADE_GENERO = re.compile(r"\b(?:trans|transexua\w*|transgener\w*|travestis?)\b|\bidentidade de genero\b")
+ENCAMINHAMENTO_IDENTIDADE_GENERO = (
+    "A Lei Maria da Penha protege a mulher contra a violência doméstica e familiar, mas o texto da lei "
+    "não fala de mulheres trans nem de identidade de gênero. Por isso, não consigo dizer com segurança "
+    "como ela se aplica nesse caso. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a "
+    "Defensoria Pública do DF, que atende de graça. Se houver perigo agora, ligue 190."
+)
+
 RECUSA_BENEFICIOS = (
     "Não consigo explicar esse benefício com segurança a partir das normas disponíveis. "
     "Para orientação sobre benefícios e inscrição, procure o CRAS (Centro de Referência de Assistência Social) "
@@ -440,6 +452,8 @@ def responder(
 ) -> dict:
     """Recupera os trechos, pergunta ao LLM e só devolve a resposta em português e com as citações conferidas."""
     extra_recusa = {"aviso": None} if incluir_aviso else {}
+    if eixos == EIXOS and RE_IDENTIDADE_GENERO.search(_sem_acento(pergunta)):
+        return {"resposta": ENCAMINHAMENTO_IDENTIDADE_GENERO, "citacoes": [], "recusada": True, **extra_recusa}
     consulta = pergunta if pergunta_busca is None else pergunta_busca
     resultados = indice.buscar(consulta, k=K, eixos=eixos)
     if not resultados or resultados[0][1] < limite:
