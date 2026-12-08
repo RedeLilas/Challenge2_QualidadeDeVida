@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rede Lilás — Projeto de Apoio a Mulheres no Distrito Federal</title>
+  <meta name="description" content="Apresentação técnica, arquitetura, demonstração, métricas e documentos do projeto acadêmico Rede Lilás (Distrito Federal).">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <a class="pular-conteudo" href="#conteudo-principal">Ir para o conteúdo principal</a>
+
+  <header class="cabecalho-projeto">
+    <div class="cabecalho-projeto__interno">
+      <p class="chamada-editorial">Challenge 2 · Qualidade de Vida · Distrito Federal</p>
+      <h1>Rede Lilás</h1>
+      <p class="cabecalho-projeto__subtitulo">
+        Aplicação web instalável (PWA) com sistema multiagente e RAG verificável para apoiar mulheres em situação ou risco de violência doméstica no Distrito Federal: reconhecer direitos com a lei citada, avaliar o risco, consultar benefícios e localizar serviços verificados de atendimento.
+      </p>
+      <div class="acoes-principais">
+        <a class="btn-primario" href="https://rede-lilas.azurewebsites.net" rel="noreferrer">Abrir aplicação publicada</a>
+        <a class="btn-secundario" href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida/tree/develop" rel="noreferrer">Ver código no GitHub</a>
+        <a class="btn-secundario" href="arquitetura/mapa.html">Explorar mapa da arquitetura</a>
+      </div>
+      <p class="nota-ficticios">
+        <strong>Uso acadêmico:</strong> utilize apenas casos fictícios ao testar a aplicação. O texto das perguntas é enviado à API do DeepSeek; nenhum perfil, CEP, áudio ou histórico é armazenado no servidor.
+      </p>
+    </div>
+  </header>
+
+  <div class="layout-pagina">
+    <nav class="sumario-lateral" aria-label="Navegação das seções do projeto">
+      <p class="sumario-lateral__titulo">Nesta página</p>
+      <ul>
+        <li><a href="#visao-geral">O que é e para quem</a></li>
+        <li><a href="#como-funciona">Como funciona</a></li>
+        <li><a href="#arquitetura">Arquitetura e stack</a></li>
+        <li><a href="#demonstracao">Demonstração</a></li>
+        <li><a href="#metricas">Métricas e resultados</a></li>
+        <li><a href="#evolucao">Entregas por semana</a></li>
+        <li><a href="#documentos">Documentos</a></li>
+        <li><a href="#limitacoes">Limitações declaradas</a></li>
+        <li><a href="#equipe">Equipe</a></li>
+      </ul>
+    </nav>
+
+    <main id="conteudo-principal" class="conteudo-principal">
+      <!-- 1. O que é o projeto e para quem -->
+      <section id="visao-geral" class="secao" aria-labelledby="titulo-visao-geral">
+        <h2 id="titulo-visao-geral">1. O que é o projeto e para quem</h2>
+        <p>
+          A <strong>Rede Lilás</strong> é uma ferramenta de orientação jurídica, assistencial e de acolhimento voltada a <strong>mulheres em situação ou risco de violência doméstica e familiar no Distrito Federal</strong> — além de familiares, amigas ou profissionais que estejam ajudando outra pessoa (<em>modo "Estou ajudando outra pessoa"</em>).
+        </p>
+        <p>
+          O aplicativo foi desenhado para uso rápido e discreto no celular: apresenta-se com aparência neutra (título <em>"Anotações"</em>), funciona sem cadastro, não mantém histórico de conversas, oferece botão de <strong>saída rápida</strong> que remove a página atual do histórico e dispara alerta imediato de <strong>190</strong> por regras determinísticas no próprio aparelho, mesmo sem conexão.
+        </p>
+
+        <div class="grade-cards">
+          <div class="card">
+            <span class="etiqueta">Escopo</span>
+            <h3>Distrito Federal</h3>
+            <p>Combina legislação federal (Lei Maria da Penha, Código Penal, Código Civil, CPC, LOAS, Bolsa Família, Lei 12.845/2013) com normas distritais e a rede de proteção verificada nas 37 Regiões Administrativas do DF.</p>
+          </div>
+          <div class="card">
+            <span class="etiqueta">Privacidade por desenho</span>
+            <h3>Perfil só no aparelho</h3>
+            <p>As 13 etapas do perfil rápido ficam exclusivamente no navegador, com opção <em>"Prefiro não informar"</em> em todas e exclusão imediata. O CEP digitado no chat é removido antes do envio; nenhum log registra relatos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Como funciona -->
+      <section id="como-funciona" class="secao" aria-labelledby="titulo-como-funciona">
+        <h2 id="titulo-como-funciona">2. Como funciona</h2>
+        <p>
+          A usuária pode navegar diretamente pelas telas do aplicativo ou enviar uma pergunta por <strong>texto ou áudio</strong> no chat. O fluxo separa estritamente o que roda no aparelho (com dados do perfil) do que vai ao servidor (apenas a pergunta sem dados pessoais):
+        </p>
+
+        <ol class="lista-passos">
+          <li><strong>Entrada por texto ou áudio:</strong> o áudio (até 30 s e 1 MB) é transcrito em memória no servidor com <code>faster-whisper</code> (<code>small</code> em CPU), descartado sem salvar nem logar, e volta para a caixa de texto para conferência.</li>
+          <li><strong>Alerta imediato de risco (190):</strong> regras determinísticas compartilhadas (<code>regras/risco_imediato.json</code>) rodam no celular antes de qualquer envio. Se houver sinal de perigo imediato, o botão do 190 aparece na hora e nada vai ao servidor até a usuária tocar em <em>"Continuar com minha pergunta"</em>.</li>
+          <li><strong>Orquestração híbrida (<code>POST /orquestrar</code>):</strong> primeiro uma regra por palavras-chave decide quando há um único agente inequívoco; na dúvida ou com várias perguntas, o LLM classifica em uma lista fechada (com reserva no agente jurídico).</li>
+          <li><strong>Execução dos quatro agentes:</strong> direitos e explicação de benefícios rodam no servidor com RAG e verificação determinística de citações; elegibilidade a benefícios, triagem de risco (Fonar) e ordenação da rede rodam 100% no navegador.</li>
+        </ol>
+
+        <div class="grade-cards">
+          <div class="card">
+            <span class="etiqueta">Servidor · RAG</span>
+            <h3>Agente Jurídico</h3>
+            <p>Busca os 5 trechos mais similares em 578 trechos de 18 normas (<code>e5-base</code>), gera resposta curta com o DeepSeek e só exibe se todas as leis e artigos citados estiverem nos trechos recuperados; caso contrário, recusa com indicação do Ligue 180 e da Defensoria Pública do DF.</p>
+          </div>
+          <div class="card">
+            <span class="etiqueta">Navegador + Servidor</span>
+            <h3>Agente de Benefícios</h3>
+            <p>Avalia no próprio aparelho a elegibilidade indicativa para 4 programas (Bolsa Família, BPC/LOAS, Auxílio-Aluguel da Lei Maria da Penha e Aluguel Social do DF) com regras versionadas e faixas de renda sem negar por engano; dúvidas conceituais usam RAG próprio de benefícios.</p>
+          </div>
+          <div class="card">
+            <span class="etiqueta">Navegador · 100% offline</span>
+            <h3>Agente de Triagem (Fonar)</h3>
+            <p>Aplica avaliação adaptada do Formulário Nacional de Avaliação de Risco apenas em memória temporária, classificando em níveis de atenção sem nunca exibir "risco baixo" e preservando sensibilidade de 100% para risco alto.</p>
+          </div>
+          <div class="card">
+            <span class="etiqueta">Navegador · 37 RAs</span>
+            <h3>Agente da Rede do DF</h3>
+            <p>Ordena DEAMs, CEAMs, Casa da Mulher Brasileira, CRAS, Defensoria, Juizados e saúde de referência (CEPAV/PIGL) pela Região Administrativa, vizinhas por fronteira e plantões 24 horas, com orientação da Lei 12.845/2013 em violência sexual recente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Arquitetura -->
+      <section id="arquitetura" class="secao" aria-labelledby="titulo-arquitetura">
+        <h2 id="titulo-arquitetura">3. Arquitetura e stack técnica</h2>
+        <p>
+          A aplicação roda em um único container Docker no <strong>Azure App Service Linux (plano B3, brazilsouth)</strong>, com os modelos locais (embeddings e Whisper) e os vetores do índice pré-gerados no build (<code>HF_HUB_OFFLINE=1</code>). O log HTTP da plataforma fica desligado; a aplicação registra apenas rota, status, duração e agente escolhido.
+        </p>
+
+        <div class="quadro-svg">
+          <img
+            src="arquitetura/arquitetura.svg"
+            alt="Diagrama da arquitetura da Rede Lilás mostrando o fluxo entre navegador (PWA, alerta 190, perfil local, benefícios, triagem e rede) e servidor FastAPI (Whisper, orquestrador, índice vetorial e API do DeepSeek)."
+          >
+        </div>
+
+        <p>
+          <a class="btn-primario" href="arquitetura/mapa.html">Abrir mapa interativo da arquitetura</a>
+        </p>
+
+        <h3>Stack tecnológica</h3>
+        <div class="tabela-envoltorio">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Camada</th>
+                <th scope="col">Tecnologia utilizada</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Interface (PWA)</td>
+                <td>HTML, CSS e JavaScript puros, sem framework; Service Worker para abrir e rodar regras sem internet</td>
+              </tr>
+              <tr>
+                <td>Servidor e API</td>
+                <td>Python 3.12+, FastAPI e Uvicorn (executado com <code>--no-access-log</code>)</td>
+              </tr>
+              <tr>
+                <td>LLM</td>
+                <td><code>deepseek-flash</code> (sem raciocínio) via API compatível com OpenAI; <code>qwen2.5:7b-instruct</code> no Ollama para testes locais</td>
+              </tr>
+              <tr>
+                <td>Embeddings e índice</td>
+                <td><code>intfloat/multilingual-e5-base</code> local na CPU + índice em memória com NumPy (578 trechos de 18 normas, similaridade de cosseno)</td>
+              </tr>
+              <tr>
+                <td>Transcrição de áudio</td>
+                <td><code>faster-whisper</code> (<code>small</code> em <code>int8</code> na CPU), decodificação em memória via PyAV sem gravar em disco</td>
+              </tr>
+              <tr>
+                <td>Implantação e CI</td>
+                <td>Docker, Azure Container Registry, Azure App Service (B3) e GitHub Actions (<code>pytest</code>, QuickJS, Playwright e <code>axe-core</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Demonstração -->
+      <section id="demonstracao" class="secao" aria-labelledby="titulo-demonstracao">
+        <h2 id="titulo-demonstracao">4. Demonstração ponta a ponta</h2>
+        <p>
+          O vídeo abaixo (2 min 17 s) mostra a jornada completa na aplicação rodando com o mesmo código publicado, acompanhada dos logs reais do servidor à direita. Todo o conteúdo é fictício (voz sintética e perfil fictício).
+        </p>
+
+        <div class="container-video">
+          <video controls preload="none" poster="demonstracao/imagens/1-interface.png" aria-describedby="descricao-video">
+            <source src="demonstracao/demonstracao.mp4" type="video/mp4">
+            Seu navegador não suporta a reprodução embutida de vídeo.
+            <a href="demonstracao/demonstracao.mp4">Baixar o vídeo da demonstração (MP4, 3,4 MB)</a>.
+          </video>
+        </div>
+
+        <h3 id="descricao-video">Roteiro dos 9 passos mostrados no vídeo (descrição em texto)</h3>
+        <ol class="lista-passos">
+          <li><strong>Interface inicial:</strong> abertura da PWA no formato celular com aparência discreta, botões de emergência (190 e 180) e saída rápida no topo.</li>
+          <li><strong>Pergunta por áudio:</strong> envio do áudio fictício A3; o servidor transcreve com Whisper em <code>POST /transcrever</code> e devolve o texto para conferência na caixa de mensagem.</li>
+          <li><strong>Resposta jurídica com citação conferida:</strong> <code>POST /orquestrar</code> encaminha ao agente jurídico, busca os 5 trechos no índice, chama o DeepSeek e exibe a orientação sobre medida protetiva com a lei e o artigo verificados.</li>
+          <li><strong>Agente de benefícios:</strong> pergunta sobre elegibilidade avaliada no próprio aparelho a partir do perfil salvo, exibindo o cartão do Bolsa Família como <em>"Provável"</em> com referência legal.</li>
+          <li><strong>Agente da rede do DF:</strong> busca por CRAS em Ceilândia ordenada localmente por Região Administrativa e proximidade, com botão para a lista completa de locais.</li>
+          <li><strong>Agente de triagem:</strong> convite para a avaliação de risco adaptada do Fonar, com aviso de que as respostas permanecem apenas em memória temporária.</li>
+          <li><strong>Perigo imediato (alerta 190):</strong> frase de risco dispara o alerta de 190 instantaneamente no navegador, sem nenhuma requisição ao servidor nos logs.</li>
+          <li><strong>Tratamento de erro (LLM fora do ar):</strong> com o endereço do LLM indisponível, o servidor retorna 503 e o aplicativo exibe orientação de contingência com o Ligue 180.</li>
+          <li><strong>Uso sem internet (modo offline):</strong> com a rede desligada, o Service Worker mantém a interface acessível e exibe o aviso de falta de conexão.</li>
+        </ol>
+
+        <h3>Capturas dos 9 passos</h3>
+        <div class="galeria-capturas">
+          <figure class="captura">
+            <img src="demonstracao/imagens/1-interface.png" alt="Passo 1: tela inicial do aplicativo no celular">
+            <figcaption>1. Interface inicial</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/2-audio-transcrito.png" alt="Passo 2: pergunta por áudio transcrita na caixa de texto">
+            <figcaption>2. Pergunta por áudio</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/3-resposta-juridica.png" alt="Passo 3: resposta jurídica com lei e artigo citados">
+            <figcaption>3. Resposta com lei citada</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/4-beneficios.png" alt="Passo 4: cartão do Bolsa Família avaliado localmente">
+            <figcaption>4. Agente de benefícios</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/5-rede.png" alt="Passo 5: lista de CRAS em Ceilândia">
+            <figcaption>5. Agente da rede</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/6-triagem.png" alt="Passo 6: convite para avaliação de risco Fonar">
+            <figcaption>6. Agente de triagem</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/7-alerta-190.png" alt="Passo 7: alerta imediato de risco com botão Ligar 190">
+            <figcaption>7. Perigo imediato (190)</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/8-llm-fora-do-ar.png" alt="Passo 8: orientação pronta quando o LLM está indisponível">
+            <figcaption>8. LLM fora do ar</figcaption>
+          </figure>
+          <figure class="captura">
+            <img src="demonstracao/imagens/9-sem-internet.png" alt="Passo 9: aviso de falta de conexão com interface offline">
+            <figcaption>9. Sem internet</figcaption>
+          </figure>
+        </div>
+
+        <h3>Evidência real dos logs do servidor (passos 2 e 3)</h3>
+        <pre class="bloco-log"><code>15:39:23,167 INFO rede_lilas.http POST /transcrever 200 1215ms
+15:39:28,037 INFO rede_lilas.orquestrador roteamento decidido_por=regra agente=juridico
+15:39:28,981 INFO httpx2 HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+15:39:30,116 INFO rede_lilas.http POST /orquestrar 200 2086ms</code></pre>
+        <p>
+          Os registros completos da execução estão em <a href="demonstracao/logs-do-servidor.txt">logs-do-servidor.txt</a> e <a href="demonstracao/integracao.json">integracao.json</a>. Nenhum texto, áudio ou perfil aparece nos logs.
+        </p>
+      </section>
+
+      <!-- 5. Métricas -->
+      <section id="metricas" class="secao" aria-labelledby="titulo-metricas">
+        <h2 id="titulo-metricas">5. Métricas e resultados</h2>
+        <p>
+          Valores consolidados conforme o <code>ROADMAP.md</code> em <strong>08/12/2026</strong>. Métricas ainda pendentes na Semana 7 aparecem explicitamente como <em>"não medido"</em>.
+        </p>
+
+        <div class="tabela-envoltorio">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Métrica</th>
+                <th scope="col">Meta</th>
+                <th scope="col">Valor medido</th>
+                <th scope="col">Data / Etapa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Precisão jurídica</strong></td>
+                <td>≥ 90% corretas</td>
+                <td><span class="selo-status selo-status--alerta">53,3% (16/30)</span> — abaixo da meta; melhoria da recuperação e nova rodada previstas na S7</td>
+                <td>15/11/2026 (S3)</td>
+              </tr>
+              <tr>
+                <td><strong>Fidelidade às fontes</strong></td>
+                <td>100% citadas; ≤ 5% sem suporte</td>
+                <td><span class="selo-status selo-status--aviso">90% citadas (27/30; 3 recusas) · 3,9% sem suporte</span></td>
+                <td>15/11/2026 (S3)</td>
+              </tr>
+              <tr>
+                <td><strong>Acurácia de elegibilidade</strong></td>
+                <td>≥ 90%</td>
+                <td><span class="selo-status selo-status--ok">100% (80/80 casos fictícios)</span> após correção (79/80 antes)</td>
+                <td>19/11/2026 (S4) e 03/12/2026 (S6)</td>
+              </tr>
+              <tr>
+                <td><strong>Sensibilidade para risco alto</strong></td>
+                <td>100% (nenhum falso negativo)</td>
+                <td><span class="selo-status selo-status--ok">100%</span> (38/38 na triagem Fonar e 0 falsos negativos na suíte de risco/190)</td>
+                <td>S2 e 19/11/2026 (S4)</td>
+              </tr>
+              <tr>
+                <td><strong>Tempo até o 190</strong></td>
+                <td>≤ 2 s</td>
+                <td><span class="selo-status selo-status--ok">cerca de 0,4 s</span> (valor aproximado medido no celular)</td>
+                <td>03/12/2026 (S6)</td>
+              </tr>
+              <tr>
+                <td><strong>Tempo de resposta</strong></td>
+                <td>p95 ≤ 10 s</td>
+                <td><span class="selo-status selo-status--ok">p95 = 4,31 s</span> em 50 perguntas na URL publicada</td>
+                <td>01/12/2026 (S6)</td>
+              </tr>
+              <tr>
+                <td><strong>Usabilidade (SUS com colegas)</strong></td>
+                <td>≥ 70</td>
+                <td><span class="selo-status selo-status--aviso">não medido</span> (duas rodadas planejadas na S7)</td>
+                <td>Previsto na S7</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Evolução semanal -->
+      <section id="evolucao" class="secao" aria-labelledby="titulo-evolucao">
+        <h2 id="titulo-evolucao">6. Entregas por semana</h2>
+        <div class="tabela-envoltorio">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Semana</th>
+                <th scope="col">Entrega principal</th>
+                <th scope="col">O que entrou na aplicação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>S1</strong></td>
+                <td>Problema, riscos e métricas</td>
+                <td>Definições de escopo (DF), 9 specs base e regras inegociáveis (190, saída rápida, ausência de histórico)</td>
+              </tr>
+              <tr>
+                <td><strong>S2</strong></td>
+                <td>Base de conhecimento e primeiro RAG</td>
+                <td>Backend FastAPI, alerta de 190 compartilhado (PWA + servidor), índice em memória e verificação de citações</td>
+              </tr>
+              <tr>
+                <td><strong>S3</strong></td>
+                <td>Comparação LLM × RAG</td>
+                <td>Base legal ampliada (18 normas), relatório comparativo, perfil local, regras de 4 benefícios e triagem Fonar</td>
+              </tr>
+              <tr>
+                <td><strong>S4</strong></td>
+                <td>Sistema multiagente</td>
+                <td>Orquestrador <code>/orquestrar</code>, modo <em>"ajudando outra pessoa"</em>, RAG de benefícios e rede com CRAS e saúde (CNES)</td>
+              </tr>
+              <tr>
+                <td><strong>S5</strong></td>
+                <td>Multimodalidade e deploy</td>
+                <td>Pergunta por áudio com Whisper em memória, container Docker, CI no GitHub Actions e publicação no Azure</td>
+              </tr>
+              <tr>
+                <td><strong>S6</strong></td>
+                <td>Integração completa</td>
+                <td>37 RAs oficiais, 4 perguntas de benefícios levadas ao perfil, faixas de renda, acessibilidade WCAG AA e medições de latência e 190</td>
+              </tr>
+              <tr>
+                <td><strong>S7</strong></td>
+                <td>Testes e refinamento</td>
+                <td>SUS com colegas, melhoria de recuperação do RAG, relatório final, apresentação e este site no GitHub Pages</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. Documentos -->
+      <section id="documentos" class="secao" aria-labelledby="titulo-documentos">
+        <h2 id="titulo-documentos">7. Documentos e artefatos</h2>
+        <p>
+          Os arquivos em PDF e o mapa interativo são publicados diretamente neste site; os relatórios em Markdown e especificações abrem no repositório do GitHub.
+        </p>
+
+        <ul class="lista-docs">
+          <li>
+            <strong>Documentação Técnica — Semana 6 (PDF)</strong>
+            <span>Componentes, arquitetura, stack, demonstração e resultados da S6.</span>
+            <a href="documentos/documentacao-tecnica.pdf">Abrir PDF (1,3 MB)</a>
+          </li>
+          <li>
+            <strong>Mapa Interativo da Arquitetura</strong>
+            <span>Visualização detalhada dos módulos do navegador, servidor, RAG e segurança.</span>
+            <a href="arquitetura/mapa.html">Abrir mapa interativo</a>
+          </li>
+          <li>
+            <strong>Relatório S3 — Comparação LLM × RAG</strong>
+            <span>Avaliação em 30 perguntas oficiais + 10 extras fora do tema.</span>
+            <a href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida/blob/develop/docs/Relat%C3%B3rio%20S3%20-%20Compara%C3%A7%C3%A3o%20LLM%20x%20RAG.md" rel="noreferrer">Ler no GitHub</a>
+          </li>
+          <li>
+            <strong>Relatório S4 — Sistema Multiagentes</strong>
+            <span>Resultados de elegibilidade (80/80), risco alto (38/38) e roteamento.</span>
+            <a href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida/blob/develop/docs/Relat%C3%B3rio%20S4%20-%20Sistema%20multiagentes.md" rel="noreferrer">Ler no GitHub</a>
+          </li>
+          <li>
+            <strong>Roadmap e Registro de Decisões</strong>
+            <span>Plano semana a semana, ordem de corte, métricas e decisões datadas.</span>
+            <a href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida/blob/develop/ROADMAP.md" rel="noreferrer">Ler ROADMAP.md no GitHub</a>
+          </li>
+          <li>
+            <strong>Especificações OpenSpec</strong>
+            <span>Contratos funcionais e de privacidade/segurança do projeto.</span>
+            <a href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida/tree/develop/openspec/specs" rel="noreferrer">Ver specs no GitHub</a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 8. Limitações declaradas -->
+      <section id="limitacoes" class="secao" aria-labelledby="titulo-limitacoes">
+        <h2 id="titulo-limitacoes">8. Limitações declaradas</h2>
+        <ul class="lista-passos">
+          <li><strong>Sem usuárias reais:</strong> toda a validação usa casos, perfis, áudios e capturas fictícios.</li>
+          <li><strong>Precisão jurídica da S3 (53,3%):</strong> o valor real permanece declarado enquanto a recuperação de artigos (sobretudo do Código Penal) é aprimorada na S7.</li>
+          <li><strong>Indisponibilidade do LLM:</strong> quando o modelo está fora do ar, o app exibe orientação pronta genérica e indica o Ligue 180.</li>
+          <li><strong>Aparência discreta pública:</strong> como o código e este site são públicos para fins acadêmicos, o disfarce ("Anotações") é descrito apenas em texto e constitui um limite conhecido em cenário real.</li>
+        </ul>
+      </section>
+
+      <!-- 9. Equipe -->
+      <section id="equipe" class="secao" aria-labelledby="titulo-equipe">
+        <h2 id="titulo-equipe">9. Equipe</h2>
+        <p>Projeto desenvolvido no <strong>Challenge 2 — Residência em IA</strong> pela equipe Rede Lilás:</p>
+        <ul class="grade-equipe">
+          <li>
+            <a class="membro-equipe" href="https://github.com/AnaMarques37" rel="noreferrer">
+              <img src="imagens/equipe/anamarques37.png" alt="Foto de perfil de Ana Beatriz no GitHub" width="72" height="72" loading="lazy">
+              <strong>Ana Beatriz</strong>
+              <span>@AnaMarques37</span>
+            </a>
+          </li>
+          <li>
+            <a class="membro-equipe" href="https://github.com/LeoAlec" rel="noreferrer">
+              <img src="imagens/equipe/leoalec.png" alt="Foto de perfil de Léo Alec no GitHub" width="72" height="72" loading="lazy">
+              <strong>Léo Alec</strong>
+              <span>@LeoAlec</span>
+            </a>
+          </li>
+          <li>
+            <a class="membro-equipe" href="https://github.com/rafaellaborges137-lang" rel="noreferrer">
+              <img src="imagens/equipe/rafaellaborges.png" alt="Foto de perfil de Rafaella Borges no GitHub" width="72" height="72" loading="lazy">
+              <strong>Rafaella Borges</strong>
+              <span>@rafaellaborges137-lang</span>
+            </a>
+          </li>
+          <li>
+            <a class="membro-equipe" href="https://github.com/TulioCeleri" rel="noreferrer">
+              <img src="imagens/equipe/tulioceleri.png" alt="Foto de perfil de Túlio Celeri no GitHub" width="72" height="72" loading="lazy">
+              <strong>Túlio Celeri</strong>
+              <span>@TulioCeleri</span>
+            </a>
+          </li>
+          <li>
+            <a class="membro-equipe" href="https://github.com/vitorgandrade" rel="noreferrer">
+              <img src="imagens/equipe/vitorgandrade.png" alt="Foto de perfil de Vítor Gonçalves no GitHub" width="72" height="72" loading="lazy">
+              <strong>Vítor Gonçalves</strong>
+              <span>@vitorgandrade</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <div class="rodape__interno">
+      <span>Rede Lilás · Projeto acadêmico sem fins comerciais · Distrito Federal</span>
+      <span>
+        <a href="https://rede-lilas.azurewebsites.net" rel="noreferrer">App publicado</a> ·
+        <a href="https://github.com/RedeLilas/Challenge2_QualidadeDeVida" rel="noreferrer">Repositório</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

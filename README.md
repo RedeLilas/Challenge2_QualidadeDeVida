@@ -213,3 +213,20 @@ uv run pytest
 ```
 
 A coleta não altera os trechos: revise `dados/fontes/relatorios/<data>.md` antes de rodar a ingestão. Para incluir uma norma, adicione-a a `fontes.yaml` (com `eixo`) e rode a coleta e a ingestão.
+
+## Site do projeto (GitHub Pages)
+
+O site estático de apresentação do projeto (sem scripts de terceiros, cookies ou formulários) é publicado em https://redelilas.github.io/Challenge2_QualidadeDeVida/ pelo workflow `.github/workflows/pages.yml` a cada push na `develop` que altera `site/`, `docs/` ou `scripts/montar_site.py`.
+
+Para montar e visualizar localmente (só precisa do Python 3.12+, sem dependências extras):
+
+```bash
+python scripts/montar_site.py
+python -m http.server -d _site
+```
+
+O script copia os arquivos de `site/` e uma lista explícita de artefatos de `docs/` para `_site/` (fora do git) e roda as checagens de links relativos, ausência de recursos de terceiros, ausência de coleta, aviso de segurança e métricas do `ROADMAP.md`. Se `docs/orquestrador.mmd` for atualizado na S7, exporte o SVG versionado com:
+
+```bash
+npx @mermaid-js/mermaid-cli -i docs/orquestrador.mmd -o docs/orquestrador.svg
+```

@@ -25,3 +25,6 @@ dados/indice/
 
 # Ensaios da medição de latência (scripts/medir_latencia.py --limite): nunca versionados
 avaliacao/rodadas/*-ensaio/
+
+# Site estático montado para o GitHub Pages (gerado por scripts/montar_site.py)
+_site/
