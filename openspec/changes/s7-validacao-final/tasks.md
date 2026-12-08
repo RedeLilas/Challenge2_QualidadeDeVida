@@ -2,8 +2,8 @@
 
 ## 1. Usabilidade (SUS) — preparação e primeira rodada (terça, 08/12)
 
-- [ ] 1.1 Escrever em `avaliacao/usabilidade/` o roteiro (tarefas T1 a T7 do design), o cartão da persona fictícia e o questionário SUS em português com a fonte da tradução; verificação: a frase de risco do cartão vem dos casos fictícios versionados e dispara a regra (`risco.avaliar`), e nenhum item do roteiro pede dado ou relato da participante
-- [ ] 1.2 Criar `scripts/calcular_sus.py` e o teste dele; verificação: o teste cobre a nota 100 do cenário da spec, uma resposta com item em branco ou fora de 1 a 5 separada como inválida e os campos do `resultado.json` (válidas, inválidas, média, mediana, mínimo, máximo e meta)
+- [x] 1.1 Escrever em `avaliacao/usabilidade/` o roteiro (tarefas T1 a T7 do design), o cartão da persona fictícia e o questionário SUS em português com a fonte da tradução; verificação: a frase de risco do cartão vem dos casos fictícios versionados e dispara a regra (`risco.avaliar`), e nenhum item do roteiro pede dado ou relato da participante
+- [x] 1.2 Criar `scripts/calcular_sus.py` e o teste dele; verificação: o teste cobre a nota 100 do cenário da spec, uma resposta com item em branco ou fora de 1 a 5 separada como inválida e os campos do `resultado.json` (válidas, inválidas, média, mediana, mínimo, máximo e meta)
 - [ ] 1.3 Fazer a primeira rodada de sessões na URL publicada e digitar as respostas em `avaliacao/rodadas/s7-sus/respostas.csv`; verificação: cada sessão tem registro com código, data, aparelho e resultado de cada tarefa, sem nome, e `calcular_sus.py` roda sobre o CSV parcial
 
 ## 2. Recuperação do RAG — desenvolvimento (terça, 08/12)

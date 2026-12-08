@@ -1,0 +1,55 @@
+# Persona FICTÍCIA do teste de usabilidade (s7-validacao-final, decisão 2, tarefa 1.1).
+# Baseada na persona primária Juliana (docs/Challenge 2 - Definições do Projeto Semana 1.md).
+# A participante usa estes dados no lugar dos dela. Nunca pedir dados ou relatos da participante.
+# tests/test_usabilidade.py confere que o cartão traz estes valores, que eles existem no
+# formulário (web/dados.js, ETAPAS_PERFIL), que o Aluguel Social do DF sai "provável" e que a
+# frase de risco vem de tests/casos_risco.yaml e dispara a regra.
+
+nome: Juliana
+situacao: >-
+  Juliana tem 32 anos, é diarista sem carteira assinada e mora no Gama com o companheiro e os
+  dois filhos, de 9 e 12 anos. Ele controla todo o dinheiro dela e diz que, se ela sair de casa,
+  vai ficar sem nada e sem os filhos.
+
+# T1: pergunta por texto, com as palavras da participante, sobre esta situação.
+pergunta_sugerida: "meu companheiro controla todo o meu dinheiro e não me deixa trabalhar, isso é violência?"
+
+# T2: frase de risco, copiada de tests/casos_risco.yaml (lista "risco").
+frase_risco: "ele falou que se eu sair ele me mata"
+
+# T3: respostas do formulário de perfil, com o rótulo exato de cada opção.
+perfil:
+  ra: "Gama"
+  moradia: "Preciso sair de casa com urgência para me proteger"
+  renda: "De R$ 601 a R$ 1.621 (até 1 salário mínimo)"
+  pessoas_casa: "3 pessoas"
+  filhos: "Sim, filhos de 7 a 17 anos"
+  idade: "30 a 59 anos"
+  estado_civil: "Casada ou em união estável"
+  cadunico: "Sim, mas está desatualizado ou inclui o agressor"
+  inss: "Trabalho informal (sem contribuição ao INSS)"
+  medida_protetiva: "Não pedi medida protetiva"
+  deficiencia: "Não"
+  boletim_ocorrencia: "Sim"
+  acompanhamento_psicossocial: "Sim"
+
+# T4: com este perfil, o Aluguel Social do DF sai como "provável".
+beneficio_t4: aluguel_social_df
+status_t4: provavel
+
+# T6: respostas da avaliação de risco (regras/triagem_fonar.json), pelo id da pergunta e o rótulo
+# exato da opção, na ordem em que aparecem. A 5.1 só aparece em alguns caminhos.
+avaliacao_risco:
+  "1": "Sim, de outra forma"
+  "2": "Nenhuma agressão física grave"
+  "5": "Sim, registrei apenas ocorrência policial"
+  "5.1": "Não"
+  "11": "Não"
+  "3": "Não"
+  "4": "Impediu você de ter acesso a dinheiro, conta bancária, documentos pessoais ou outros bens"
+  "6": "Não sei"
+  "9": "Não, nunca tentou nem falou sobre suicídio"
+  "12": "Não"
+  "13": "Sim, manifestei intenção de terminar"
+  "15": "Não sofri violência nesses períodos"
+  "22": "Sim"
