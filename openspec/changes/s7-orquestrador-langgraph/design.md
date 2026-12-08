@@ -29,7 +29,7 @@ A versão mais recente no PyPI em 08/12 é o `langgraph` 1.2.x, com Python ≥ 3
 
 ```
 START → risco ─(sinal e sem "Continuar")→ so_alerta → END
-           └─(sem sinal ou com "Continuar")→ classificacao ─→ responder ─(agente)→ fora_do_tema │ juridico │ explicacao_beneficios │ no_aparelho → montar → END
+           └─(sem sinal ou com "Continuar")→ classificacao ─(agente)→ fora_do_tema │ juridico │ explicacao_beneficios │ no_aparelho → montar → END
 
 classificacao (subgrafo):
 START → regra ─(decidiu)→ END
@@ -37,6 +37,7 @@ START → regra ─(decidiu)→ END
                               └─(inválida/indisponível)→ reserva → END
 ```
 
+- **Escolha do agente:** é uma aresta condicional que sai do nó `classificacao` (a mesma lógica do antigo `_resposta_do_agente`), sem um nó `responder` separado. Assim, o diagrama mostra os quatro caminhos saindo direto da classificação.
 - **Estado:** um `TypedDict` com o pedido, o sinal de risco, a `Classificacao` e a resposta do agente. Os nós devolvem só as chaves que alteram.
 - **Subgrafo:** `classificar(texto, cliente)` passa a invocar o subgrafo compilado e devolve a mesma `Classificacao` de hoje. Assim, os scripts de medição e o servidor usam o mesmo caminho, e a regra não fica duplicada.
 - **Funções reaproveitadas:** os nós chamam `por_regra`, `por_llm`, `_ajustar_tipo`, `_nao_recusar_relato` e a lógica de `_resposta_do_agente`, sem copiar essas funções. O grafo só substitui a composição delas.

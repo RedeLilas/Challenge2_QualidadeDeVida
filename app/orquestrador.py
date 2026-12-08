@@ -537,18 +537,132 @@ INSTRUCOES_AJUDANDO = INSTRUCOES_JURIDICO_CONVERSA + (
 )
 
 
-def _resposta_do_agente(classificacao: Classificacao, indice: Callable, cliente, *, ajudando: bool) -> dict | None:
-    """Resposta gerada no servidor, ou None para os agentes que rodam no aparelho (com o perfil)."""
-    agente, tipo = classificacao.decisao.agente, classificacao.decisao.tipo
-    instrucoes = INSTRUCOES_AJUDANDO if ajudando else INSTRUCOES_JURIDICO_CONVERSA
-    if agente == "fora_do_tema":
-        # Recusa padrão: sem índice e sem LLM de resposta.
-        return {"resposta": FORA_DO_TEMA, "citacoes": [], "recusada": True}
-    if agente == "beneficios" and tipo == "explicacao" and explicar_beneficio is not None:
-        return explicar_beneficio(classificacao.pergunta, indice(), cliente)
-    if agente == "juridico" or (agente == "beneficios" and tipo == "explicacao"):
-        return rag.responder(classificacao.pergunta, indice(), cliente, instrucoes=instrucoes)
-    return None  # benefícios ("tenho direito?"), triagem e rede
+# --- Grafo principal (s7-orquestrador-langgraph, tarefa 2.2) -------------------------------------
+#
+#   START → risco ─(sinal e sem "Continuar")→ so_alerta → END
+#             └─(sem sinal ou com "Continuar")→ classificacao (subgrafo) ─(agente)→ fora_do_tema
+#                                                                                │ juridico
+#                                                                                │ explicacao_beneficios
+#                                                                                │ no_aparelho → montar → END
+
+
+class EstadoOrquestrar(TypedDict, total=False):
+    pedido: PedidoOrquestrar
+    texto: str
+    sinal: dict | None
+    # Chaves do subgrafo de classificação, que roda como um nó deste grafo.
+    perguntas_llm: list[tuple[Decisao, str]] | None
+    classificacao: Classificacao
+    # Resposta gerada no servidor, ou None para os agentes que rodam no aparelho (com o perfil).
+    resposta: dict | None
+    corpo: dict
+
+
+def _comum(sinal: dict | None) -> dict:
+    return {
+        "risco_imediato": sinal is not None,
+        "categoria_risco": sinal["categoria"] if sinal else None,
+        "alerta": risco.ALERTA if sinal else None,
+    }
+
+
+def _no_risco(estado: EstadoOrquestrar) -> EstadoOrquestrar:
+    # Risco imediato antes de tudo, por regra, sem LLM (spec triagem-risco).
+    texto = estado["pedido"].texto
+    return {"texto": texto, "sinal": risco.avaliar(texto)}
+
+
+def _depois_do_risco(estado: EstadoOrquestrar) -> str:
+    return "so_alerta" if estado["sinal"] and not estado["pedido"].alerta_visto else "classificar"
+
+
+def _no_so_alerta(estado: EstadoOrquestrar) -> EstadoOrquestrar:
+    # Sem o toque em "Continuar com minha pergunta" (ou página antiga): só o alerta, e o texto
+    # nunca chega ao LLM. alerta_visto não é controle de segurança: a proteção principal é o
+    # alerta no aparelho, antes do envio (design, "Alerta e Continuar com minha pergunta").
+    corpo = RespostaOrquestrar(
+        **_comum(estado["sinal"]), agente=None, tipo=None, campos=Campos(), resposta=None,
+        outras_perguntas=[], excedeu=False, decidido_por=None,
+    )  # fmt: skip
+    return {"corpo": corpo.model_dump()}
+
+
+def _escolher_agente(estado: EstadoOrquestrar) -> str:
+    decisao = estado["classificacao"].decisao
+    explicacao = decisao.agente == "beneficios" and decisao.tipo == "explicacao"
+    if decisao.agente == "fora_do_tema":
+        return "fora_do_tema"
+    if explicacao and explicar_beneficio is not None:
+        return "explicacao_beneficios"
+    if decisao.agente == "juridico" or explicacao:
+        return "juridico"
+    return "no_aparelho"  # benefícios ("tenho direito?"), triagem e rede
+
+
+def _no_fora_do_tema(estado: EstadoOrquestrar) -> EstadoOrquestrar:
+    # Recusa padrão: sem índice e sem LLM de resposta.
+    return {"resposta": {"resposta": FORA_DO_TEMA, "citacoes": [], "recusada": True}}
+
+
+def _no_explicacao_beneficios(estado: EstadoOrquestrar, runtime: Runtime[Contexto]) -> EstadoOrquestrar:
+    contexto = runtime.context
+    return {"resposta": explicar_beneficio(estado["classificacao"].pergunta, contexto.indice(), contexto.cliente)}
+
+
+def _no_juridico(estado: EstadoOrquestrar, runtime: Runtime[Contexto]) -> EstadoOrquestrar:
+    # Pode lançar llm.LLMIndisponivel: a exceção sobe do grafo até a rota, que devolve 503.
+    contexto = runtime.context
+    instrucoes = INSTRUCOES_AJUDANDO if estado["pedido"].ajudando else INSTRUCOES_JURIDICO_CONVERSA
+    pergunta = estado["classificacao"].pergunta
+    return {"resposta": rag.responder(pergunta, contexto.indice(), contexto.cliente, instrucoes=instrucoes)}
+
+
+def _no_aparelho(estado: EstadoOrquestrar) -> EstadoOrquestrar:
+    return {"resposta": None}
+
+
+def _no_montar(estado: EstadoOrquestrar) -> EstadoOrquestrar:
+    classificacao = estado["classificacao"]
+    # Só o rótulo de quem decidiu e o agente: nunca o texto, as perguntas reescritas ou os campos.
+    logger.info("roteamento decidido_por=%s agente=%s", classificacao.decidido_por, classificacao.decisao.agente)
+    corpo = RespostaOrquestrar(
+        **_comum(estado["sinal"]),
+        agente=classificacao.decisao.agente,
+        tipo=classificacao.decisao.tipo,
+        campos=classificacao.decisao.campos,
+        resposta=estado["resposta"],
+        outras_perguntas=classificacao.outras_perguntas,
+        excedeu=classificacao.excedeu,
+        decidido_por=classificacao.decidido_por,
+    )
+    return {"corpo": corpo.model_dump()}
+
+
+AGENTES_DO_GRAFO = ("fora_do_tema", "juridico", "explicacao_beneficios", "no_aparelho")
+
+
+def _montar_orquestrar():
+    grafo = StateGraph(EstadoOrquestrar, context_schema=Contexto)
+    grafo.add_node("risco", _no_risco)
+    grafo.add_node("so_alerta", _no_so_alerta)
+    grafo.add_node("classificacao", GRAFO_CLASSIFICACAO)
+    grafo.add_node("fora_do_tema", _no_fora_do_tema)
+    grafo.add_node("juridico", _no_juridico)
+    grafo.add_node("explicacao_beneficios", _no_explicacao_beneficios)
+    grafo.add_node("no_aparelho", _no_aparelho)
+    grafo.add_node("montar", _no_montar)
+    grafo.add_edge(START, "risco")
+    grafo.add_conditional_edges("risco", _depois_do_risco, {"so_alerta": "so_alerta", "classificar": "classificacao"})
+    grafo.add_edge("so_alerta", END)
+    grafo.add_conditional_edges("classificacao", _escolher_agente, {a: a for a in AGENTES_DO_GRAFO})
+    for agente in AGENTES_DO_GRAFO:
+        grafo.add_edge(agente, "montar")
+    grafo.add_edge("montar", END)
+    # Sem checkpointer e sem store (spec privacidade-seguranca, "Sem estado da conversa no servidor").
+    return grafo.compile(name="orquestrar")
+
+
+GRAFO_ORQUESTRAR = _montar_orquestrar()
 
 
 def orquestrar(pedido: PedidoOrquestrar, *, indice: Callable, cliente) -> dict:
@@ -556,33 +670,5 @@ def orquestrar(pedido: PedidoOrquestrar, *, indice: Callable, cliente) -> dict:
 
     Pode lançar llm.LLMIndisponivel ao gerar a resposta: a rota devolve 503.
     """
-    # Risco imediato antes de tudo, por regra, sem LLM (spec triagem-risco).
-    sinal = risco.avaliar(pedido.texto)
-    comum = {
-        "risco_imediato": sinal is not None,
-        "categoria_risco": sinal["categoria"] if sinal else None,
-        "alerta": risco.ALERTA if sinal else None,
-    }
-    if sinal and not pedido.alerta_visto:
-        # Sem o toque em "Continuar com minha pergunta" (ou página antiga): só o alerta, e o texto
-        # nunca chega ao LLM. alerta_visto não é controle de segurança: a proteção principal é o
-        # alerta no aparelho, antes do envio (design, "Alerta e Continuar com minha pergunta").
-        corpo = RespostaOrquestrar(
-            **comum, agente=None, tipo=None, campos=Campos(), resposta=None,
-            outras_perguntas=[], excedeu=False, decidido_por=None,
-        )  # fmt: skip
-        return corpo.model_dump()
-    classificacao = classificar(pedido.texto, cliente)
-    # Só o rótulo de quem decidiu e o agente: nunca o texto, as perguntas reescritas ou os campos.
-    logger.info("roteamento decidido_por=%s agente=%s", classificacao.decidido_por, classificacao.decisao.agente)
-    corpo = RespostaOrquestrar(
-        **comum,
-        agente=classificacao.decisao.agente,
-        tipo=classificacao.decisao.tipo,
-        campos=classificacao.decisao.campos,
-        resposta=_resposta_do_agente(classificacao, indice, cliente, ajudando=pedido.ajudando),
-        outras_perguntas=classificacao.outras_perguntas,
-        excedeu=classificacao.excedeu,
-        decidido_por=classificacao.decidido_por,
-    )
-    return corpo.model_dump()
+    saida = GRAFO_ORQUESTRAR.invoke({"pedido": pedido}, context=Contexto(cliente=cliente, indice=indice))
+    return saida["corpo"]
