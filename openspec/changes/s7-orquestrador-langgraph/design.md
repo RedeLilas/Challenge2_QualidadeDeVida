@@ -1,0 +1,96 @@
+# Design
+
+## Context
+
+Veja `proposal.md` (Why). Estado atual de `app/orquestrador.py`:
+
+- `orquestrar(pedido, *, indice, cliente)` chama `risco.avaliar()`. Com sinal e sem `alerta_visto`, devolve só o alerta. Sem isso, chama `classificar()` e depois `_resposta_do_agente()`, registra no log quem decidiu e o agente, e monta a `RespostaOrquestrar`.
+- `classificar(texto, cliente)` segue a ordem `por_regra` → `por_llm` → reserva no jurídico. Na saída do LLM, aplica a ordenação (triagem primeiro) e as travas `_ajustar_tipo` e `_nao_recusar_relato`.
+- `scripts/medir_roteamento.py` e os testes importam `classificar`, `por_regra`, os modelos Pydantic e as instruções. `tests/test_orquestrar_rota.py` e `tests/test_modo_ajudando.py` trocam `orquestrador.explicar_beneficio` em tempo de execução, então os nós precisam ler esse atributo na hora da chamada.
+- A rota `POST /orquestrar` é síncrona (`def`) e converte `llm.LLMIndisponivel` em 503.
+
+A versão mais recente no PyPI em 08/12 é o `langgraph` 1.2.x, com Python ≥ 3.10. Ele depende de `langchain-core`, `langgraph-checkpoint`, `langgraph-prebuilt` e `langgraph-sdk`, e o `langchain-core` traz o `langsmith`.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Declarar o fluxo do orquestrador como `StateGraph`, com um nó por etapa e arestas condicionais que mostrem as decisões.
+- Manter, sem mudança de teste, todo o comportamento atual: contrato, ordem, travas, reserva, log e 503.
+- Gerar do código um diagrama que sirva para a documentação, o relatório e o site.
+
+**Non-Goals:**
+- Usar os modelos de chat do LangChain (`ChatOpenAI` etc.): o `app/llm.py` continua sendo o único cliente do LLM.
+- Paralelizar agentes ou responder às "outras perguntas" no mesmo pedido.
+- Reescrever o RAG (`app/rag/`) como grafo.
+
+## Decisions
+
+### 1. `StateGraph` com subgrafo de classificação
+
+```
+START → risco ─(sinal e sem "Continuar")→ so_alerta → END
+           └─(sem sinal ou com "Continuar")→ classificacao ─→ responder ─(agente)→ fora_do_tema │ juridico │ explicacao_beneficios │ no_aparelho → montar → END
+
+classificacao (subgrafo):
+START → regra ─(decidiu)→ END
+          └─(não decidiu)→ llm ─(saída válida)→ travas → END
+                              └─(inválida/indisponível)→ reserva → END
+```
+
+- **Estado:** um `TypedDict` com o pedido, o sinal de risco, a `Classificacao` e a resposta do agente. Os nós devolvem só as chaves que alteram.
+- **Subgrafo:** `classificar(texto, cliente)` passa a invocar o subgrafo compilado e devolve a mesma `Classificacao` de hoje. Assim, os scripts de medição e o servidor usam o mesmo caminho, e a regra não fica duplicada.
+- **Funções reaproveitadas:** os nós chamam `por_regra`, `por_llm`, `_ajustar_tipo`, `_nao_recusar_relato` e a lógica de `_resposta_do_agente`, sem copiar essas funções. O grafo só substitui a composição delas.
+
+Alternativas consideradas:
+- **Manter o código como está:** não cumpre o objetivo de aprender a ferramenta.
+- **Agente ReAct ou agente com ferramentas (LLM escolhe o caminho):** o LLM passaria a decidir também o caminho do risco e a ordem regra → LLM, o que fere a spec `triagem-risco` (risco por regra, sem LLM) e a `conversa` (regra antes do LLM). Descartado.
+- **API funcional (`@entrypoint`/`@task`):** é mais curta, mas não gera um diagrama com as arestas condicionais, que é o principal ganho para o aprendizado e para a apresentação.
+- **Grafo paralelo atrás de flag:** descartado pela equipe em 08/12, porque dobraria a manutenção na última semana.
+
+### 2. Cliente e índice passados como contexto de execução
+
+O cliente do LLM (o `_ClienteSobDemanda` da rota ou um falso nos testes) e a função `indice` mudam a cada pedido. Eles vão pelo contexto de execução do LangGraph (`context_schema` com um `dataclass`, lido no nó pelo `Runtime`), não pelo estado. Assim, eles não entram no estado do grafo e nunca são serializados.
+
+Alternativa: fechar o cliente e o índice num grafo compilado por pedido. Descartada porque recompilar o grafo a cada pedido custa tempo e esconde a estrutura. O grafo é compilado uma vez, no carregamento do módulo.
+
+### 3. Sem checkpointer, sem rastreamento, sem nova tentativa
+
+- `compile()` sem checkpointer e sem store. Um teste confere que `grafo.checkpointer` é `None` (spec `privacidade-seguranca`, "Sem estado da conversa no servidor").
+- **LangSmith desligado:** o rastreamento só liga com `LANGSMITH_TRACING` (ou o antigo `LANGCHAIN_TRACING_V2`) igual a `true`. Nenhuma das duas existe no `.env.example`, no Dockerfile ou na configuração do App Service. Um teste importa o orquestrador com essas variáveis ausentes e confere que o rastreamento está desligado (`langsmith.utils.tracing_is_enabled()` falso). Também fica registrado no README que essas variáveis não podem ser definidas.
+- **Sem `RetryPolicy`:** uma nova tentativa repetiria chamadas ao LLM e aumentaria a latência. O `LLMIndisponivel` sobe do nó até a rota, que continua devolvendo 503 (teste atual).
+
+### 4. Log continua só com rótulos
+
+O `logger.info("roteamento decidido_por=%s agente=%s", …)` sai de `orquestrar()` e vai para o nó `montar`, com o mesmo formato. O LangGraph não registra o estado nos logs por padrão, e o teste do log sem texto, que já existe, continua valendo.
+
+### 5. Diagrama Mermaid versionado
+
+Um comando (`uv run python -m scripts.diagrama_orquestrador`) grava `grafo.get_graph(xray=True).draw_mermaid()` em `docs/orquestrador.mmd`. Um teste gera o texto de novo e compara com o arquivo. O GitHub mostra Mermaid em Markdown, e o site da `s7-github-pages` mostra o diagrama como texto pré-renderizado ou SVG gerado no build, sem script de terceiros.
+
+Alternativa: `draw_mermaid_png()`. Descartada porque chama um serviço externo (mermaid.ink) para desenhar.
+
+### 6. Equivalência medida, não só testada
+
+- Suíte padrão sem nenhum teste alterado, mais o teste novo do grafo.
+- `scripts/medir_roteamento --sem-llm`: as decisões da regra são comparadas, caso a caso, com a rodada `avaliacao/rodadas/s4/2026-11-19-roteamento-2`.
+- Uma rodada com o DeepSeek (`deepseek-flash`, temperatura 0) registrada em `avaliacao/rodadas/s7/`. Ela serve de evidência, sem meta: o LLM varia entre chamadas (achado da S6, #202), então só a parte da regra precisa ser idêntica.
+
+## Risks / Trade-offs
+
+- [Troca no orquestrador na última semana pode quebrar a conversa] → Ordem de corte: é a primeira mudança da S7 a cortar. O merge só acontece com a suíte inteira e a de risco/190 passando. Se não estiver publicada até quinta à tarde, a versão atual fica.
+- [Imagem maior e partida a frio mais longa] → A imagem é medida antes e depois. A partida a frio (hoje cerca de 38 s até o índice) é medida de novo. O LangGraph é pequeno perto do torch e do Whisper.
+- [Latência extra do grafo] → O grafo roda localmente, com custo de milissegundos. O p95 é medido de novo na rodada oficial da `s7-validacao-final`, que acontece depois desta publicação.
+- [O LangSmith ligar por variável de ambiente definida por engano] → Teste e README. As variáveis do App Service são conferidas na publicação.
+- [API do LangGraph muda entre versões (o `context_schema` é recente)] → A versão fica fixada no `uv.lock`, e o README registra a versão usada.
+- [Exceção dentro do nó vir embrulhada pelo LangGraph] → O teste atual do 503 cobre isso. Se a exceção vier embrulhada, a rota desembrulha antes de responder.
+
+## Migration Plan
+
+1. Branch a partir da `develop`: dependência, grafo e testes (terça e quinta).
+2. PR com a suíte padrão, a de risco/190 e a medição de roteamento só com a regra.
+3. Publicação no Azure com uma mudança de configuração por vez (decisão de 25/11), smoke test na URL e medição da partida a frio.
+4. **Reversão:** `git revert` do merge e nova publicação. O contrato não muda, então o navegador não precisa de alteração em nenhum dos dois sentidos.
+
+## Open Questions
+
+Nenhuma. O formato do diagrama no site (SVG exportado do `.mmd`) foi decidido no design da `s7-github-pages` (decisão 4).
