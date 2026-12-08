@@ -913,6 +913,55 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
   return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das regiões vizinhas por fronteira; depois, as demais do DF.`;
 }
 
+// Endereço no mapa e cópia do endereço (s7-rede-mapa). Só o endereço e o CEP, sem o nome nem o tipo da
+// unidade: a busca fica no histórico do Maps, e "DEAM" ou "Mulher" ali diriam o que foi procurado.
+const AVISO_DO_MAPA = "O mapa abre fora deste app, e a busca pode ficar no histórico do Maps.";
+
+// O mesmo texto vai para a busca e para a cópia: endereço, CEP quando houver e "DF" quando o endereço não
+// termina com o estado (ex.: "S/N Paranoá"), para o Maps não procurar em outro estado. Só vale o "DF" do
+// fim: em "DF 150 Km 12 … Sobradinho" (rodovia) ou "IGES-DF" (instituição), o "DF" não é o estado.
+const ESTADO_NO_FIM = /(^|[\s,/–-])DF\s*$|Distrito Federal/i;
+
+function enderecoDoServico(servico) {
+  const endereco = String(servico.endereco || "").trim();
+  const partes = [endereco];
+  const cep = String(servico.cep || "").trim();
+  if (cep) partes.push(cep);
+  if (!ESTADO_NO_FIM.test(endereco)) partes.push("DF");
+  return partes.join(", ");
+}
+
+function linkDoMapa(servico) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoDoServico(servico))}`;
+}
+
+// status: a linha aria-live do cartão. Não finge que copiou quando o navegador recusa.
+function copiarEnderecoDoLocal(servico, status) {
+  const falhou = () => {
+    status.textContent = "Não foi possível copiar. Selecione o endereço acima.";
+    return false;
+  };
+  const areaDeTransferencia = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+  if (!areaDeTransferencia || typeof areaDeTransferencia.writeText !== "function") return Promise.resolve(falhou());
+  status.textContent = "";
+  let copia;
+  try {
+    copia = areaDeTransferencia.writeText(enderecoDoServico(servico));
+  } catch (_erro) {
+    return Promise.resolve(falhou());
+  }
+  return Promise.resolve(copia).then(
+    () => {
+      status.textContent = "Endereço copiado";
+      return true;
+    },
+    falhou
+  );
+}
+
+// Serviços na ordem dos cartões da tela, para o botão "Copiar endereço" achar o seu pelo índice.
+let locaisNaTela = [];
+
 function renderizarLocais() {
   const selectRa = document.getElementById("filtro-ra");
   const selectTipo = document.getElementById("filtro-tipo");
@@ -981,7 +1030,8 @@ function renderizarLocais() {
   }
 
   container.replaceChildren();
-  filtrados.forEach((s) => {
+  locaisNaTela = filtrados;
+  filtrados.forEach((s, indice) => {
     const g = grupo(s);
     const eh24h = String(s.horario).includes("24 horas");
     const card = document.createElement("article");
@@ -1011,6 +1061,12 @@ function renderizarLocais() {
         <strong>Horário:</strong> ${s.horario}<br>
         <strong>Telefones:</strong> ${s.telefone}
       </p>
+      <div class="place-actions">
+        <a class="place-action" href="${linkDoMapa(s)}" target="_blank" rel="noopener noreferrer" aria-describedby="aviso-mapa-${indice}">Ver no mapa</a>
+        <button type="button" class="place-action" data-copiar="${indice}">Copiar endereço</button>
+        <span class="place-copy-status" id="copia-${indice}" role="status" aria-live="polite"></span>
+      </div>
+      <p class="place-map-note" id="aviso-mapa-${indice}">${AVISO_DO_MAPA}</p>
       <div class="place-phone">
         <span>Fonte: ${formatarFonteUrl(s.fonte_url)} · verificado em ${dataBrasileira(s.data_verificacao)}</span>
         <strong>Confirme por telefone antes de ir</strong>
@@ -1025,6 +1081,13 @@ document.getElementById("filtro-ra")?.addEventListener("change", (e) => {
   renderizarLocais();
 });
 document.getElementById("filtro-tipo")?.addEventListener("change", renderizarLocais);
+document.getElementById("places-list")?.addEventListener("click", (e) => {
+  const botao = e.target.closest("[data-copiar]");
+  if (!botao) return;
+  const indice = Number(botao.dataset.copiar);
+  const status = document.getElementById(`copia-${indice}`);
+  if (locaisNaTela[indice] && status) copiarEnderecoDoLocal(locaisNaTela[indice], status);
+});
 
 // =========================================================================
 // AUTOAVALIAÇÃO DE RISCO (FONAR — web/triagem.js + regras/triagem_fonar.json)
