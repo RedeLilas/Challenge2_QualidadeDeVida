@@ -878,6 +878,8 @@ function situacaoSemRede(escolhida, servicos) {
 
 // primeiro: o primeiro serviço da lista já ordenada, para o aviso citar o que de fato está no topo;
 // primeiroPerto: se ele está na RA de ordenação, numa que ordena como ela ou numa vizinha.
+// A ordem segue a fronteira entre as RAs, não a distância até a unidade (decisão da #215, 08/12/2026):
+// o texto diz "regiões vizinhas por fronteira", e não "próximas" (ex.: Itapoã e Fercal, para Planaltina).
 function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
   if (situacao.caso === "fora_do_df") {
     // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
@@ -887,7 +889,7 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
     );
   }
   if (situacao.caso === "sem_ra") {
-    return "<strong>Escolha sua RA para ver primeiro os locais mais próximos.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
+    return "<strong>Escolha sua RA para ver primeiro os locais da sua região.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
   }
   const ra = situacao.ra;
   const regiao = `<strong>Região selecionada: ${ra}</strong> — `;
@@ -896,8 +898,8 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
     const depois = situacao.semRede
       ? "os plantões 24 horas"
       : situacao.raOrdenacao !== ra
-        ? `as de ${situacao.raOrdenacao} e das RAs vizinhas`
-        : "as das RAs vizinhas";
+        ? `as de ${situacao.raOrdenacao} e das regiões vizinhas por fronteira`
+        : "as das regiões vizinhas por fronteira";
     return `${regiao}No topo, ${situacao.proprios} unidade(s) em ${ra}. Depois, ${depois} e as demais do DF.`;
   }
   // Sem serviço na própria RA: o texto cita a RA do primeiro serviço da lista, que depende do tipo
@@ -905,10 +907,10 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
   if (!primeiro) return `${regiao}Não há unidade em ${ra} nesta lista.`;
   if (situacao.semRede || !primeiroPerto) {
     // Sem web/rede.js, ou nenhuma unidade deste tipo perto (ex.: só DEAM, com Água Quente).
-    const perto = situacao.semRede ? "" : " nem nas RAs próximas";
+    const perto = situacao.semRede ? "" : " nem nas regiões vizinhas por fronteira";
     return `${regiao}Não há unidade em ${ra}${perto}. No topo, os plantões 24 horas; depois, as demais do DF.`;
   }
-  return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das RAs próximas; depois, as demais do DF.`;
+  return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das regiões vizinhas por fronteira; depois, as demais do DF.`;
 }
 
 function renderizarLocais() {
@@ -959,13 +961,16 @@ function renderizarLocais() {
     ? Rede.ordenar(servicosRedeDF, { ra: raAlvo || null, tipo: tipo, propriaRaPrimeiro: true })
     : ordenarLocaisSemRede(servicosRedeDF, raAlvo, tipo);
 
-  // "mesma": serviço na RA dela. "vizinha": na RA de ordenação, numa que ordena como ela ou numa vizinha.
+  // "mesma": serviço na RA dela. "ordenacao": na RA de ordenação ou numa que ordena como ela
+  // (ex.: Arapoanga, para Planaltina). "fronteira": numa RA vizinha por fronteira da RA de ordenação,
+  // ou numa que ordena como a vizinha (ex.: Fercal, que ordena como Sobradinho, para Planaltina).
   function grupo(s) {
     if (!raAlvo) return "";
     if (nomeDaRaNoSite(s.ra) === raAlvo) return "mesma";
     if (!temRede) return "";
     const doSite = Rede.raDoSite(s.ra);
-    if (doSite === situacao.raOrdenacao || situacao.vizinhas.includes(doSite)) return "vizinha";
+    if (doSite === situacao.raOrdenacao) return "ordenacao";
+    if (situacao.vizinhas.includes(doSite)) return "fronteira";
     return "";
   }
 
@@ -985,8 +990,14 @@ function renderizarLocais() {
     let badgeRa = `<span class="status neutral">${s.ra}</span>`;
     if (g === "mesma") {
       badgeRa = `<span class="status good">Na sua Região Administrativa (${s.ra})</span>`;
-    } else if (g === "vizinha") {
+    } else if (g === "ordenacao") {
       badgeRa = `<span class="status good">Perto de ${raAlvo} (${s.ra})</span>`;
+    } else if (g === "fronteira") {
+      // A vizinha é da RA de ordenação (Água Quente -> vizinhas do Recanto das Emas). Quando o serviço está
+      // numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)".
+      const doSite = Rede.raDoSite(s.ra);
+      const onde = nomeDaRaNoSite(s.ra) === doSite ? s.ra : `${s.ra}, região de ${doSite}`;
+      badgeRa = `<span class="status good">Vizinha de ${situacao.raOrdenacao} por fronteira (${onde})</span>`;
     }
 
     card.innerHTML = `
