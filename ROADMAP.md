@@ -152,11 +152,21 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 **Entregável do curso:** relatório final + apresentação.
 **Pronto quando:** todas as métricas medidas, **SUS ≥ 70** e relatório com a seção de limitações.
 
-| Mudança (propor na terça, 08/12) | Status |
+| Mudança (proposta na terça, 08/12) | Status |
 | :--- | :--- |
-| `s7-validacao-final`: rodar todas as métricas, corrigir falhas, SUS com colegas (terça e quinta), relatório e apresentação (sexta) | Planejada |
+| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), relatório final e apresentação (sexta) | Proposta (0/16) |
+| `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Proposta (0/9) |
+| `s7-github-pages`: site estático do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros, com 190, Ligue 180 e saída rápida | Proposta (0/8) |
 
-**Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório.
+**Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório. Entra na `s7-validacao-final`.
+
+**Ordem de corte da S7:**
+1. `s7-orquestrador-langgraph` (se não estiver publicada até quinta à tarde, as métricas finais são medidas na versão atual)
+2. Mapa e vídeo embutidos no site (fica a página com o aviso, os documentos e as métricas)
+3. Melhoria do RAG e rodada oficial refeita (o relatório usa o 16/30 da S3, com a causa)
+4. #215 e achado 5 de acessibilidade (vão para as limitações)
+
+**Nunca cortar:** SUS, métricas na versão final, relatório com a seção de limitações, apresentação, alerta de 190, saída rápida, ausência de histórico e citação de fontes.
 
 ---
 
@@ -232,3 +242,9 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 01/12 | Formulário e filtro da rede com as 35 RAs do DF; sai "Outra RA do DF"; "Moro fora do DF" mostra o Ligue 180 na tela de rede |
 | 01/12 | As 4 perguntas da tela de Benefícios vão para o formulário: deficiência, boletim de ocorrência e acompanhamento psicossocial viram etapas, sem bloquear Benefícios; a necessidade de moradia vem da etapa "Moradia" |
 | 01/12 | Lista oficial conferida (#171): o DF tem 37 RAs, não 35. 26 de Setembro (XXXVI) e Ponte Alta (XXXVII) foram criadas pelas Leis Distritais 7.918 e 7.917, de 03/07/2026; ordenam como Taguatinga e Gama, pela Administração que transfere o acervo. Formulário, filtro, conversa e servidor passam a ter as 37 |
+| 08/12 | S7 com três mudanças: `s7-validacao-final`, `s7-orquestrador-langgraph` e `s7-github-pages`. O LangGraph entra para a equipe aprender a ferramenta, sem ser necessário ao projeto, e é a primeira mudança a cortar |
+| 08/12 | LangGraph só no orquestrador: mesmo contrato e mesmos testes, risco como primeiro nó e sem LLM, sem checkpointer e com o LangSmith desligado. O RAG não vira grafo, e o `app/llm.py` continua sendo o único cliente do LLM |
+| 08/12 | GitHub Pages com o site do projeto, não com a PWA: o app continua só no Azure. Site em HTML e CSS puros, publicado por Actions a partir da `develop`, sem recursos de terceiros |
+| 08/12 | SUS em papel, anônimo (só código da sessão), com persona fictícia e pelo menos 5 colegas em duas rodadas (terça e quinta) |
+| 08/12 | Melhoria da recuperação escolhida por recall@5 no desenvolvimento, com pelo menos 8 perguntas novas de "isso é crime?" escritas pela equipe sem o Claude; o conjunto oficial não muda, e a nova rodada é declarada como refeita |
+| 08/12 | Achado 6 de acessibilidade (canal de emergência por texto) vai para as limitações do relatório final |
