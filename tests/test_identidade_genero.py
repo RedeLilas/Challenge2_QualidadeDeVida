@@ -64,6 +64,11 @@ def test_encaminhamento_nao_atribui_a_lei_o_que_ela_nao_diz():
     assert resposta.extrair_referencias(texto, resposta.LEIS_JURIDICAS) == []
     assert "art." not in texto and "orientação sexual" not in texto
     assert "não fala de mulheres trans nem de identidade de gênero" in texto
+    # Revisão do PR #240: não pode soar como "a lei não vale para mim", e serve também para quem está
+    # ajudando outra pessoa, então não fala com "você".
+    assert "não quer dizer que a mulher trans fique sem proteção" in texto
+    assert "não consigo" not in texto
+    assert "você" not in texto.lower()
     for contato in ("180", "Defensoria Pública do DF", "190"):
         assert contato in texto
 

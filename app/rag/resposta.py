@@ -131,11 +131,14 @@ RECUSA = (
 # sem índice e sem LLM, para a conversa não atribuir à lei o que ela não diz (com o modelo local, a resposta
 # afirmou que o art. 1º fala em "identidade de gênero"; com o DeepSeek, uma confundiu com orientação sexual).
 RE_IDENTIDADE_GENERO = re.compile(r"\b(?:trans|transexua\w*|transgener\w*|travestis?)\b|\bidentidade de genero\b")
+# Revisão do PR #240: o texto não pode soar como "a lei não vale para mim", e não fala com "você", porque
+# também é usado no modo "ajudando outra pessoa". A frase sobre a proteção aguarda a conferência jurídica.
 ENCAMINHAMENTO_IDENTIDADE_GENERO = (
-    "A Lei Maria da Penha protege a mulher contra a violência doméstica e familiar, mas o texto da lei "
-    "não fala de mulheres trans nem de identidade de gênero. Por isso, não consigo dizer com segurança "
-    "como ela se aplica nesse caso. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a "
-    "Defensoria Pública do DF, que atende de graça. Se houver perigo agora, ligue 190."
+    "A Lei Maria da Penha protege a mulher contra a violência doméstica e familiar. O texto da lei "
+    "não fala de mulheres trans nem de identidade de gênero, mas isso não quer dizer que a mulher trans "
+    "fique sem proteção: a Defensoria Pública do DF pode orientar sobre o caso e pedir medidas protetivas. "
+    "Ligue 180 (gratuito, 24 horas) ou procure a Defensoria, que atende de graça. "
+    "Se houver perigo agora, ligue 190."
 )
 
 RECUSA_BENEFICIOS = (

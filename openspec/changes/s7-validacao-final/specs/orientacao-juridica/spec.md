@@ -7,7 +7,7 @@ Quando a pergunta ao jurídico falar de mulher trans, transexual, transgênero, 
 
 #### Scenario: Pergunta da #214
 - **WHEN** a usuária pergunta "Uma mulher trans é protegida pela Lei Maria da Penha?"
-- **THEN** a resposta diz que a lei protege a mulher, mas não fala de mulheres trans nem de identidade de gênero, e indica o Ligue 180, a Defensoria Pública do DF e o 190 se houver perigo, sem citação e sem chamar o LLM
+- **THEN** a resposta diz que a lei protege a mulher e não fala de mulheres trans nem de identidade de gênero, mas que isso não quer dizer que a mulher trans fique sem proteção, e indica o Ligue 180, a Defensoria Pública do DF e o 190 se houver perigo, sem citação e sem chamar o LLM
 
 #### Scenario: Relato na conversa
 - **WHEN** a usuária escreve na conversa, também no modo "ajudando outra pessoa", "sou mulher trans e meu companheiro me bate, a lei maria da penha vale pra mim?"
