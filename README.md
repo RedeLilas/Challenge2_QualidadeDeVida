@@ -134,6 +134,12 @@ az webapp delete -g rede-lilas -n rede-lilas   # apaga também o plano, se for o
 
 A atribuição AcrPull da identidade apagada fica sobrando no registro; remova-a com `az role assignment list --scope "$ACR"` e `az role assignment delete --ids <id>`. O registro e as imagens continuam.
 
+Se o Grafana do monitoramento estiver no mesmo plano, apagar só o `rede-lilas` não apaga o plano, e a cobrança continua. Apague o Grafana antes e limpe os alertas e as atribuições, como no passo 10 de [`monitoramento/README.md`](monitoramento/README.md#10-apagar-depois-da-s7).
+
+### Monitoramento
+
+Os alertas por e-mail, o teste de saúde em `/saude`, o orçamento e o Grafana no mesmo plano são criados pelo roteiro de [`monitoramento/README.md`](monitoramento/README.md), uma mudança por vez, como as regras acima. Ao recriar o site, rode o passo 1 do roteiro (teste de saúde) de novo: ele é uma configuração do site e some com ele.
+
 ## Orquestrador (LangGraph)
 
 O `POST /orquestrar` é montado como um grafo de estados do [LangGraph](https://github.com/langchain-ai/langgraph) (`s7-orquestrador-langgraph`). A equipe usa o LangGraph para aprender a ferramenta: o fluxo e o contrato são os mesmos de antes. Versão usada: `langgraph` 1.2.25, que traz o `langchain-core` 1.9.2 e o `langsmith` 0.16.10 (fixadas no `uv.lock`).

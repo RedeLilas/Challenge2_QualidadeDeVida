@@ -1,0 +1,96 @@
+{
+  "gerado_por": "scripts/serie_qualidade.py",
+  "pontos": [
+    {
+      "data": "2026-11-15",
+      "metrica": "Afirmações sem suporte desenvolvimento (com RAG)",
+      "unidade": "%",
+      "valor": 13.6,
+      "rodada": "2026-11-15-desenvolvimento"
+    },
+    {
+      "data": "2026-11-15",
+      "metrica": "Afirmações sem suporte oficial (com RAG)",
+      "unidade": "%",
+      "valor": 3.9,
+      "rodada": "2026-11-15-oficial"
+    },
+    {
+      "data": "2026-11-15",
+      "metrica": "Precisão desenvolvimento (com RAG)",
+      "unidade": "%",
+      "valor": 53.3,
+      "rodada": "2026-11-15-desenvolvimento"
+    },
+    {
+      "data": "2026-11-15",
+      "metrica": "Precisão desenvolvimento (sem RAG)",
+      "unidade": "%",
+      "valor": 33.3,
+      "rodada": "2026-11-15-desenvolvimento"
+    },
+    {
+      "data": "2026-11-15",
+      "metrica": "Precisão oficial (com RAG)",
+      "unidade": "%",
+      "valor": 53.3,
+      "rodada": "2026-11-15-oficial"
+    },
+    {
+      "data": "2026-11-15",
+      "metrica": "Precisão oficial (sem RAG)",
+      "unidade": "%",
+      "valor": 43.3,
+      "rodada": "2026-11-15-oficial"
+    },
+    {
+      "data": "2026-11-17",
+      "metrica": "Roteamento: acerto",
+      "unidade": "%",
+      "valor": 93.33,
+      "rodada": "s4/2026-11-17-roteamento"
+    },
+    {
+      "data": "2026-11-19",
+      "metrica": "Roteamento: acerto",
+      "unidade": "%",
+      "valor": 96.67,
+      "rodada": "s4/2026-11-19-roteamento"
+    },
+    {
+      "data": "2026-11-19",
+      "metrica": "Roteamento: acerto",
+      "unidade": "%",
+      "valor": 93.33,
+      "rodada": "s4/2026-11-19-roteamento-2"
+    },
+    {
+      "data": "2026-12-01",
+      "metrica": "Latência p95",
+      "unidade": "s",
+      "valor": 3.68,
+      "rodada": "s6-latencia-2026-12-01"
+    },
+    {
+      "data": "2026-12-08",
+      "metrica": "Roteamento: acerto",
+      "unidade": "%",
+      "valor": 100.0,
+      "rodada": "s7/2026-12-08-roteamento"
+    },
+    {
+      "data": "2026-12-08",
+      "metrica": "Roteamento: acerto (só regra)",
+      "unidade": "%",
+      "valor": 100.0,
+      "rodada": "s7/2026-12-08-roteamento-so-regra"
+    },
+    {
+      "data": "2026-12-08",
+      "metrica": "Roteamento: acerto (só regra)",
+      "unidade": "%",
+      "valor": 100.0,
+      "rodada": "s7/2026-12-08-roteamento-so-regra-2"
+    }
+  ]
+}
