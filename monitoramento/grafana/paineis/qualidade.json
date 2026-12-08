@@ -6,7 +6,7 @@
     "rede-lilas",
     "s7"
   ],
-  "timezone": "browser",
+  "timezone": "utc",
   "editable": false,
   "graphTooltip": 1,
   "schemaVersion": 41,
@@ -92,12 +92,13 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "spanNulls": true,
             "showPoints": "always",
             "pointSize": 7
           },
-          "max": 100
+          "max": 100,
+          "displayName": "${__field.labels.Métrica}"
         },
         "overrides": []
       },
@@ -145,7 +146,10 @@
             "fields": [
               "Métrica"
             ],
-            "keepFields": false
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
           }
         }
       ]
@@ -218,11 +222,12 @@
           "custom": {
             "drawStyle": "line",
             "lineWidth": 2,
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "spanNulls": true,
             "showPoints": "always",
             "pointSize": 7
-          }
+          },
+          "displayName": "${__field.labels.Métrica}"
         },
         "overrides": []
       },
@@ -270,7 +275,10 @@
             "fields": [
               "Métrica"
             ],
-            "keepFields": false
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
           }
         }
       ]
@@ -338,7 +346,20 @@
       ],
       "fieldConfig": {
         "defaults": {},
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Data"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true,
