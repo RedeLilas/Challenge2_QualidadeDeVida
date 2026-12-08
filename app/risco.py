@@ -16,7 +16,7 @@ ARQUIVO = Path(__file__).resolve().parents[1] / "regras" / "risco_imediato.json"
 ALERTA = (
     "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). "
     "Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. "
-    "Para conversar com alguém, ligue 180 (gratuito, 24 horas)."
+    "Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas."
 )
 
 # Marcas de acento que a decomposição NFD separa da letra (mesma faixa usada no JavaScript).

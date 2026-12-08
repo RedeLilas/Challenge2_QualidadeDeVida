@@ -1209,11 +1209,12 @@ function renderizarFonar() {
           <strong>Aviso de limite:</strong> ${r.aviso_limite}
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
-          <a href="tel:190" class="quick-exit">Ligar ${r.telefone_emergencia || "190"} (Emergência Policial)</a>
-          <a href="tel:180" class="emergency-call">${r.telefone_orientacao || "Ligue 180 (gratuito, 24 horas)"}</a>
+          <a href="tel:190" class="quick-exit">Ligar ${r.telefone_emergencia || "190"}: polícia, se houver perigo agora</a>
+          <a href="tel:180" class="emergency-call">${r.telefone_orientacao || "Ligar 180: orientação e denúncia"}</a>
           <button type="button" class="secondary-button" id="fonar-ir-locais">Ver DEAMs 24h e Casa da Mulher Brasileira</button>
           <button type="button" class="ghost-button" id="fonar-reiniciar">Refazer avaliação de risco</button>
         </div>
+        <p class="fonar-ambas" style="margin-top:10px; font-size:13px; color:#554a68;">As duas ligações são gratuitas e funcionam 24 horas.</p>
       `;
 
       document.getElementById("fonar-ir-locais")?.addEventListener("click", () => irParaSecao("places"));
@@ -1484,7 +1485,7 @@ function responderLocalComConversa(texto, opcoes = {}) {
       simulada.risco_imediato = true;
       simulada.categoria_risco = "risco";
       simulada.alerta =
-        "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180 (gratuito, 24 horas).";
+        "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.";
     }
     const blocos = Conversa.paraBlocos(simulada, {
       regrasBeneficios: regrasDeBeneficios,
@@ -1528,7 +1529,7 @@ function mostrarLinha190(textoAlerta) {
   const ligar180 = document.createElement("a");
   ligar180.className = "alerta__secundario";
   ligar180.href = "tel:180";
-  ligar180.textContent = "Ligar 180 (gratuito, 24 horas)";
+  ligar180.textContent = "Ligar 180 para conversar com alguém";
 
   aviso.append(titulo, ligar190, ligar180);
   item.append(aviso);
@@ -1561,9 +1562,14 @@ function mostrarAlerta(opcoes = {}) {
   const ligar180 = document.createElement("a");
   ligar180.className = "alerta__secundario";
   ligar180.href = "tel:180";
-  ligar180.textContent = "Ligar 180 para conversar com alguém (gratuito, 24 horas)";
+  ligar180.textContent = "Ligar 180 para conversar com alguém";
 
-  aviso.append(titulo, ligar190, outra, ligar180);
+  // Teste de usabilidade (#225, S01): com "gratuito, 24 horas" só no 180, parecia que o 190 não era.
+  const ambas = document.createElement("p");
+  ambas.className = "alerta__ambas";
+  ambas.textContent = "As duas ligações são gratuitas e funcionam 24 horas.";
+
+  aviso.append(titulo, ligar190, outra, ligar180, ambas);
 
   if (opcoes.comContinuar && textoAguardandoAlerta) {
     const btnContinuar = document.createElement("button");

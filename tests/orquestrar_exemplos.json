@@ -264,7 +264,7 @@
       "resposta": {
         "risco_imediato": true,
         "categoria_risco": "arma",
-        "alerta": "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180 (gratuito, 24 horas).",
+        "alerta": "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.",
         "agente": null,
         "tipo": null,
         "campos": { "beneficio": null, "ra": null, "violencia_sexual_recente": null },
@@ -282,7 +282,7 @@
       "resposta": {
         "risco_imediato": true,
         "categoria_risco": "arma",
-        "alerta": "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180 (gratuito, 24 horas).",
+        "alerta": "Você pode estar em perigo agora. Ligue 190 (Polícia Militar). Se a pessoa em perigo for outra, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.",
         "agente": "juridico",
         "tipo": null,
         "campos": { "beneficio": null, "ra": null, "violencia_sexual_recente": null },
