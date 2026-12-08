@@ -154,7 +154,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 
 | Mudança (proposta na terça, 08/12) | Status |
 | :--- | :--- |
-| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), relatório final e apresentação (sexta) | Proposta (0/16) |
+| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), monitoramento (alertas, Grafana e aviso de mudança do DeepSeek), custo, publicação com aprovação e DAG de retreino no Airflow (demonstração), relatório final e apresentação conferida com a rubrica (sexta) | Em andamento (1/22) |
 | `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Implementada e mesclada (PR #239, 8/9); publicação na #230, com a versão final |
 | `s7-github-pages`: site estático de documentação do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros | Em andamento (5/8; PR #241) |
 | `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Em andamento (3/5): botões e testes prontos; faltam o celular e as limitações do relatório |
@@ -162,13 +162,16 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 **Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório. Entra na `s7-validacao-final`.
 
 **Ordem de corte da S7:**
-1. `s7-rede-mapa` (sai primeiro o "Ver no mapa"; se nem o "Copiar endereço" couber, a mudança vai para os trabalhos futuros)
-2. `s7-orquestrador-langgraph` (se não estiver publicada até quinta à tarde, as métricas finais são medidas na versão atual)
-3. Mapa e vídeo embutidos no site (fica a página com o aviso, os documentos e as métricas)
-4. Melhoria do RAG e rodada oficial refeita (o relatório usa o 16/30 da S3, com a causa)
-5. #215 e achado 5 de acessibilidade (vão para as limitações)
+1. DAG de retreino no Airflow (fica o desenho no slide)
+2. Publicação pelo GitHub Actions (fica o comando do README, e o desenho vai para os trabalhos futuros)
+3. `s7-rede-mapa` (sai primeiro o "Ver no mapa"; se nem o "Copiar endereço" couber, a mudança vai para os trabalhos futuros)
+4. Grafana (ficam os alertas do Azure Monitor)
+5. `s7-orquestrador-langgraph` (se não estiver publicada até quinta à tarde, as métricas finais são medidas na versão atual)
+6. Mapa e vídeo embutidos no site (fica a página com o aviso, os documentos e as métricas)
+7. Melhoria do RAG e rodada oficial refeita (o relatório usa o 16/30 da S3, com a causa)
+8. #215 e achado 5 de acessibilidade (vão para as limitações)
 
-**Nunca cortar:** SUS, métricas na versão final, relatório com a seção de limitações, apresentação, alerta de 190, saída rápida, ausência de histórico e citação de fontes.
+**Nunca cortar:** SUS, métricas na versão final, relatório com a seção de limitações, apresentação, alertas do Azure Monitor, alerta de 190, saída rápida, ausência de histórico e citação de fontes.
 
 ---
 
@@ -255,3 +258,5 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 08/12 | #215: a ordem da rede continua por fronteira entre as RAs, não por distância; a tela diz "regiões vizinhas por fronteira" em vez de "próximas" |
 | 08/12 | Endereço no mapa (`s7-rede-mapa`): link de busca do Google Maps só com o endereço, sem o nome da unidade, com aviso de que a busca pode ficar no histórico do Maps, e "Copiar endereço" como alternativa sem o Maps. Sem mapa embutido e sem chave de API; a saída rápida não muda |
 | 08/12 | GitHub Pages funciona como documentação pública do projeto: removida a faixa fixa de 190/180 e saída rápida apenas do Pages (mantendo-se intacta na aplicação no Azure), preservando o aviso acadêmico de que não substitui atendimento no cabeçalho e adotando a paleta lilás da identidade visual da Rede Lilás |
+| 08/12 | Rubrica da apresentação final (8 critérios, 0 a 3) guardada em `docs/semana 7/`. Entram na `s7-validacao-final`: alertas do Azure Monitor só com métricas agregadas (os logs continuam desligados), Grafana no mesmo plano B3 com login, workflow que avisa quando o changelog do DeepSeek muda, custo mensal com tokens medidos, publicação pelo GitHub Actions com OIDC e aprovação (depois da versão final) e DAG de retreino no Airflow só local, para aprender a ferramenta |
+| 08/12 | Sem canário nem teste A/B: o B3 não tem slots de implantação. A equivalência do LangGraph é apresentada como comparação em sombra fora da produção, e o "retreino" do projeto é reindexar e recalibrar no desenvolvimento |
