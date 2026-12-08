@@ -58,7 +58,9 @@ a:hover {
 
 a:focus-visible,
 button:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+.tabela-envoltorio:focus-visible,
+.bloco-log:focus-visible {
   outline: 3px solid var(--cobalto);
   outline-offset: 2px;
 }

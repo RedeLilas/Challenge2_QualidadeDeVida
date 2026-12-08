@@ -195,30 +195,6 @@ def checar_sem_coleta(pasta_site: Path) -> list[str]:
     return erros
 
 
-def checar_aviso_seguranca(pasta_site: Path) -> list[str]:
-    """Confere que index.html traz tel:190, tel:180 e saída rápida antes do <main>."""
-    erros: list[str] = []
-    index = pasta_site / "index.html"
-    if not index.exists():
-        return ["Arquivo index.html ausente em _site/"]
-
-    html = index.read_text(encoding="utf-8")
-    html_sem_comentarios = re.sub(r"<!--.*?-->", "", html, flags=re.DOTALL)
-    m_main = re.search(r"<main\b", html_sem_comentarios, re.IGNORECASE)
-    if not m_main:
-        return ["Tag <main> não encontrada em index.html"]
-
-    antes_main = html_sem_comentarios[: m_main.start()]
-    if "tel:190" not in antes_main:
-        erros.append("Link tel:190 ausente antes de <main> em index.html")
-    if "tel:180" not in antes_main:
-        erros.append("Link tel:180 ausente antes de <main> em index.html")
-    if "data-saida-rapida" not in antes_main and "saida-rapida" not in antes_main:
-        erros.append("Botão de saída rápida ausente antes de <main> em index.html")
-
-    return erros
-
-
 def checar_metricas_roadmap(pasta_site: Path, caminho_roadmap: Path = ROADMAP_PADRAO) -> list[str]:
     """Confere que todas as métricas da tabela '## Métricas' do ROADMAP.md aparecem em index.html."""
     index = pasta_site / "index.html"

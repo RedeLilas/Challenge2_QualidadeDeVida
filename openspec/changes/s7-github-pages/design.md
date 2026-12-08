@@ -67,13 +67,12 @@ As funções de checagem ficam em `scripts/montar_site.py`, e o teste as chama s
 - **Links relativos:** todo `href` e `src` relativo nos HTML e CSS aponta para um arquivo existente.
 - **Sem terceiros:** nenhum `src`, `<link rel=stylesheet>`, `@import`, `url()`, `<iframe>`, `<video>`, `<source>` ou `poster` com URL absoluta de outro domínio. `<a href>` externo é permitido.
 - **Sem coleta:** nenhum `<form>`, `document.cookie`, `localStorage`, `fetch` ou `XMLHttpRequest` nos arquivos do site.
-- **Aviso:** o `index.html` tem `tel:190`, `tel:180` e o botão de saída rápida antes do `<main>`.
 - **Métricas:** cada métrica da tabela "Métricas" do `ROADMAP.md` aparece na tabela do site.
-- **Navegador (marca `navegador`):** axe-core no `index.html` e no mapa, nas larguras de 390 px e 1280 px, como na S6. Confere que todas as requisições da página vão só ao servidor local de teste e que nenhum cookie é criado. Também confere que a saída rápida não deixa a página no histórico: depois do clique, `history.length` não cresce, e `page.go_back()` não volta ao site.
+- **Navegador (marca `navegador`):** axe-core no `index.html` e no mapa, nas larguras de 390 px e 1280 px, como na S6. Confere que todas as requisições da página vão só ao servidor local de teste e que nenhum cookie é criado.
 
-### 6. Saída rápida e aviso
+### 6. Aviso acadêmico e identidade visual
 
-O botão é um `<a href="https://www.climatempo.com.br/…">` (o mesmo site neutro do app) com `rel="noreferrer"`. O `saida.js` intercepta o clique e usa `location.replace()`. Sem JS, o link ainda funciona, mas deixa a página no histórico. O aviso no topo diz: "Projeto acadêmico. Não substitui atendimento. Em perigo agora: ligue 190. Orientação: Ligue 180."
+Por decisão de 08/12, como o GitHub Pages funciona exclusivamente como documentação pública do projeto (e o atendimento/app permanece no Azure com 190, Ligue 180 e saída rápida), a faixa fixa de segurança e o `saida.js` foram removidos do Pages. O cabeçalho exibe a nota clara de que o projeto é acadêmico, não substitui atendimento e usa apenas casos fictícios. A folha de estilos usa a paleta lilás da identidade visual da Rede Lilás (`web/styles.css` e `mapa-arquitetura.html`), mantendo contraste WCAG 2.1 AA.
 
 ### 7. Vídeo e capturas
 
@@ -82,7 +81,7 @@ O botão é um `<a href="https://www.climatempo.com.br/…">` (o mesmo site neut
 ## Risks / Trade-offs
 
 - [O site explica o disfarce do app (nome "Anotações" e ícone discreto), e quem tem acesso ao celular da vítima pode aprender a reconhecê-lo] → Isso já é público no repositório e no `DESIGN.md`, e o projeto é acadêmico, sem usuárias reais. O site descreve a aparência discreta em texto, sem mostrar o ícone da tela inicial. O relatório final registra esse limite.
-- [O título "Rede Lilás" fica no histórico do navegador de quem visita] → A saída rápida tira a página atual do histórico, mas não as visitas anteriores. O aviso do topo é para o caso raro de uma mulher em risco chegar ao site. O público do site é quem avalia o curso.
+- [O título "Rede Lilás" fica no histórico do navegador de quem visita] → O público do site é quem avalia o curso e consulta a documentação técnica; o cabeçalho deixa explícito que é um projeto acadêmico que não substitui atendimento. A aplicação de atendimento no Azure mantém aparência discreta ("Anotações") e saída rápida.
 - [Configuração do Pages depende de administração na organização] → Primeira tarefa de terça. Sem ela, o workflow falha só no deploy, e o `_site/` fica como artefato do Actions para a apresentação.
 - [Vídeo de 3,4 MB e PDF de 1,3 MB] → Dentro do limite do Pages (1 GB por site). `preload="none"` evita baixar o vídeo sem clique.
 - [Métricas desatualizadas no site] → A tabela é escrita à mão e conferida contra o ROADMAP pelo teste. A atualização final é feita na sexta, junto com o relatório.

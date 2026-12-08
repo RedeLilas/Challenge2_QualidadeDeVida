@@ -225,7 +225,7 @@ python scripts/montar_site.py
 python -m http.server -d _site
 ```
 
-O script copia os arquivos de `site/` e uma lista explícita de artefatos de `docs/` para `_site/` (fora do git) e roda as checagens de links relativos, ausência de recursos de terceiros, ausência de coleta, aviso de segurança e métricas do `ROADMAP.md`. Se `docs/orquestrador.mmd` for atualizado na S7, exporte o SVG versionado com:
+O script copia os arquivos de `site/` e uma lista explícita de artefatos de `docs/` para `_site/` (fora do git) e roda as checagens de links relativos, ausência de recursos de terceiros, ausência de coleta e métricas do `ROADMAP.md`. Se `docs/orquestrador.mmd` for atualizado na S7, exporte o SVG versionado com:
 
 ```bash
 npx @mermaid-js/mermaid-cli -i docs/orquestrador.mmd -o docs/orquestrador.svg

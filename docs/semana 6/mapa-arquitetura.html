@@ -476,7 +476,7 @@ function face(c) {
 for (const c of CARTOES) {
   c.k ||= PADRAO[c.f]; c.x0 = colX(c.c);
   c.el = el("button", "cartao " + c.k, face(c));
-  c.el.type = "button"; c.el.style.cssText = `left:${c.x0}px;width:${LARG}px`;
+  c.el.type = "button"; c.el.setAttribute("aria-label", c.t); c.el.style.cssText = `left:${c.x0}px;width:${LARG}px`;
   c.el.onclick = () => abrir(c.id);
   // Com o teclado, o cartão em foco precisa estar na tela.
   c.el.onfocus = () => { if (c.el.matches(":focus-visible") && !naTela(c)) centralizar(c); };

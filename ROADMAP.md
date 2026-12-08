@@ -156,7 +156,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | :--- | :--- |
 | `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), relatório final e apresentação (sexta) | Proposta (0/16) |
 | `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Proposta (0/9) |
-| `s7-github-pages`: site estático do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros, com 190, Ligue 180 e saída rápida | Proposta (0/8) |
+| `s7-github-pages`: site estático de documentação do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros | Em andamento (5/8; PR #241) |
 
 **Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório. Entra na `s7-validacao-final`.
 
@@ -248,3 +248,4 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 08/12 | SUS em papel, anônimo (só código da sessão), com persona fictícia e pelo menos 5 colegas em duas rodadas (terça e quinta) |
 | 08/12 | Melhoria da recuperação escolhida por recall@5 no desenvolvimento, com pelo menos 8 perguntas novas de "isso é crime?" escritas pela equipe sem o Claude; o conjunto oficial não muda, e a nova rodada é declarada como refeita |
 | 08/12 | Achado 6 de acessibilidade (canal de emergência por texto) vai para as limitações do relatório final |
+| 08/12 | GitHub Pages funciona como documentação pública do projeto: removida a faixa fixa de 190/180 e saída rápida apenas do Pages (mantendo-se intacta na aplicação no Azure), preservando o aviso acadêmico de que não substitui atendimento no cabeçalho e adotando a paleta lilás da identidade visual da Rede Lilás |
