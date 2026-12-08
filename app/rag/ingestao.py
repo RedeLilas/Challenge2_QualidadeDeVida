@@ -36,6 +36,9 @@ def _trecho(
     ancora = next((d.ancora for d in partes if d.ancora), "")
     # O caput entra mesmo quando vetado, para o trecho dizer de qual artigo é.
     linhas = [caput.texto] + [d.texto for d in partes if d is not caput]
+    rubrica = norma.get("rubricas", {}).get(caput.artigo)
+    if rubrica:
+        linhas.insert(0, rubrica)
     return {
         "id": f"{norma['id']}:{(unidade or caput).id}",
         "norma_id": norma["id"],
