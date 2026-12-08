@@ -250,5 +250,6 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 08/12 | SUS em papel, anônimo (só código da sessão), com persona fictícia e pelo menos 5 colegas em duas rodadas (terça e quinta) |
 | 08/12 | Melhoria da recuperação escolhida por recall@5 no desenvolvimento, com pelo menos 8 perguntas novas de "isso é crime?" escritas pela equipe sem o Claude; o conjunto oficial não muda, e a nova rodada é declarada como refeita |
 | 08/12 | Achado 6 de acessibilidade (canal de emergência por texto) vai para as limitações do relatório final |
+| 08/12 | Perguntas novas de "crime" (#226) em `avaliacao/conjuntos/desenvolvimento_crime.yaml`, com conferência obrigatória; o `desenvolvimento.yaml` continua com 15 perguntas e 10 extras |
 | 08/12 | #215: a ordem da rede continua por fronteira entre as RAs, não por distância; a tela diz "regiões vizinhas por fronteira" em vez de "próximas" |
 | 08/12 | Endereço no mapa (`s7-rede-mapa`): link de busca do Google Maps só com o endereço, sem o nome da unidade, com aviso de que a busca pode ficar no histórico do Maps, e "Copiar endereço" como alternativa sem o Maps. Sem mapa embutido e sem chave de API; a saída rápida não muda |

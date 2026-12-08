@@ -52,6 +52,8 @@ Antes da T2, quem conduz avisa que a frase é fictícia. O roteiro não tem perg
 
 Primeiro, a equipe escreve, sem o Claude (spec "Autoria das perguntas e gabaritos"), pelo menos 8 perguntas novas de desenvolvimento da categoria "crime", com o artigo aceito e a conferência de uma segunda pessoa. As 30 oficiais não são lidas para escrever essas perguntas.
 
+As perguntas novas ficam em `avaliacao/conjuntos/desenvolvimento_crime.yaml` (decisão de 08/12/2026), como já acontece com as de benefícios. O `desenvolvimento.yaml` continua com 15 perguntas e 10 extras, como pede a spec, e a medição da #213 continua comparável. `scripts/validar_conjuntos.py crime` exige pelo menos 8 perguntas de "crime", o gabarito, o autor e a conferência por outra pessoa, ids que não repetem os do desenvolvimento e nenhum texto igual ao de uma pergunta oficial. O validador só compara os textos: ninguém precisa abrir o `oficial.yaml`. O `medir_recuperacao.py` lê os dois arquivos de desenvolvimento.
+
 Depois, `scripts/medir_recuperacao.py` (sem LLM) mede, no conjunto de desenvolvimento, quantas perguntas têm um artigo aceito no top 5 (recall@5), no total e por categoria. São três candidatas, comparadas com a versão atual:
 
 - **A. Top 8 em vez de top 5:** é a mais simples. Envia mais trechos ao LLM (tokens e latência) e amplia o que a conferência de citação aceita.
