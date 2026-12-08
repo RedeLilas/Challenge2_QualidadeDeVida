@@ -16,8 +16,11 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 - SUS medido com pelo menos 5 colegas, em duas rodadas (terça e quinta), com cálculo por script.
 - Uma melhoria de recuperação escolhida por medição no desenvolvimento, e a rodada oficial refeita.
 - Todas as métricas com data e versão da imagem final no relatório.
+- Apresentação conferida com a rubrica do curso, com alertas, painel de monitoramento, custo e o ciclo de retreino mostrados (decisões 7 a 10).
 
 **Non-Goals:**
+- Logs HTTP, logs da aplicação na plataforma ou Application Insights (decisão da S5).
+- Canário, teste A/B ou sombra em produção, e Airflow publicado.
 - Novo conjunto oficial ou mudança nas 30 perguntas (fere "Separação e congelamento").
 - Trocar o modelo de produção, o modelo de embeddings ou o corretor.
 - Revisão humana das notas do corretor (decisão de 09/11).
@@ -108,6 +111,61 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 
 `docs/semana 7/Relatório final.md`, exportado em PDF como a documentação técnica da S6. As seções seguem a spec ("Conteúdo do relatório final"), mais uma seção curta sobre o aprendizado com o LangGraph, se publicado. Os slides da apresentação ficam em `docs/semana 7/`, e o site da `s7-github-pages` leva aos dois.
 
+A apresentação é conferida com a rubrica do curso, guardada em `docs/semana 7/Rubrica da apresentação final.jpeg` (decisão de 08/12/2026). São 8 critérios, de 0 a 3, e o plano para cada um é:
+
+| Critério | O que leva ao 3 |
+|---|---|
+| Problema e proposta | Problema, usuária e meta, e por que ML e LLM: o RAG responde perguntas em linguagem livre sobre 16 normas. Mostrar também onde **não** usamos ML de propósito: o alerta de 190 é por regra, para ter 100% de sensibilidade, e os benefícios são regras versionadas. |
+| Arquitetura | Um diagrama com cores para **ML** (e5 na busca, Whisper no áudio), **LLM** (DeepSeek na classificação de reserva e na redação) e **regras** (190, triagem, benefícios), mais a tabela de alternativas: LLM x RAG (S3), Chroma → memória (S2), Ollama x DeepSeek, Azure x Hugging Face Spaces (S5), função x LangGraph (S7) |
+| Demonstração | O fluxo principal na URL publicada, o alerta de 190 com "Continuar", a recusa de pergunta fora do tema e o modo degradado numa instância local sem a chave (nunca derrubando a versão publicada). Vídeo de reserva. |
+| Serving, automação e custo | Container, CI, escolha batch × online (vetores gerados no build e consulta online), decisão 10 e custo da decisão 9 com construir × comprar |
+| Monitoramento, drift e retreino | **Meta 2, não 3** (decisão 8). O 3 pede teste em produção (A/B, canário ou sombra) **e** retreino demonstrado. Sem slots no B3 e sem dados da usuária, não há teste em produção. O slide mostra os alertas, o drift e o ciclo de retreino, e declara essa ausência |
+| Avaliação e resultados | Cada métrica ao lado da linha de base (LLM sem RAG, 16/30 da S3, roteamento só por regra) e a análise de erro ligada à meta |
+| Respostas às perguntas | Lista de perguntas prováveis por área, cada uma com uma pessoa responsável, e as limitações ditas com franqueza |
+| Comunicação e tempo | Até 15 minutos no ensaio cronometrado de quinta, cerca de 3 minutos por pessoa, narrativa do problema ao resultado |
+
+### 8. Monitoramento e drift sem dados da usuária
+
+A decisão da S5 continua: nenhum log HTTP, nenhum log da aplicação na plataforma e nenhum Application Insights, porque os logs HTTP trazem IP. O monitoramento usa só as **métricas agregadas** da plataforma:
+
+- **Alertas do Azure Monitor** com um grupo de ações por e-mail para a equipe. Limites iniciais: mais de 5 respostas 5xx em 5 minutos, tempo médio de resposta acima de 10 s em 15 minutos e o teste de saúde abaixo de 100% em 5 minutos. O alerta de tempo tem dois problemas, que a 7.1 confere antes de fixar o limite e a janela:
+  - **Tráfego baixo:** uma única requisição lenta domina a média. A primeira transcrição depois de cada publicação leva ~25 s (README), e pode disparar o alerta a cada publicação e no teste de fumaça da 7.4.
+  - **Teste de saúde:** se as chamadas a `/saude`, uma por minuto, entrarem na métrica de tempo de resposta, elas diluem a média e escondem respostas lentas.
+
+  A 7.1 manda uma requisição lenta conhecida (uma transcrição) e confere na métrica se as chamadas de saúde entram. Com esse resultado, escolhe o limite, a janela e a agregação e os registra neste design. Se o disparo depois de publicar não puder ser evitado, ele fica registrado aqui como esperado. O teste de saúde do App Service aponta para `/saude`. Ligar o teste é uma mudança de configuração, então segue a regra do README de uma mudança por vez.
+- **Grafana** como segundo web app no mesmo plano B3, que já é pago, com a imagem oficial `grafana/grafana`. Ele lê o Azure Monitor com a identidade gerenciada do próprio web app (papel "Monitoring Reader" só no grupo de recursos), sem senha. Fontes e painéis ficam versionados em `monitoramento/grafana/` (provisioning), e não precisam de disco persistente. O acesso anônimo fica desligado, e a senha de admin vem de uma configuração do site, como a chave do LLM. Tem dois painéis: as métricas do site e a qualidade ao longo do tempo, lendo os `resultado.json` das rodadas versionadas no GitHub (plugin Infinity). A memória do plano é conferida depois de ligar o Grafana.
+- **Drift do modelo:** um workflow agendado (`.github/workflows/changelog-deepseek.yml`, uma vez por dia) lê a página pública de changelog da API do DeepSeek, compara com a versão registrada em `avaliacao/modelo_producao.txt` (hoje `DeepSeek-V4.1-Flash-1017`) e abre uma issue quando ela muda. Regra de extração (revisão do PR #249):
+  - O script procura no texto da página todas as ocorrências de `DeepSeek-V<números e pontos>-Flash-<4 dígitos>`, a expressão `DeepSeek-V[0-9]+(\.[0-9]+)*-Flash-[0-9]{4}`.
+  - A versão atual é a primeira ocorrência, porque o changelog lista a mais recente primeiro.
+  - Se a página não abrir, o workflow falha, e o GitHub avisa a pessoa que criou o agendamento.
+  - Se a página abrir mas não tiver nenhuma ocorrência, o workflow abre uma issue dizendo que não conseguiu ler a versão. O caso nunca é tratado como "versão igual", para a verificação não ficar em silêncio para sempre se a página mudar de formato. Não usa a chave nem envia perguntas. A issue pede rodar o conjunto de desenvolvimento e comparar com a última rodada.
+- **Drift de conhecimento:** uma norma nova ou alterada segue o fluxo "Atualizar as normas" do README (validar, reindexar e medir o desenvolvimento).
+- **"Retreino":** o projeto não treina modelos. O equivalente é reindexar e recalibrar no conjunto de desenvolvimento e depois conferir no oficial congelado. A decisão 3 (candidatas A, B e C pelo recall@5, rodada oficial refeita) é esse ciclo, feito à mão, e é assim que a apresentação o mostra. A decisão 10 o automatiza como demonstração.
+- **Teste em produção:** não há. O plano B3 (Basic) não tem slots de implantação, que começam no Standard, então não há canário. A equivalência do LangGraph (30 casos iguais só com a regra, 30/30 com o DeepSeek) é uma comparação em sombra **fora** da produção e é apresentada com esse nome. Por isso a meta neste critério da rubrica é 2, e não 3 (revisão do PR #249).
+
+Alternativas consideradas:
+- **Application Insights ou Log Analytics:** trariam IP e, conforme a configuração, a query string. Descartados pela decisão da S5 e pela spec `privacidade-seguranca`.
+- **Contar os rótulos de roteamento por dia em produção** (drift de uso): os rótulos não têm texto, mas contá-los exige ligar o log do container na plataforma, contra a decisão da S5. Não adotado. Vai para os trabalhos futuros.
+- **Azure Managed Grafana:** tem custo por instância, e não confirmamos que a assinatura de estudante permite. **Grafana Cloud:** exigiria entregar uma credencial do Azure a um terceiro. **Grafana local:** não monitora de verdade. Os três foram descartados.
+- **Só alertas, sem o Grafana:** é a versão mínima e fica se o Grafana for cortado.
+- **Sombra dentro do container** (sugestão da revisão do PR #249): o orquestrador rodaria em paralelo só com a regra, sem LLM, e o app guardaria em memória só a contagem de rótulos iguais e diferentes, exposta como número agregado para o Grafana. Não liga log nem guarda texto, mas pede um endpoint novo, com requisito de privacidade próprio, e código depois da versão final. Não cabe com segurança até sexta. Vai para os trabalhos futuros como o caminho para o 3.
+
+### 9. Custo
+
+- **LLM:** os tokens por pergunta (`usage` da resposta: entrada, saída e cache) são medidos localmente, com o código da versão final e as perguntas de `avaliacao/conjuntos/latencia.yaml`, em `avaliacao/rodadas/s7-custo/`. O log de produção não muda, porque a spec limita o que ele pode ter. O custo em US$ usa a página de preços do DeepSeek, com a data da consulta.
+- **Azure:** B3 (~US$ 1,60 por dia, README), ACR Basic e banda, pela análise de custo do Cost Management. Um orçamento com alerta por e-mail completa o monitoramento.
+- **Construir × comprar:** tudo que recebe o texto da usuária roda no nosso container (e5, Whisper, regras), exceto o LLM, que é comprado, com o risco declarado (decisão de 09/11). O relatório compara com APIs equivalentes de embeddings e de transcrição pelo preço e pela privacidade.
+
+### 10. Automação: publicação com aprovação e DAG de retreino
+
+- **CD:** `.github/workflows/publicar.yml`, disparado só à mão (`workflow_dispatch`), na branch padrão, a `develop`. A `main` está parada desde a S2, e um gatilho de push nela nunca dispararia (revisão do PR #249). Ele monta a imagem no runner do GitHub, porque a assinatura de estudante bloqueia o `az acr build`, e a envia ao ACR com a tag do commit. Depois espera a aprovação no environment `producao` e troca a imagem com o mesmo comando do README. Por fim, roda o teste de fumaça (`/saude` e uma pergunta jurídica fictícia), que reaproveita o "Conferir" do README. O login no Azure é por OIDC, com credencial federada numa identidade gerenciada atribuída pelo usuário (o tenant pode bloquear app registration), com AcrPush no registro e Website Contributor no site. Entra só **depois** da versão final de quinta, para não arriscar a publicação medida.
+- **DAG de retreino no Airflow**, só local (docker compose, em `monitoramento/airflow/`): validar os dados, reindexar, medir o recall@5 no desenvolvimento, comparar com a linha de base e marcar para publicar se melhorou. É uma demonstração para aprender a ferramenta, como o LangGraph. Em produção, o agendamento do GitHub Actions basta para as poucas tarefas em lote do projeto.
+
+Alternativas consideradas:
+- **CD sem aprovação:** fere a regra da equipe de confirmar antes de publicar. Descartado.
+- **Webhook do ACR no App Service** (publica a cada envio de uma tag fixa): não tem aprovação nem teste de fumaça. Descartado.
+- **Airflow publicado no Azure:** agendador, servidor web e Postgres não cabem bem no B3 e aumentariam o custo. Descartado.
+
 ## Risks / Trade-offs
 
 - [Menos de 5 colegas disponíveis] → Duas rodadas (terça e quinta). Com menos de 5, o relatório declara o número e a limitação.
@@ -116,6 +174,11 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 - [Pouco tempo para os 4 envios ao corretor na quinta] → O material é preparado assim que a rodada termina. Se a conferência rejeitar um arquivo, o relatório registra, como na S3.
 - [Mudança tardia invalida uma medição] → A regra da decisão 5 ("versão final" na quinta à noite) e a suíte de risco/190 em todo PR.
 - [O LangGraph publicado na quinta muda o p95] → O p95 é medido na sexta, já com a versão final.
+- [O Grafana exposto na internet] → Login obrigatório, sem acesso anônimo, senha só na configuração do site, e o leitor do Azure Monitor limitado ao grupo de recursos. Os painéis não têm texto nem IP, porque as métricas não têm.
+- [O Grafana tira memória da aplicação no B3] → A memória do plano é conferida depois de ligar o Grafana. Se passar de 85%, o Grafana é apagado e ficam só os alertas.
+- [O CD quebra a versão final] → Ele entra só depois das medições da versão final, com aprovação e teste de fumaça. A reversão volta a tag anterior com o comando do README.
+- [Não dá para criar a credencial federada no tenant] → O CD vai para os trabalhos futuros, e a apresentação mostra o desenho do pipeline.
+- [Pouco tempo para o Airflow] → É o primeiro corte da S7. O slide mostra o DAG desenhado e o ciclo feito à mão na decisão 3.
 
 ## Migration Plan
 
