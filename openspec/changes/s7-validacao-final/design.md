@@ -66,7 +66,7 @@ Alternativa descartada: reescrever a pergunta com o LLM antes da busca. Seria um
 
 ### 4. Rodada oficial refeita
 
-Com a candidata escolhida publicada, `scripts.rodada congelar` confere que o hash de `oficial.yaml` é o mesmo da S3, sem novo congelamento do conteúdo. As duas versões (LLM sem RAG e com RAG) rodam no mesmo dia, com o `deepseek-flash` e o changelog registrados, em `avaliacao/rodadas/<data>-oficial/`, sem sobrescrever a rodada da S3. Os 4 envios ao Gemini 4 Argon seguem a S3: códigos neutros, ordem sorteada, 3 respostas erradas de propósito por arquivo e conferência pelo `scripts/conferir.py`.
+Com a candidata escolhida publicada, `scripts.rodada rodar oficial` confere o hash do congelamento de 15/11. O `scripts.rodada congelar` não é rodado de novo: ele grava um congelamento novo, que substituiria o de 15/11 e deixaria de bater com o hash citado no relatório da S3. O hash registrado na S3 (`57abec…`) é o do arquivo com fim de linha CRLF, gravado num checkout do Windows; no Mac e no Linux, o mesmo conteúdo tem LF e outro hash. Desde 08/12/2026, `scripts/rodada.py` compara o conteúdo sem contar o fim de linha, e o `.gitattributes` fixa LF nos conjuntos. O conteúdo não mudou desde 12/11, e o hash do relatório da S3 continua valendo. As duas versões (LLM sem RAG e com RAG) rodam no mesmo dia, com o `deepseek-flash` e o changelog registrados, em `avaliacao/rodadas/<data>-oficial/`, sem sobrescrever a rodada da S3. Os 4 envios ao Gemini 4 Argon seguem a S3: códigos neutros, ordem sorteada, 3 respostas erradas de propósito por arquivo e conferência pelo `scripts/conferir.py`.
 
 ### 5. Métricas da versão final
 
