@@ -33,6 +33,11 @@ ENV GF_AUTH_ANONYMOUS_ENABLED=false \
     GF_ANALYTICS_CHECK_FOR_UPDATES=false \
     GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false \
     GF_NEWS_NEWS_FEED_ENABLED=false \
+    # Sem a pré-instalação de plugins a cada início (sem disco, ela baixaria ~19 plugins do grafana.com
+    # a cada reinício) e sem buscar no grafana.com a chave que confere a assinatura dos plugins (a
+    # chave que vem com o Grafana basta).
+    GF_PLUGINS_PREINSTALL_DISABLED=true \
+    GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED=true \
     # Leitura do Azure Monitor com a identidade gerenciada do web app.
     GF_AZURE_MANAGED_IDENTITY_ENABLED=true
 

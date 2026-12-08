@@ -9,7 +9,10 @@ Entram três formatos de rodada:
   precisão com e sem RAG e afirmações sem suporte com RAG, em %;
 - roteamento (`scripts/medir_roteamento.py`, conjunto s4/roteamento): acerto em %, separando as
   rodadas só com a regra;
-- latência (`scripts/medir_latencia.py`): p95 em segundos, sem os ensaios.
+- latência (`scripts/medir_latencia.py`): p95 em segundos, sem os ensaios. O valor é o mesmo do
+  ROADMAP e do relatório: quando a medição na tela (`scripts/medir_exibicao.py`) mandou somar a
+  diferença (`soma_ao_p95`), entra o `p95_com_exibicao_s`. Uma rodada sem a medição na tela entra
+  como outra série, "Latência p95 (só o servidor)", para não ser comparada com a oficial.
 
 As outras pastas (por exemplo, a medição da regra da #213) ficam de fora. O arquivo não tem texto
 de pergunta nem de resposta: só data, métrica, unidade, valor e o nome da pasta da rodada.
@@ -75,7 +78,12 @@ def _roteamento(pasta: Path, resultado: dict, rodadas: Path) -> list[dict]:
 def _latencia(pasta: Path, resultado: dict, rodadas: Path) -> list[dict]:
     if resultado.get("ensaio") or resultado.get("interrompida") or resultado.get("p95_s") is None:
         return []
-    return [_ponto(str(resultado["data"])[:10], "Latência p95", "s", resultado["p95_s"], pasta, rodadas)]
+    data = str(resultado["data"])[:10]
+    exibicao = resultado.get("exibicao")
+    if not isinstance(exibicao, dict):
+        return [_ponto(data, "Latência p95 (só o servidor)", "s", resultado["p95_s"], pasta, rodadas)]
+    p95 = exibicao["p95_com_exibicao_s"] if exibicao.get("soma_ao_p95") else resultado["p95_s"]
+    return [_ponto(data, "Latência p95", "s", p95, pasta, rodadas)]
 
 
 def coletar(rodadas: Path = RODADAS) -> list[dict]:

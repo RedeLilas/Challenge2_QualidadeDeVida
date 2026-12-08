@@ -16,9 +16,9 @@ O monitoramento usa só as **métricas agregadas** da plataforma. Os logs HTTP, 
 `grafana/Dockerfile` monta a imagem oficial `grafana/grafana` com tudo dentro dela: as fontes (`grafana/provisioning/datasources/`), os painéis (`grafana/paineis/`) e o plugin Infinity. Não precisa de disco persistente: a cada início, o Grafana recria o banco e lê tudo de novo. Os painéis não são editados pela interface. Uma mudança entra por PR e por uma imagem nova.
 
 - **Site publicado** (`paineis/site.json`): requisições, respostas 5xx, tempo de resposta e teste de saúde do `rede-lilas`, e CPU e memória do plano B3. Lê o Azure Monitor com a identidade gerenciada do próprio web app do Grafana, que tem só o papel "Monitoring Reader" no grupo de recursos. O ID da assinatura vem da configuração do site (`AZURE_SUBSCRIPTION_ID`) e não fica no repositório.
-- **Qualidade ao longo do tempo** (`paineis/qualidade.json`): precisão com e sem RAG, afirmações sem suporte, acerto do roteamento e p95, lidos de `avaliacao/rodadas/serie_qualidade.json` na `develop` do GitHub, pelo plugin Infinity. A fonte só aceita `https://raw.githubusercontent.com`.
+- **Qualidade ao longo do tempo** (`paineis/qualidade.json`): precisão com e sem RAG, afirmações sem suporte, acerto do roteamento e p95, lidos de `avaliacao/rodadas/serie_qualidade.json` na `develop` do GitHub, pelo plugin Infinity. A fonte só aceita endereços deste repositório (`https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/`): o Infinity compara o endereço pelo começo. O p95 é o mesmo do ROADMAP e do relatório, com a exibição na tela somada quando a medição no navegador pede (4,31 s em 01/12).
 
-**Acesso:** só com login. A imagem desliga o acesso anônimo, o cadastro, os painéis públicos, os snapshots externos e o basic auth da API. A senha de admin entra na hora, pela configuração do site (`GF_SECURITY_ADMIN_PASSWORD`). O `grafana/iniciar.sh` recusa subir sem ela, ou com a senha `admin`, e sem `AZURE_SUBSCRIPTION_ID`. O Grafana também não grava log de requisições (`GF_SERVER_ROUTER_LOGGING=false`) e não chama nada para fora além das duas fontes.
+**Acesso:** só com login. A imagem desliga o acesso anônimo, o cadastro, os painéis públicos, os snapshots externos e o basic auth da API. A senha de admin entra na hora, pela configuração do site (`GF_SECURITY_ADMIN_PASSWORD`). O `grafana/iniciar.sh` recusa subir sem ela, ou com a senha `admin`, e sem `AZURE_SUBSCRIPTION_ID`. O Grafana também não grava log de requisições (`GF_SERVER_ROUTER_LOGGING=false`). Ele não pré-instala plugins nem busca no grafana.com a chave das assinaturas a cada início, que a imagem desliga porque, sem disco, isso se repetiria a cada reinício. Também não envia estatísticas nem procura atualizações. No log de depuração de um container local (08/12), as únicas chamadas para fora eram as das duas fontes.
 
 **Testar localmente** (as métricas do Azure não aparecem fora do Azure: a identidade gerenciada só existe no App Service):
 
@@ -39,6 +39,12 @@ uv run python -m scripts.serie_qualidade
 ```
 
 O arquivo tem só data, métrica, unidade, valor e a pasta da rodada, sem texto de pergunta nem de resposta. Uma rodada de outro tipo (o SUS, por exemplo) só entra no painel depois de o script ganhar a leitura dela.
+
+Nenhum teste trava um PR com a série desatualizada, para não atrasar os PRs das rodadas de quinta. A conferência fica na tarefa 6.3, antes da apresentação:
+
+```bash
+uv run python -m scripts.serie_qualidade --conferir   # falha se faltar gravar a série de novo
+```
 
 ## Aviso de mudança do DeepSeek
 
@@ -122,18 +128,24 @@ Com isso, escolha o limite e a janela do alerta de tempo. A métrica `HttpRespon
 Os e-mails entram na hora e não ficam no repositório.
 
 ```bash
-ACOES=()
+ACOES=(); TESTE=()
 for pessoa in pessoa1 pessoa2 pessoa3 pessoa4 pessoa5; do
   read -rp "E-mail de $pessoa (vazio para pular): " email
-  [ -n "$email" ] && ACOES+=(--action email "$pessoa" "$email")
+  if [ -n "$email" ]; then
+    ACOES+=(--action email "$pessoa" "$email")
+    TESTE+=(--add-action email "$pessoa" "$email")
+  fi
 done
-az monitor action-group create -g $RG -n rede-lilas-equipe --short-name redelilas "${ACOES[@]}"
+# Sem nenhum e-mail, o grupo seria criado sem destinatário: nada é criado, e o bloco deve ser rodado de novo.
+if [ ${#ACOES[@]} -eq 0 ]; then
+  echo "Nenhum e-mail digitado; o grupo de ações não foi criado." >&2
+else
+  az monitor action-group create -g $RG -n rede-lilas-equipe --short-name redelilas "${ACOES[@]}"
+  # Teste: cada endereço do grupo recebe um e-mail de teste
+  az monitor action-group test-notifications create --action-group rede-lilas-equipe -g $RG \
+    --alert-type metricstaticthreshold "${TESTE[@]}"
+fi
 AG_ID=$(az monitor action-group show -g $RG -n rede-lilas-equipe --query id -o tsv)
-
-# Teste: cada pessoa recebe um e-mail de teste
-read -rp "E-mail para o teste: " email
-az monitor action-group test-notifications create --action-group rede-lilas-equipe -g $RG \
-  --alert-type metricstaticthreshold --add-action email teste "$email"
 ```
 
 ### 4. As três regras de alerta
@@ -186,7 +198,7 @@ docker push $ACR_NOME.azurecr.io/grafana-rede-lilas:$TAG
 ```bash
 # Site com a imagem, no plano que já é pago
 az webapp create -g $RG -p $PLANO -n $GRAFANA \
-  --deployment-container-image-name $ACR_NOME.azurecr.io/grafana-rede-lilas:$TAG
+  --container-image-name $ACR_NOME.azurecr.io/grafana-rede-lilas:$TAG
 
 # Identidade gerenciada: puxa a imagem (AcrPull) e lê as métricas só do grupo de recursos
 GRAFANA_PRINCIPAL=$(az webapp identity assign -g $RG -n $GRAFANA --query principalId -o tsv)
@@ -256,7 +268,7 @@ az webapp log show -g $RG -n $SITE                                  # logs HTTP 
 az resource list -g $RG --resource-type microsoft.insights/components -o table   # vazio
 ```
 
-E o e-mail de teste do passo 3 chegou.
+E o e-mail de teste do passo 3 chegou a cada endereço.
 
 ### 9. Registrar no design
 

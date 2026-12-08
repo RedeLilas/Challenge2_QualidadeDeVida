@@ -158,7 +158,7 @@
       "id": 2,
       "type": "timeseries",
       "title": "Latência p95",
-      "description": "p95 do POST /orquestrar na URL publicada (meta: até 10 s).",
+      "description": "p95 do POST /orquestrar na URL publicada, com a exibição na tela somada quando a medição no navegador pede (o mesmo valor do ROADMAP e do relatório). Meta: até 10 s. \"Só o servidor\" marca uma rodada sem a medição na tela.",
       "datasource": {
         "type": "yesoreyeram-infinity-datasource",
         "uid": "rodadas-github"

@@ -33,6 +33,8 @@ def test_imagem_exige_login():
         "GF_PUBLIC_DASHBOARDS_ENABLED=false",
         "GF_SNAPSHOTS_EXTERNAL_ENABLED=false",
         "GF_SERVER_ROUTER_LOGGING=false",
+        "GF_PLUGINS_PREINSTALL_DISABLED=true",
+        "GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED=true",
     ):
         assert variavel in dockerfile
     assert "GF_SECURITY_ADMIN_PASSWORD" not in dockerfile  # vem só da configuração do site
@@ -53,7 +55,9 @@ def test_fontes_sem_segredo_e_com_identidade_gerenciada():
     assert azure["jsonData"]["azureAuthType"] == "msi"
     assert azure["jsonData"]["subscriptionId"] == "$AZURE_SUBSCRIPTION_ID"
     assert "secureJsonData" not in azure
-    assert fontes["rodadas-github"]["jsonData"]["allowedHosts"] == ["https://raw.githubusercontent.com"]
+    assert fontes["rodadas-github"]["jsonData"]["allowedHosts"] == [
+        "https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/"
+    ]
 
 
 def test_paineis_usam_so_as_fontes_provisionadas_e_nao_tem_id_de_assinatura():
@@ -90,7 +94,7 @@ def test_painel_do_site_le_so_metricas_agregadas_do_site_e_do_plano():
 def test_painel_de_qualidade_le_a_serie_da_develop():
     for p in _paineis()["qualidade.json"]["panels"]:
         for alvo in p["targets"]:
-            assert alvo["url"].startswith("https://raw.githubusercontent.com/")
+            assert alvo["url"].startswith("https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/")
             assert alvo["url"].endswith("/develop/avaliacao/rodadas/serie_qualidade.json")
 
 
@@ -105,7 +109,8 @@ def test_serie_tem_as_rodadas_versionadas():
     assert por_chave[("2026-11-15-oficial", "Precisão oficial (sem RAG)")] == 43.3
     assert por_chave[("2026-11-15-oficial", "Afirmações sem suporte oficial (com RAG)")] == 3.9
     assert por_chave[("s4/2026-11-19-roteamento", "Roteamento: acerto")] == 96.67
-    assert por_chave[("s6-latencia-2026-12-01", "Latência p95")] == 3.68
+    # O p95 oficial da S6 soma a exibição na tela: 3,681 + 0,631 = 4,31 s (ROADMAP e relatório).
+    assert por_chave[("s6-latencia-2026-12-01", "Latência p95")] == 4.31
     # A medição da regra da #213 não é uma série de qualidade.
     assert not any(p["rodada"].startswith("s7-regra-213") for p in pontos)
 
@@ -126,6 +131,20 @@ def test_serie_ignora_ensaio_e_rodada_interrompida(tmp_path):
             encoding="utf-8",
         )
     assert serie_qualidade.coletar(tmp_path) == []
+
+
+def test_latencia_sem_medicao_na_tela_e_outra_serie(tmp_path):
+    base = {"data": "2026-12-11T10:00:00-03:00", "p95_s": 3.0, "ensaio": False, "interrompida": None}
+    casos = {
+        "s7-latencia-a": ({}, "Latência p95 (só o servidor)", 3.0),
+        "s7-latencia-b": ({"exibicao": {"soma_ao_p95": False, "diferenca_media_s": 0.1}}, "Latência p95", 3.0),
+        "s7-latencia-c": ({"exibicao": {"soma_ao_p95": True, "p95_com_exibicao_s": 3.5}}, "Latência p95", 3.5),
+    }
+    for nome, (extra, _, _) in casos.items():
+        (tmp_path / nome).mkdir()
+        (tmp_path / nome / "resultado.json").write_text(json.dumps({**base, **extra}), encoding="utf-8")
+    obtidos = {p["rodada"]: (p["metrica"], p["valor"]) for p in serie_qualidade.coletar(tmp_path)}
+    assert obtidos == {nome: (metrica, valor) for nome, (_, metrica, valor) in casos.items()}
 
 
 def test_arquivo_versionado_e_json_valido():

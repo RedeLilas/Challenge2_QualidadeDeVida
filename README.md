@@ -86,7 +86,7 @@ az appservice plan create -g rede-lilas -n rede-lilas-plano --is-linux --sku B3 
 
 # 3. Site com a imagem
 az webapp create -g rede-lilas -p rede-lilas-plano -n rede-lilas \
-  --deployment-container-image-name redelilas.azurecr.io/rede-lilas:$TAG
+  --container-image-name redelilas.azurecr.io/rede-lilas:$TAG
 
 # 4. O site puxa a imagem com identidade gerenciada, sem senha do registro
 PRINCIPAL=$(az webapp identity assign -g rede-lilas -n rede-lilas --query principalId -o tsv)

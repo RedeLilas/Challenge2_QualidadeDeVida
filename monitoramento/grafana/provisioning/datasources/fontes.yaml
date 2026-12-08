@@ -17,7 +17,8 @@ datasources:
       subscriptionId: $AZURE_SUBSCRIPTION_ID
 
   # Série da qualidade gerada por scripts/serie_qualidade.py a partir das rodadas versionadas.
-  # Só lê o repositório público; nenhum outro endereço é aceito.
+  # Só lê este repositório público: o Infinity compara o endereço pelo começo, então o prefixo
+  # inclui a organização e o repositório.
   - name: Rodadas no GitHub
     uid: rodadas-github
     type: yesoreyeram-infinity-datasource
@@ -25,4 +26,4 @@ datasources:
     editable: false
     jsonData:
       allowedHosts:
-        - https://raw.githubusercontent.com
+        - https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/
