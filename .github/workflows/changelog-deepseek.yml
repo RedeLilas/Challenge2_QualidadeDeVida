@@ -1,0 +1,52 @@
+# Aviso de mudança no modelo do provedor (s7-validacao-final, decisão 8, tarefa 7.3).
+# Uma vez por dia, compara a versão mais recente do changelog público da API do DeepSeek com
+# avaliacao/modelo_producao.txt e abre uma issue quando elas diferem ou quando a página não traz
+# nenhuma versão reconhecível. Se a página não abrir, o workflow falha, e o GitHub avisa por e-mail.
+# Não usa a chave do LLM nem envia perguntas: o único segredo é o GITHUB_TOKEN, para abrir a issue.
+# O agendamento só roda na branch padrão (develop). O GitHub desliga agendamentos depois de 60 dias
+# sem atividade no repositório; nesse caso, reative em Actions.
+name: Changelog do DeepSeek
+
+on:
+  schedule:
+    - cron: "17 9 * * *"  # 06:17 em Brasília, fora da hora cheia, quando o GitHub atrasa agendamentos
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: changelog-deepseek
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Só a biblioteca padrão: não instala as dependências da aplicação.
+      - name: Comparar com a versão registrada
+        id: comparar
+        run: python -m scripts.changelog_deepseek --saida "$RUNNER_TEMP/changelog"
+
+      # Uma issue aberta com o mesmo título já basta: não repete o aviso todo dia.
+      - name: Abrir issue
+        if: steps.comparar.outputs.abrir_issue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: ${{ steps.comparar.outputs.titulo }}
+        run: |
+          if gh issue list --state open --limit 200 --json title --jq '.[].title' | grep -Fxq -- "$TITULO"; then
+            echo "Já existe uma issue aberta com o título: $TITULO"
+            exit 0
+          fi
+          gh issue create --title "$TITULO" --body-file "$RUNNER_TEMP/changelog/issue.md"
