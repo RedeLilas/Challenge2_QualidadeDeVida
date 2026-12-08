@@ -108,12 +108,28 @@ def test_entrada_nova_que_cita_a_registrada_antes_da_nova_abre_issue(monkeypatch
     assert issue.exists()
 
 
-def test_primeira_entrada_sem_o_flash_usa_a_versao_mais_recente_da_pagina():
+def test_entrada_mais_recente_sem_o_flash_e_pulada():
     # Como na página real em 08/12: a entrada de 13/11 não fala do Flash.
     assert cl.comparar(REGISTRADA, PAGINA_IGUAL).situacao == "igual"
     antiga = PAGINA_IGUAL.replace("DeepSeek-V4.1-Flash-1017", "DeepSeek-V4.0-Flash-0901")
     resultado = cl.comparar(REGISTRADA, antiga)
     assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.0-Flash-0901")
+
+
+def test_troca_escondida_por_uma_entrada_mais_nova_sobre_outro_assunto_abre_issue():
+    # Segunda revisão do PR #253: duas entradas entre duas verificações (ou o workflow falhou no dia
+    # da troca). A mais nova não fala do Flash, e a de baixo troca o modelo.
+    html = """<h2>Date: 2026-12-10</h2><p>Correção na API de embeddings.</p>
+<h2>Date: 2026-12-09</h2><p>deepseek-flash passa de DeepSeek-V4.1-Flash-1017 para DeepSeek-V4.2-Flash-1209.</p>
+<h2>Date: 2026-10-17</h2><p>Lançado DeepSeek-V4.1-Flash-1017.</p>"""
+    resultado = cl.comparar(REGISTRADA, html)
+    assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.2-Flash-1209")
+
+
+def test_versao_fora_das_entradas_nao_decide():
+    # Uma versão no texto antes do primeiro "Date:" (por exemplo, um aviso no topo) não conta.
+    html = "<p>Veja o DeepSeek-V9-Flash-0101.</p><h2>Date: 2026-10-17</h2><p>DeepSeek-V4.1-Flash-1017</p>"
+    assert cl.comparar(REGISTRADA, html).situacao == "igual"
 
 
 def test_pagina_com_entradas_sem_nenhuma_versao_e_ilegivel():

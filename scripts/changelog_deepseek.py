@@ -8,12 +8,13 @@ Regra de extração (revisão do PR #249 e do PR #253):
 - uma versão é `DeepSeek-V[0-9]+(\\.[0-9]+)*-Flash-[0-9]{4}`, sem outro dígito logo depois;
 - o texto é lido sem <script> e <style>, com uma quebra entre blocos (parágrafo, célula, título) e
   sem separador dentro de um bloco, para uma versão partida por <code> ou <strong> voltar inteira;
-- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. Se a primeira
-  entrada traz alguma versão diferente da registrada, o modelo mudou, mesmo que ela cite também a
-  registrada (por exemplo, "passa de V4.1-Flash-1017 para V4.2-Flash-1209");
-- se a primeira entrada não fala do Flash, vale a primeira versão da página inteira;
+- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. Vale a primeira
+  entrada que cita alguma versão do Flash: se ela traz alguma versão diferente da registrada, o modelo
+  mudou, mesmo que cite também a registrada (por exemplo, "passa de V4.1-Flash-1017 para
+  V4.2-Flash-1209"). As entradas mais novas que não falam do Flash são puladas, para uma troca não
+  ficar escondida por uma entrada sobre outro assunto que saiu depois dela;
 - se a página não abre, o script termina com erro (o workflow falha e o GitHub avisa);
-- se a página abre sem nenhuma entrada "Date:" ou sem nenhuma versão, o caso é "ilegível" e também
+- se a página abre sem nenhuma entrada "Date:" ou sem versão em nenhuma entrada, o caso é "ilegível" e também
   pede uma issue. Ele nunca é tratado como "versão igual", para a verificação não ficar em silêncio
   se a página mudar de formato.
 
@@ -135,16 +136,16 @@ def ler_registrada(caminho: Path = ARQUIVO_REGISTRADA) -> str:
 
 
 def comparar(registrada: str, html: str) -> Resultado:
-    lista = entradas(html)
-    if not lista:
-        return Resultado(ILEGIVEL, registrada, None)
-    novas = [v for v in versoes(lista[0]) if v != registrada]
-    if novas:
-        return Resultado(DIFERENTE, registrada, novas[0])
-    na_pagina = extrair_versao(html)
-    if na_pagina is None:
-        return Resultado(ILEGIVEL, registrada, None)
-    return Resultado(IGUAL if na_pagina == registrada else DIFERENTE, registrada, na_pagina)
+    # A primeira entrada (a mais recente) que cita alguma versão do Flash decide.
+    for texto in entradas(html):
+        citadas = versoes(texto)
+        if not citadas:
+            continue
+        novas = [v for v in citadas if v != registrada]
+        if novas:
+            return Resultado(DIFERENTE, registrada, novas[0])
+        return Resultado(IGUAL, registrada, registrada)
+    return Resultado(ILEGIVEL, registrada, None)
 
 
 def titulo_da_issue(resultado: Resultado) -> str | None:
