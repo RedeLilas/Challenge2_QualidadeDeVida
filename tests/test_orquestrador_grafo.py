@@ -4,11 +4,21 @@ O LLM e o índice são simulados: nenhum teste chama um provedor nem carrega o m
 Textos fictícios.
 """
 import json
+import logging
+import socket
 
+import langsmith.utils
 import pytest
 
 from app import llm, orquestrador
-from app.orquestrador import GRAFO_CLASSIFICACAO, Contexto, classificar
+from app.orquestrador import (
+    GRAFO_CLASSIFICACAO,
+    GRAFO_ORQUESTRAR,
+    Contexto,
+    PedidoOrquestrar,
+    classificar,
+    orquestrar,
+)
 
 
 class LLMQueNaoPodeSerChamado:
@@ -89,3 +99,126 @@ def test_classificar_usa_o_subgrafo(monkeypatch):
     monkeypatch.setattr(orquestrador.GRAFO_CLASSIFICACAO, "invoke", espiao)
     classificar("onde fica a delegacia da mulher?", LLMQueNaoPodeSerChamado())
     assert len(chamadas) == 1
+
+
+# --- Grafo principal (tarefa 2.3) -----------------------------------------------------------------
+
+COM_RISCO = "ele está aqui em casa com uma faca, como peço medida protetiva?"
+SAIDA_JURIDICO = json.dumps({"perguntas": [{"agente": "juridico", "tipo": None, "pergunta": "Como peço medida protetiva?"}]})
+
+
+def _trecho(artigo):
+    return {
+        "id": f"lei-11340-2006:art{artigo}", "norma_id": "lei-11340-2006", "eixo": "juridico",
+        "lei": "Lei 11.340/2006", "artigo": artigo, "citacao": f"Lei 11.340/2006, art. {artigo}", "capitulo": "",
+        "texto": "Texto fictício.", "url": f"https://www.planalto.gov.br/exemplo.htm#art{artigo}",
+        "data_acesso": "2026-11-03",
+    }  # fmt: skip
+
+
+class IndiceFalso:
+    def __init__(self):
+        self.chamadas = 0
+
+    def buscar(self, pergunta, k=5, eixos=None):
+        self.chamadas += 1
+        return [(_trecho(a), 0.9) for a in ("19", "22")]
+
+
+class LLMDoGrafo:
+    """Classifica como jurídico e responde citando um artigo recuperado."""
+
+    def __init__(self):
+        self.chamadas = 0
+
+    def responder(self, mensagens, **_opcoes):
+        self.chamadas += 1
+        if "só classifique" in mensagens[0]["content"]:
+            return SAIDA_JURIDICO
+        return "A medida protetiva pode ser pedida na delegacia (Lei 11.340/2006, art. 19)."
+
+
+def _indice_que_nao_pode_ser_usado():
+    raise AssertionError("o índice não pode ser usado")
+
+
+def _nos_do_pedido(pedido, cliente, indice):
+    contexto = Contexto(cliente=cliente, indice=indice)
+    passos = GRAFO_ORQUESTRAR.stream({"pedido": pedido}, context=contexto, stream_mode="updates")
+    return [no for passo in passos for no in passo]
+
+
+def test_risco_sem_continuar_termina_sem_llm_e_sem_indice():
+    pedido = PedidoOrquestrar(texto=COM_RISCO)
+    assert _nos_do_pedido(pedido, LLMQueNaoPodeSerChamado(), _indice_que_nao_pode_ser_usado) == ["risco", "so_alerta"]
+    corpo = orquestrar(pedido, indice=_indice_que_nao_pode_ser_usado, cliente=LLMQueNaoPodeSerChamado())
+    assert corpo["risco_imediato"] is True and corpo["agente"] is None and corpo["resposta"] is None
+
+
+def test_risco_com_continuar_passa_pela_classificacao_e_pelo_juridico():
+    indice, cliente = IndiceFalso(), LLMDoGrafo()
+    pedido = PedidoOrquestrar(texto=COM_RISCO, alerta_visto=True)
+    assert _nos_do_pedido(pedido, cliente, lambda: indice) == ["risco", "classificacao", "juridico", "montar"]
+    corpo = orquestrar(pedido, indice=lambda: IndiceFalso(), cliente=LLMDoGrafo())
+    assert corpo["risco_imediato"] is True and corpo["alerta"]
+    assert corpo["agente"] == "juridico" and corpo["resposta"]["citacoes"]
+
+
+def test_risco_e_o_primeiro_no_e_vem_antes_de_qualquer_llm():
+    grafo = GRAFO_ORQUESTRAR.get_graph()
+    saindo_do_inicio = [a.target for a in grafo.edges if a.source == "__start__"]
+    assert saindo_do_inicio == ["risco"]
+    assert {a.target for a in grafo.edges if a.source == "risco"} == {"so_alerta", "classificacao"}
+    assert [a.target for a in grafo.edges if a.source == "so_alerta"] == ["__end__"]
+
+
+def test_grafo_principal_sem_checkpointer_nem_store():
+    assert GRAFO_ORQUESTRAR.checkpointer is None
+    assert GRAFO_ORQUESTRAR.store is None
+    # Sem checkpointer não há estado guardado para consultar depois do pedido.
+    with pytest.raises(ValueError):
+        GRAFO_ORQUESTRAR.get_state({"configurable": {"thread_id": "qualquer"}})
+
+
+def test_dois_pedidos_seguidos_nao_compartilham_estado():
+    primeiro = orquestrar(PedidoOrquestrar(texto=COM_RISCO), indice=_indice_que_nao_pode_ser_usado,
+                          cliente=LLMQueNaoPodeSerChamado())  # fmt: skip
+    segundo = orquestrar(PedidoOrquestrar(texto="onde fica a delegacia da mulher?"),
+                         indice=_indice_que_nao_pode_ser_usado, cliente=LLMQueNaoPodeSerChamado())  # fmt: skip
+    assert primeiro["risco_imediato"] is True
+    assert segundo["risco_imediato"] is False and segundo["alerta"] is None
+    assert segundo["agente"] == "rede" and segundo["decidido_por"] == "regra"
+
+
+VARIAVEIS_DE_RASTREAMENTO = (
+    "LANGSMITH_TRACING", "LANGSMITH_TRACING_V2", "LANGCHAIN_TRACING", "LANGCHAIN_TRACING_V2",
+)  # fmt: skip
+
+
+def test_rastreamento_do_langsmith_desligado(monkeypatch):
+    for variavel in VARIAVEIS_DE_RASTREAMENTO:
+        monkeypatch.delenv(variavel, raising=False)
+    langsmith.utils.get_env_var.cache_clear()
+    assert not langsmith.utils.tracing_is_enabled()
+
+
+def test_pedido_roteado_nao_abre_conexao_de_rede(monkeypatch):
+    # Com o LLM e o índice simulados, nada no grafo pode abrir conexão (rastreamento, telemetria etc.).
+    def recusar(*args, **kwargs):
+        raise AssertionError(f"conexão de rede aberta durante o pedido: {args}")
+
+    monkeypatch.setattr(socket.socket, "connect", recusar)
+    monkeypatch.setattr(socket, "create_connection", recusar)
+    corpo = orquestrar(PedidoOrquestrar(texto=COM_RISCO, alerta_visto=True), indice=lambda: IndiceFalso(),
+                       cliente=LLMDoGrafo())  # fmt: skip
+    assert corpo["agente"] == "juridico"
+
+
+def test_log_do_roteamento_sem_o_texto(caplog):
+    texto = "estou com medo e não sei o que fazer, e também queria saber o que a lei diz sobre isso?"
+    with caplog.at_level(logging.DEBUG):
+        orquestrar(PedidoOrquestrar(texto=texto), indice=lambda: IndiceFalso(), cliente=LLMDoGrafo())
+    registro = "\n".join(r.getMessage() for r in caplog.records)
+    assert "roteamento decidido_por=llm agente=juridico" in registro
+    for pedaco in ("medo", "lei diz", "medida protetiva", "Como peço"):
+        assert pedaco not in registro
