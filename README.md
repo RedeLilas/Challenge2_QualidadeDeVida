@@ -134,6 +134,10 @@ az webapp delete -g rede-lilas -n rede-lilas   # apaga também o plano, se for o
 
 A atribuição AcrPull da identidade apagada fica sobrando no registro; remova-a com `az role assignment list --scope "$ACR"` e `az role assignment delete --ids <id>`. O registro e as imagens continuam.
 
+## Orquestrador (LangGraph)
+
+O `POST /orquestrar` é montado como um grafo de estados do [LangGraph](https://github.com/langchain-ai/langgraph) (`s7-orquestrador-langgraph`). A equipe usa o LangGraph para aprender a ferramenta: o fluxo e o contrato são os mesmos de antes. Versão usada: `langgraph` 1.2.25, que traz o `langchain-core` 1.9.2 e o `langsmith` 0.16.10 (fixadas no `uv.lock`).
+
 ## Pergunta por áudio
 
 O botão de microfone da conversa grava até 30 s, só na memória da aba, e envia o áudio a `POST /transcrever`, no próprio servidor. O servidor transcreve com o Whisper ([faster-whisper](https://github.com/SYSTRAN/faster-whisper), modelo `small` em int8 na CPU, português fixo) e devolve só o texto. O áudio nunca vai a serviço externo, não é gravado em disco e não aparece nos logs. A regra de risco roda no navegador sobre o texto: com sinal de risco, o 190 aparece na hora; sem risco, o texto vai para a caixa, para conferir e enviar.

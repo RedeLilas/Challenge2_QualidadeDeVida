@@ -2,8 +2,8 @@
 
 ## 1. Dependência e linha de base (terça, 08/12)
 
-- [ ] 1.1 Rodar `uv run python -m scripts.medir_roteamento --sem-llm` na `develop` atual e guardar o resultado como linha de base em `avaliacao/rodadas/s7/`; medir o tamanho da imagem Docker atual; verificação: a rodada existe com data e hash dos arquivos, e o design registra o tamanho da imagem
-- [ ] 1.2 Adicionar o `langgraph` com `uv add langgraph` e registrar a versão no README; verificação: `uv sync --locked` passa, a suíte padrão passa sem nenhuma outra mudança, e `uv tree` mostra `langgraph`, `langchain-core` e `langsmith`
+- [x] 1.1 Rodar `uv run python -m scripts.medir_roteamento --sem-llm` na `develop` atual e guardar o resultado como linha de base em `avaliacao/rodadas/s7/`; medir o tamanho da imagem Docker atual; verificação: a rodada existe com data e hash dos arquivos, e o design registra o tamanho da imagem
+- [x] 1.2 Adicionar o `langgraph` com `uv add langgraph` e registrar a versão no README; verificação: `uv sync --locked` passa, a suíte padrão passa sem nenhuma outra mudança, e `uv tree` mostra `langgraph`, `langchain-core` e `langsmith`
 
 ## 2. Grafo do orquestrador (terça e quinta)
 
