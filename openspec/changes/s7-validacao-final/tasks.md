@@ -14,7 +14,7 @@
 ## 3. Pendências da S6 (terça, 08/12)
 
 - [ ] 3.1 Decidir a #214 com alguém da área jurídica e a #215 em equipe, e registrar as decisões no design; verificação: o design tem as duas decisões com a data, e cada issue tem um comentário com a decisão
-- [ ] 3.2 Medir a regra da #213 com o DeepSeek no desenvolvimento, com e sem ela, e decidir; verificação: o design registra acertos de citação, recusas e detalhes inventados das duas versões e a decisão, e a #213 recebe o resultado
+- [x] 3.2 Medir a regra da #213 com o DeepSeek no desenvolvimento, com e sem ela, e decidir; verificação: o design registra acertos de citação, recusas e detalhes inventados das duas versões e a decisão, e a #213 recebe o resultado
 
 ## 4. Recuperação, correções e segunda rodada do SUS (quinta, 10/12)
 

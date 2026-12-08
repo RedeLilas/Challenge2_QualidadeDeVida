@@ -787,6 +787,7 @@ function abrirComPerfil(valorRa, raDoFiltro) {
     avisoOculto: PAGINA["places-ra-notice"].hidden,
     cartoes: cartoes.length,
     primeiro: cartoes[0].innerHTML,
+    todos: cartoes.map(function (c) { return c.innerHTML; }),
     filtro: PAGINA["filtro-ra"].value,
   };
 }
@@ -804,7 +805,13 @@ def tela_da_rede():
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+    for constante in ("AVISO_DO_MAPA", "ESTADO_NO_FIM"):
+        contexto.eval(re.search(rf"^const {constante} = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    contexto.eval("var locaisNaTela = [];")
+    for funcao in (
+        "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
+        "dataBrasileira", "enderecoDoServico", "linkDoMapa", "copiarEnderecoDoLocal",
+    ):
         contexto.eval(_funcao_js(codigo, funcao))
     contexto.eval(f"var REGRAS_BENEFICIOS = {(RAIZ / 'regras' / 'beneficios.json').read_text(encoding='utf-8')};")
     return contexto, servicos
@@ -852,14 +859,15 @@ def test_matriz_aviso_primeiro_cartao_e_beneficios(tela_da_rede, valor):
         assert "Plantão 24 horas" in tela["primeiro"]
         assert aluguel == "nao_aplicavel"
     elif situacao["caso"] == "sem_ra":
-        assert "Escolha sua RA para ver primeiro os locais mais próximos" in tela["aviso"]
+        assert "Escolha sua RA para ver primeiro os locais da sua região" in tela["aviso"]
         assert "Plantão 24 horas" in tela["primeiro"]
         # "Outra RA do DF" continua contando como morar no DF; sem resposta, faltam informações.
         assert aluguel == ("provavel" if valor == "Outra RA do DF" else "faltam_informacoes")
     elif situacao["caso"] == "ra_com_servico":
         assert f"Região selecionada: {valor}</strong> — No topo, {situacao['proprios']} unidade(s) em {valor}" in tela["aviso"]
         # Depois da própria RA: a RA de ordenação, quando é outra (ex.: Varjão -> Plano Piloto), e as vizinhas.
-        depois = f"as de {situacao['raOrdenacao']} e das RAs vizinhas" if situacao["raOrdenacao"] != valor else "as das RAs vizinhas"
+        vizinhas = "regiões vizinhas por fronteira"
+        depois = f"as de {situacao['raOrdenacao']} e das {vizinhas}" if situacao["raOrdenacao"] != valor else f"as das {vizinhas}"
         assert f"Depois, {depois} e as demais do DF." in tela["aviso"]
         assert "Na sua Região Administrativa" in tela["primeiro"]
         assert tela["filtro"] == valor  # o filtro abre na RA do perfil
@@ -869,14 +877,14 @@ def test_matriz_aviso_primeiro_cartao_e_beneficios(tela_da_rede, valor):
         # O aviso cita a RA do primeiro cartão, a que de fato está no topo (revisão do PR #204).
         ra_do_primeiro = re.search(rf"Perto de {re.escape(valor)} \(([^)]+)\)", tela["primeiro"]).group(1)
         ra_do_primeiro = "Estrutural (SCIA)" if ra_do_primeiro == "SCIA/Estrutural" else ra_do_primeiro
-        assert f"Não há unidade em {valor}. No topo, as de {ra_do_primeiro} e das RAs próximas;" in tela["aviso"]
+        assert f"Não há unidade em {valor}. No topo, as de {ra_do_primeiro} e das regiões vizinhas por fronteira;" in tela["aviso"]
         assert aluguel == "provavel"
 
 
 def test_filtro_escolhido_vale_mais_que_o_perfil(tela_da_rede):
     contexto, _ = tela_da_rede
     tela = _abrir(contexto, FORA_DO_DF, "Água Quente")
-    assert "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das RAs próximas" in tela["aviso"]
+    assert "Não há unidade em Água Quente. No topo, as de Recanto das Emas e das regiões vizinhas por fronteira" in tela["aviso"]
     assert "Perto de Água Quente (Recanto das Emas)" in tela["primeiro"]
     # "Todas" no filtro volta para o perfil.
     tela = _abrir(contexto, FORA_DO_DF, "todas")
@@ -890,7 +898,7 @@ def test_varjao_ve_o_proprio_servico_primeiro_na_tela(tela_da_rede):
 
 
 def test_aviso_segue_o_filtro_de_tipo(tela_da_rede):
-    # Revisão do PR #204: só DEAM, com Água Quente. Não há DEAM no Recanto das Emas nem nas RAs próximas:
+    # Revisão do PR #204: só DEAM, com Água Quente. Não há DEAM no Recanto das Emas nem nas vizinhas dele:
     # o aviso não cita o Recanto das Emas nem diz que o topo está perto.
     contexto, servicos = tela_da_rede
     contexto.eval('PAGINA["filtro-tipo"] = elemento("select"); PAGINA["filtro-tipo"].value = "DEAM";')
@@ -900,8 +908,146 @@ def test_aviso_segue_o_filtro_de_tipo(tela_da_rede):
         contexto.eval('PAGINA["filtro-tipo"] = elemento("select");')
     assert not any(s["tipo"] == "DEAM" and s["ra"] == "Recanto das Emas" for s in servicos)
     assert tela["cartoes"] == sum(s["tipo"] == "DEAM" for s in servicos)
-    assert "Não há unidade em Água Quente nem nas RAs próximas. No topo, os plantões 24 horas;" in tela["aviso"]
+    assert "Não há unidade em Água Quente nem nas regiões vizinhas por fronteira. No topo, os plantões 24 horas;" in tela["aviso"]
     assert "Perto de" not in tela["primeiro"] and "Plantão 24 horas" in tela["primeiro"]
+
+
+# --- s7-rede-mapa: "Ver no mapa" e "Copiar endereço" nos cartões ---
+
+TIPOS_QUE_NAO_VAO_PARA_O_MAPA = ("DEAM", "CEAM", "CRAS", "CEPAV", "Juizado", "Defensoria", "Delegacia", "Violência", "Mulher")
+
+
+def _busca_do_mapa(cartao):
+    from urllib.parse import parse_qs, urlparse
+
+    href = re.search(r'<a class="place-action" href="([^"]+)"', cartao).group(1)
+    url = urlparse(href)
+    assert (url.scheme, url.netloc, url.path) == ("https", "www.google.com", "/maps/search/")
+    consulta = parse_qs(url.query)
+    assert consulta["api"] == ["1"]
+    return consulta["query"][0]
+
+
+def test_ver_no_mapa_em_todo_cartao_so_com_o_endereco(tela_da_rede):
+    contexto, servicos = tela_da_rede
+    tela = _abrir(contexto, "")
+    nomes = {s["nome"]: s for s in servicos}
+    assert len(tela["todos"]) == len(servicos) == 67
+    for indice, cartao in enumerate(tela["todos"]):
+        nome = re.search(r"<h2>([^<]+)</h2>", cartao).group(1)
+        servico = nomes[nome]
+        busca = _busca_do_mapa(cartao)
+        assert busca.startswith(servico["endereco"].strip())
+        if servico["cep"]:
+            assert servico["cep"] in busca
+        assert nome not in busca
+        for tipo in TIPOS_QUE_NAO_VAO_PARA_O_MAPA:
+            assert tipo.lower() not in busca.lower(), f"{nome}: a busca do mapa diz {tipo!r}"
+        assert re.search(r"\bDF\b|Distrito Federal", busca)
+        assert 'target="_blank"' in cartao and 'rel="noopener noreferrer"' in cartao
+        assert f'aria-describedby="aviso-mapa-{indice}"' in cartao
+        assert f'<p class="place-map-note" id="aviso-mapa-{indice}">' in cartao
+        assert "O mapa abre fora deste app, e a busca pode ficar no histórico do Maps." in cartao
+        assert f'data-copiar="{indice}">Copiar endereço</button>' in cartao
+
+
+@pytest.mark.parametrize(
+    "inicio_do_nome, busca",
+    [
+        ("CRAS Paranoá", "Quadra 03, Área Especial 07, S/N Paranoá, DF"),
+        # "DF 150" é a rodovia, não o estado; sem o ", DF", o Maps poderia ir para Sobradinho (BA ou RS).
+        ("CRAS Fercal", "DF 150 Km 12 – Área Especial, S/N, Engenho Velho – Sobradinho, DF"),
+        # "IGES-DF" é a instituição, não o estado.
+        ("CEPAV Flor do Cerrado", "Hospital Regional de Santa Maria (IGES-DF), Quadra AC 102, conjuntos A, B, C e D, s/nº, DF"),
+        # Com o estado no fim do endereço, não repete.
+        ("DEAM I - ", "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"),
+        ("CRAS Areal", "Quadra QS 07, Rua 820, Lote 03, Loja Nº 04 - Águas Claras/DF"),
+    ],
+)
+def test_ver_no_mapa_poe_df_quando_o_endereco_nao_termina_com_o_estado(tela_da_rede, inicio_do_nome, busca):
+    contexto, _ = tela_da_rede
+    cartao = next(c for c in _abrir(contexto, "")["todos"] if f"<h2>{inicio_do_nome}" in c)
+    assert _busca_do_mapa(cartao) == busca
+
+
+def _copiar(contexto, nome, area_de_transferencia):
+    contexto.eval(f"var navigator = {area_de_transferencia};")
+    contexto.eval(
+        f"var STATUS = {{ textContent: 'antes' }}; var COPIOU = null;"
+        f"copiarEnderecoDoLocal(servicosRedeDF.filter(function (s) {{ return s.nome.indexOf({json.dumps(nome)}) === 0; }})[0], STATUS)"
+        ".then(function (ok) { COPIOU = ok; });"
+    )
+    while contexto.execute_pending_job():
+        pass
+    resultado = json.loads(contexto.eval("JSON.stringify({ status: STATUS.textContent, copiou: COPIOU })"))
+    contexto.eval("navigator = undefined;")
+    return resultado
+
+
+@pytest.mark.parametrize(
+    "inicio_do_nome, copiado",
+    [
+        ("DEAM I - ", "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"),
+        ("CRAS Paranoá", "Quadra 03, Área Especial 07, S/N Paranoá, DF"),
+    ],
+)
+def test_copiar_endereco_igual_a_busca_sem_o_nome_da_unidade(tela_da_rede, inicio_do_nome, copiado):
+    # A spec pede o mesmo conteúdo na busca e na cópia: endereço, CEP quando houver e "DF".
+    contexto, _ = tela_da_rede
+    contexto.eval("var COPIADO = null;")
+    resultado = _copiar(contexto, inicio_do_nome, "{ clipboard: { writeText: function (t) { COPIADO = t; return Promise.resolve(); } } }")
+    assert resultado == {"status": "Endereço copiado", "copiou": True}
+    assert json.loads(contexto.eval("JSON.stringify(COPIADO)")) == copiado
+    cartao = next(c for c in _abrir(contexto, "")["todos"] if f"<h2>{inicio_do_nome}" in c)
+    assert _busca_do_mapa(cartao) == copiado
+    for tipo in TIPOS_QUE_NAO_VAO_PARA_O_MAPA:
+        assert tipo.lower() not in copiado.lower()
+
+
+@pytest.mark.parametrize(
+    "area_de_transferencia",
+    [
+        "{ clipboard: { writeText: function () { return Promise.reject(new Error('NotAllowedError')); } } }",
+        "{ clipboard: { writeText: function () { throw new Error('NotAllowedError'); } } }",
+        "{}",  # navegador sem a API de área de transferência
+        "undefined",
+    ],
+    ids=["promessa_rejeitada", "erro_na_chamada", "sem_api", "sem_navigator"],
+)
+def test_copiar_endereco_nao_finge_que_copiou(tela_da_rede, area_de_transferencia):
+    contexto, _ = tela_da_rede
+    resultado = _copiar(contexto, "DEAM I - ", area_de_transferencia)
+    assert resultado == {"status": "Não foi possível copiar. Selecione o endereço acima.", "copiou": False}
+
+
+def _selo_da_ra(cartao):
+    # O primeiro selo do cartão é o da RA; o segundo, o do tipo ou do plantão 24 horas.
+    return re.search(r'<span class="status [^"]+">([^<]+)</span>', cartao).group(1)
+
+
+def _sem_repetir(lista):
+    return [item for i, item in enumerate(lista) if i == 0 or lista[i - 1] != item]
+
+
+def test_planaltina_diz_que_as_vizinhas_sao_por_fronteira(tela_da_rede):
+    # Issue #215 (decisão de 08/12/2026): a ordem segue a fronteira entre as RAs, não a distância.
+    # Itapoã e Fercal (que ordena como Sobradinho) aparecem como vizinhas por fronteira, e não como "perto".
+    contexto, _ = tela_da_rede
+    tela = _abrir(contexto, "Planaltina")
+    assert "Depois, as das regiões vizinhas por fronteira e as demais do DF." in tela["aviso"]
+    selos = [_selo_da_ra(cartao) for cartao in tela["todos"]]
+    marcados = [selo for selo in selos if selo.startswith(("Na sua", "Perto de", "Vizinha de"))]
+    assert selos[: len(marcados)] == marcados  # as demais do DF vêm depois, só com o nome da RA
+    assert _sem_repetir([selo.split(" (")[0] for selo in marcados]) == [
+        "Na sua Região Administrativa",
+        "Perto de Planaltina",  # Arapoanga, que ordena como Planaltina
+        "Vizinha de Planaltina por fronteira",
+    ]
+    vizinhas = [selo[selo.index("(") + 1 : -1] for selo in marcados if selo.startswith("Vizinha de")]
+    assert "Fercal, região de Sobradinho" in vizinhas and "Itapoã" in vizinhas
+    # Da maior fronteira para a menor, como em web/rede.js.
+    assert _sem_repetir([ra.split("região de ")[-1] for ra in vizinhas]) == ["Sobradinho", "Paranoá", "Itapoã"]
+    assert not any("Perto de Planaltina (Itapoã)" in c or "Perto de Planaltina (Fercal)" in c for c in tela["todos"])
 
 
 @pytest.fixture(scope="module")
@@ -915,7 +1061,13 @@ def tela_sem_rede(tela_da_rede):
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+    for constante in ("AVISO_DO_MAPA", "ESTADO_NO_FIM"):
+        contexto.eval(re.search(rf"^const {constante} = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    contexto.eval("var locaisNaTela = [];")
+    for funcao in (
+        "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
+        "dataBrasileira", "enderecoDoServico", "linkDoMapa", "copiarEnderecoDoLocal",
+    ):
         contexto.eval(_funcao_js(codigo, funcao))
     assert contexto.eval("typeof Rede") == "undefined"
     return contexto

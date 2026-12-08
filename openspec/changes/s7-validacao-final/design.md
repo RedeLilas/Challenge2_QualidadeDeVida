@@ -82,8 +82,23 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 ### 6. Pendências da S6
 
 - **#213:** a regra do prompt é medida com o DeepSeek no desenvolvimento, com e sem ela (acertos de citação, recusas e detalhes inventados). Ela entra só se não aumentar os detalhes inventados.
+  - **Resultado (08/12/2026, `deepseek-flash`, 15 perguntas de desenvolvimento; `scripts/medir_regra_213.py`, respostas em `avaliacao/rodadas/s7-regra-213-2026-12-08/resultado.yaml`):**
+
+    | | Sem a regra | Com a regra |
+    |---|---|---|
+    | Citações dentro das normas aceitas | 12 de 17 | 12 de 19 |
+    | Citações fora das normas aceitas | 5 | 7 |
+    | Recusas | 1 (dv-010) | 1 (dv-010) |
+    | Detalhes inventados | 0 | 1 (dv-012) |
+
+    Na dv-012, a versão com a regra abre com "Isso se encaixa no art. 213" (estupro), embora a pergunta diga que não houve violência nem ameaça. Ela só volta atrás depois. É o encaixe forçado que a regra pede.
+  - **Decisão:** a regra não entra. Ela aumentou os detalhes inventados (0 → 1) e as citações fora do gabarito (5 → 7), sem acertar mais citações. Nas outras perguntas, a resposta sem a regra já explica a norma ao citá-la (por exemplo, dv-001 e dv-002).
 - **#214:** a equipe decide na terça, com alguém da área jurídica, entre incluir a decisão do STJ na base e fazer a conversa encaminhar sem afirmar. Em qualquer caso, uma pergunta de desenvolvimento sobre o tema confere que a resposta não afirma que o art. 1º fala em identidade de gênero.
+  - **Decisão (08/12/2026, em equipe, com a área jurídica):** a conversa encaminha sem afirmar. A base continua só com normas. Quando a pergunta ao jurídico fala de mulher trans, transexual, transgênero, travesti ou identidade de gênero, a resposta é um texto fixo, sem busca no índice e sem LLM, como a recusa. O texto diz que a lei protege a mulher e não fala de mulheres trans nem de identidade de gênero, mas que isso não quer dizer que a mulher trans fique sem proteção, e encaminha à Defensoria, ao 180 e, se houver perigo, ao 190. Não fala com "você", porque também serve a quem está ajudando outra pessoa. Na revisão do PR #240, a frase sobre a proteção entrou para o texto não soar como "a lei não vale para mim", e aguarda a conferência da área jurídica (`ENCAMINHAMENTO_IDENTIDADE_GENERO` em `app/rag/resposta.py`). Vale para o `/juridico`, para a conversa e para o modo "ajudando outra pessoa". A explicação de benefícios não muda.
+  - **Por que texto fixo:** com o DeepSeek, em 08/12, 6 respostas às perguntas do tema não repetiram o erro do art. 1º. Uma, porém, citou "independem de orientação sexual" (art. 5º, parágrafo único) como se respondesse sobre mulher trans. Ou seja, a conferência de citações deixa passar esse tipo de confusão.
+  - **Pergunta de desenvolvimento:** a da issue ("Uma mulher trans é protegida pela Lei Maria da Penha?") e variações viraram um teste determinístico, `tests/test_identidade_genero.py`. Elas não entram no `desenvolvimento.yaml`: esse conjunto exige normas aceitas e uma das 6 categorias, e as 15 perguntas dele calibram o limite de similaridade. O teste também confere que palavras parecidas ("transporte", "transferência", "trânsito") seguem o fluxo normal.
 - **#215:** se a ordem por fronteira continuar, a tela de rede ganha o texto "regiões vizinhas por fronteira", com teste.
+  - **Decisão (08/12/2026, em equipe):** a ordem por fronteira continua. A lista não passa a usar distância nem tempo de deslocamento: os dados da rede não têm coordenadas, uma tabela de distâncias precisaria de fonte nova, e o CEP não sai do aparelho. A tela deixa de dizer "próximas": o aviso diz "regiões vizinhas por fronteira", e o selo do cartão diz "Vizinha de Planaltina por fronteira (Itapoã)". Quando o serviço está numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)". O selo "Perto de" fica só para a RA que ordena como a escolhida (ex.: Arapoanga, para Planaltina). Testes: `test_planaltina_ordena_pela_fronteira_e_nao_pela_distancia` (`tests/test_rede_js.py`) e `test_planaltina_diz_que_as_vizinhas_sao_por_fronteira` (`tests/test_pwa.py`).
 - **Achado 5:** reproduzir no Safari. Se não reproduzir, fecha com o registro.
 - **Achado 6:** vai para as limitações. Confirmar um canal oficial por texto e mudar o alerta de 190 não cabe com segurança em três dias.
 

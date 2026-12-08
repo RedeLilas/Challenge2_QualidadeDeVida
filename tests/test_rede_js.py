@@ -146,6 +146,31 @@ def test_mesma_ra_depois_ra_que_ordena_igual_depois_vizinhas(js):
     ]
 
 
+def test_planaltina_ordena_pela_fronteira_e_nao_pela_distancia(js):
+    # Issue #215 (decisão de 08/12/2026): Sobradinho, Paranoá e Itapoã são vizinhas de Planaltina por fronteira,
+    # da maior para a menor. Fercal e Sobradinho II entram com Sobradinho; Arapoanga ordena como Planaltina.
+    servicos = [
+        {"nome": "CRAS Itapoã", "tipo": "CRAS", "ra": "Itapoã", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Paranoá", "tipo": "CRAS", "ra": "Paranoá", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Fercal", "tipo": "CRAS", "ra": "Fercal", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Ceilândia", "tipo": "CRAS", "ra": "Ceilândia", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Arapoanga", "tipo": "CRAS", "ra": "Arapoanga", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Sobradinho II", "tipo": "CRAS", "ra": "Sobradinho II", "horario": "Segunda a sexta"},
+        {"nome": "CRAS Planaltina", "tipo": "CRAS", "ra": "Planaltina", "horario": "Segunda a sexta"},
+    ]
+    assert chamar(js, 'Rede.VIZINHAS["Planaltina"]') == ["Sobradinho", "Paranoá", "Itapoã"]
+    ordem = chamar(js, f"Rede.ordenar({json.dumps(servicos, ensure_ascii=False)}, {{ ra: 'Planaltina' }})")
+    assert [s["nome"] for s in ordem] == [
+        "CRAS Planaltina",
+        "CRAS Arapoanga",
+        "CRAS Fercal",  # Sobradinho, a maior fronteira (ordem original dentro do grupo)
+        "CRAS Sobradinho II",
+        "CRAS Paranoá",
+        "CRAS Itapoã",
+        "CRAS Ceilândia",  # não é vizinha
+    ]
+
+
 def test_sem_violencia_sexual_saude_nao_sobe(js):
     assert nomes(js, {"ra": "Ceilândia", "violencia_sexual_recente": False})[0] == "DEAM Ceilândia"
 

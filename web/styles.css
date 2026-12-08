@@ -1561,6 +1561,50 @@ a {
   font-size: 12px;
 }
 
+/* Ver no mapa e Copiar endereço (s7-rede-mapa): alvos de toque com pelo menos 44 px de altura. */
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.place-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid #d9cdeb;
+  background: #fff;
+  color: #4a3574;
+  font-size: 13px;
+  font-weight: 800;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  .place-action:hover {
+    background: #f5effc;
+    border-color: #bfa8e4;
+  }
+}
+.place-action:active {
+  background: #efe7fb;
+}
+
+.place-copy-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate-700);
+}
+
+.place-map-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--slate-500);
+}
+
 .call-chip {
   display: inline-flex;
   align-items: center;

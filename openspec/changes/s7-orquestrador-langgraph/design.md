@@ -29,7 +29,7 @@ A versão mais recente no PyPI em 08/12 é o `langgraph` 1.2.x, com Python ≥ 3
 
 ```
 START → risco ─(sinal e sem "Continuar")→ so_alerta → END
-           └─(sem sinal ou com "Continuar")→ classificacao ─→ responder ─(agente)→ fora_do_tema │ juridico │ explicacao_beneficios │ no_aparelho → montar → END
+           └─(sem sinal ou com "Continuar")→ classificacao ─(agente)→ fora_do_tema │ juridico │ explicacao_beneficios │ no_aparelho → montar → END
 
 classificacao (subgrafo):
 START → regra ─(decidiu)→ END
@@ -37,6 +37,7 @@ START → regra ─(decidiu)→ END
                               └─(inválida/indisponível)→ reserva → END
 ```
 
+- **Escolha do agente:** é uma aresta condicional que sai do nó `classificacao` (a mesma lógica do antigo `_resposta_do_agente`), sem um nó `responder` separado. Assim, o diagrama mostra os quatro caminhos saindo direto da classificação.
 - **Estado:** um `TypedDict` com o pedido, o sinal de risco, a `Classificacao` e a resposta do agente. Os nós devolvem só as chaves que alteram.
 - **Subgrafo:** `classificar(texto, cliente)` passa a invocar o subgrafo compilado e devolve a mesma `Classificacao` de hoje. Assim, os scripts de medição e o servidor usam o mesmo caminho, e a regra não fica duplicada.
 - **Funções reaproveitadas:** os nós chamam `por_regra`, `por_llm`, `_ajustar_tipo`, `_nao_recusar_relato` e a lógica de `_resposta_do_agente`, sem copiar essas funções. O grafo só substitui a composição delas.
@@ -56,7 +57,7 @@ Alternativa: fechar o cliente e o índice num grafo compilado por pedido. Descar
 ### 3. Sem checkpointer, sem rastreamento, sem nova tentativa
 
 - `compile()` sem checkpointer e sem store. Um teste confere que `grafo.checkpointer` é `None` (spec `privacidade-seguranca`, "Sem estado da conversa no servidor").
-- **LangSmith desligado:** o rastreamento só liga com `LANGSMITH_TRACING` (ou o antigo `LANGCHAIN_TRACING_V2`) igual a `true`. Nenhuma das duas existe no `.env.example`, no Dockerfile ou na configuração do App Service. Um teste importa o orquestrador com essas variáveis ausentes e confere que o rastreamento está desligado (`langsmith.utils.tracing_is_enabled()` falso). Também fica registrado no README que essas variáveis não podem ser definidas.
+- **LangSmith desligado pelo código:** o rastreamento liga com `LANGSMITH_TRACING` (ou o antigo `LANGCHAIN_TRACING_V2`) igual a `true`, e nenhuma das duas existe no `.env.example`, no Dockerfile ou no App Service. Só isso não bastava: na revisão do PR #239, com a variável definida, o grafo tentou enviar cerca de 28 KB de dados de execução, com o texto do pedido. Por isso, o orquestrador desliga o rastreamento de duas formas: `langsmith.configure(enabled=False)` no carregamento do módulo, que vale para o processo inteiro e tem precedência sobre a variável, e `langsmith.tracing_context(enabled=False)` em `classificar()` e `orquestrar()`. Passar `config={"callbacks": None}` no `invoke` não resolve (teste da revisão). O teste define `LANGSMITH_TRACING=true` com um endpoint local e confere que nenhuma conexão é aberta. Sem as duas barreiras, ele falha. Sem o `configure`, ele falha na conferência de `tracing_is_enabled()`. O README continua pedindo para não definir essas variáveis.
 - **Sem `RetryPolicy`:** uma nova tentativa repetiria chamadas ao LLM e aumentaria a latência. O `LLMIndisponivel` sobe do nó até a rota, que continua devolvendo 503 (teste atual).
 
 ### 4. Log continua só com rótulos
@@ -94,3 +95,36 @@ Alternativa: `draw_mermaid_png()`. Descartada porque chama um serviço externo (
 ## Open Questions
 
 Nenhuma. O formato do diagrama no site (SVG exportado do `.mmd`) foi decidido no design da `s7-github-pages` (decisão 4).
+
+## Linha de base (tarefa 1.1, 08/12)
+
+Medida na `develop` em `f424eca`, antes de qualquer mudança no orquestrador.
+
+- **Roteamento só com a regra:** `avaliacao/rodadas/s7/2026-12-08-roteamento-so-regra/`. Dos 30 casos de `avaliacao/conjuntos/s4/roteamento.yaml`, 20 foram decididos pela regra, com 20 acertos (5 de benefícios, 8 do jurídico, 5 de rede e 2 de triagem). Os outros 10 precisam do LLM e ficam como "não medido". A tarefa 4.1 compara essa rodada, caso a caso, com a do branch.
+- **Imagem publicada:** `redelilas.azurecr.io/rede-lilas:ee92580` (amd64), com 15 camadas e 1.687.203.024 bytes comprimidos (1,57 GiB). As duas maiores camadas têm 1.067 MiB e 482 MiB. O tamanho foi lido no manifesto do Azure Container Registry (`az acr manifest show`), porque o Docker local estava desligado. A tarefa 4.2 compara pelo mesmo método.
+
+## Ensaio do teste do diagrama (tarefa 3.1, 08/12)
+
+- **Aresta `travas → END` trocada por `travas → reserva`:** o teste `test_diagrama_versionado_esta_atualizado` falhou, como esperado. Código restaurado em seguida.
+- **Aresta `reserva → END` apagada:** o teste continuou passando. O LangGraph trata um nó sem saída como final e desenha a mesma aresta até o fim, então o diagrama e o fluxo não mudam. Fica como aprendizado: o diagrama mostra o fluxo efetivo, não a lista de `add_edge` do código.
+
+## Equivalência medida (tarefa 4.1, 08/12)
+
+- **Só com a regra, no branch:** `avaliacao/rodadas/s7/2026-12-08-roteamento-so-regra-2/`. Comparada caso a caso com a linha de base (`2026-12-08-roteamento-so-regra/`), nos campos situação, quem decidiu, agente e tipo obtidos, acerto e outras perguntas: **nenhuma diferença nos 30 casos**. Os hashes do conjunto e de `regras/roteamento.json` são os mesmos nas duas rodadas.
+- **Com o LLM:** `avaliacao/rodadas/s7/2026-12-08-roteamento/`, com `deepseek-flash`, sem raciocínio, temperatura 0 e o changelog `DeepSeek-V4.1-Flash-1017 (2026-10-17)`. O changelog da API foi conferido em 08/12, e a última entrada (13/11) não troca o modelo. Resultado: **30/30**, sendo 20/20 pela regra e 10/10 pelo LLM. Na S4 foram 28/30 (17/11) e 29/30 e 28/30 (19/11). A melhora não pode ser atribuída ao LangGraph: as instruções de classificação mudaram na S6 (#202), e o LLM varia entre chamadas. É uma rodada só, sem meta, registrada como evidência de que o grafo não piorou o roteamento.
+
+## Verificação local antes do PR (tarefa 4.2, 08/12)
+
+- **Suíte inteira** (`uv run pytest -m ""`, com Whisper e navegador): 1704 testes passam. `openspec validate s7-orquestrador-langgraph --strict` passa.
+- **Smoke test no servidor local**, com o índice real e o `deepseek-flash`, só com perguntas fictícias:
+
+| Pedido | Resultado |
+| :--- | :--- |
+| "onde fica a delegacia da mulher em Ceilândia?" | rede, pela regra, 200 |
+| Frase de risco sem "Continuar" | só o alerta (agente nulo), 200 |
+| A mesma frase com "Continuar" | jurídico, pela regra, com citação do art. 22 da Lei 11.340/2006, 200 |
+| "meu marido me xinga e me humilha, isso é violência?" | jurídico, pelo LLM, com citação do art. 7º, 200 |
+| "o que é a lei maria da penha?" | jurídico, pela regra. No primeiro pedido, recusada (13,5 s, com a carga do índice); nos três seguintes, "não tenho nos trechos a definição geral", citando o art. 17 |
+
+  O log do servidor tem só os rótulos do roteamento e as chamadas a `api.deepseek.com`, sem texto e sem outro destino.
+- **Achado anterior ao grafo:** a mesma pergunta na `develop` (sem LangGraph) dá a mesma resposta. Entre os 5 trechos recuperados (Código Penal, art. 121-A; Lei 11.340/2006, art. 17; Lei 14.149/2021, art. 1º; Decreto Distrital 45.989/2024, art. 2º; LOAS, art. 31), nenhum é o art. 1º da Lei 11.340/2006. É um problema de recuperação, assunto da #227 (`s7-validacao-final`), e não desta mudança.

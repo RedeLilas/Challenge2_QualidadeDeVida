@@ -878,6 +878,8 @@ function situacaoSemRede(escolhida, servicos) {
 
 // primeiro: o primeiro serviço da lista já ordenada, para o aviso citar o que de fato está no topo;
 // primeiroPerto: se ele está na RA de ordenação, numa que ordena como ela ou numa vizinha.
+// A ordem segue a fronteira entre as RAs, não a distância até a unidade (decisão da #215, 08/12/2026):
+// o texto diz "regiões vizinhas por fronteira", e não "próximas" (ex.: Itapoã e Fercal, para Planaltina).
 function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
   if (situacao.caso === "fora_do_df") {
     // Spec rede-atendimento, "Usuária fora do DF": a lista cobre só o DF, e o Ligue 180 vem antes dela.
@@ -887,7 +889,7 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
     );
   }
   if (situacao.caso === "sem_ra") {
-    return "<strong>Escolha sua RA para ver primeiro os locais mais próximos.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
+    return "<strong>Escolha sua RA para ver primeiro os locais da sua região.</strong> Por enquanto, os plantões 24 horas vêm primeiro.";
   }
   const ra = situacao.ra;
   const regiao = `<strong>Região selecionada: ${ra}</strong> — `;
@@ -896,8 +898,8 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
     const depois = situacao.semRede
       ? "os plantões 24 horas"
       : situacao.raOrdenacao !== ra
-        ? `as de ${situacao.raOrdenacao} e das RAs vizinhas`
-        : "as das RAs vizinhas";
+        ? `as de ${situacao.raOrdenacao} e das regiões vizinhas por fronteira`
+        : "as das regiões vizinhas por fronteira";
     return `${regiao}No topo, ${situacao.proprios} unidade(s) em ${ra}. Depois, ${depois} e as demais do DF.`;
   }
   // Sem serviço na própria RA: o texto cita a RA do primeiro serviço da lista, que depende do tipo
@@ -905,11 +907,60 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
   if (!primeiro) return `${regiao}Não há unidade em ${ra} nesta lista.`;
   if (situacao.semRede || !primeiroPerto) {
     // Sem web/rede.js, ou nenhuma unidade deste tipo perto (ex.: só DEAM, com Água Quente).
-    const perto = situacao.semRede ? "" : " nem nas RAs próximas";
+    const perto = situacao.semRede ? "" : " nem nas regiões vizinhas por fronteira";
     return `${regiao}Não há unidade em ${ra}${perto}. No topo, os plantões 24 horas; depois, as demais do DF.`;
   }
-  return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das RAs próximas; depois, as demais do DF.`;
+  return `${regiao}Não há unidade em ${ra}. No topo, as de ${nomeDaRaNoSite(primeiro.ra)} e das regiões vizinhas por fronteira; depois, as demais do DF.`;
 }
+
+// Endereço no mapa e cópia do endereço (s7-rede-mapa). Só o endereço e o CEP, sem o nome nem o tipo da
+// unidade: a busca fica no histórico do Maps, e "DEAM" ou "Mulher" ali diriam o que foi procurado.
+const AVISO_DO_MAPA = "O mapa abre fora deste app, e a busca pode ficar no histórico do Maps.";
+
+// O mesmo texto vai para a busca e para a cópia: endereço, CEP quando houver e "DF" quando o endereço não
+// termina com o estado (ex.: "S/N Paranoá"), para o Maps não procurar em outro estado. Só vale o "DF" do
+// fim: em "DF 150 Km 12 … Sobradinho" (rodovia) ou "IGES-DF" (instituição), o "DF" não é o estado.
+const ESTADO_NO_FIM = /(^|[\s,/–-])DF\s*$|Distrito Federal/i;
+
+function enderecoDoServico(servico) {
+  const endereco = String(servico.endereco || "").trim();
+  const partes = [endereco];
+  const cep = String(servico.cep || "").trim();
+  if (cep) partes.push(cep);
+  if (!ESTADO_NO_FIM.test(endereco)) partes.push("DF");
+  return partes.join(", ");
+}
+
+function linkDoMapa(servico) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoDoServico(servico))}`;
+}
+
+// status: a linha aria-live do cartão. Não finge que copiou quando o navegador recusa.
+function copiarEnderecoDoLocal(servico, status) {
+  const falhou = () => {
+    status.textContent = "Não foi possível copiar. Selecione o endereço acima.";
+    return false;
+  };
+  const areaDeTransferencia = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+  if (!areaDeTransferencia || typeof areaDeTransferencia.writeText !== "function") return Promise.resolve(falhou());
+  status.textContent = "";
+  let copia;
+  try {
+    copia = areaDeTransferencia.writeText(enderecoDoServico(servico));
+  } catch (_erro) {
+    return Promise.resolve(falhou());
+  }
+  return Promise.resolve(copia).then(
+    () => {
+      status.textContent = "Endereço copiado";
+      return true;
+    },
+    falhou
+  );
+}
+
+// Serviços na ordem dos cartões da tela, para o botão "Copiar endereço" achar o seu pelo índice.
+let locaisNaTela = [];
 
 function renderizarLocais() {
   const selectRa = document.getElementById("filtro-ra");
@@ -959,13 +1010,16 @@ function renderizarLocais() {
     ? Rede.ordenar(servicosRedeDF, { ra: raAlvo || null, tipo: tipo, propriaRaPrimeiro: true })
     : ordenarLocaisSemRede(servicosRedeDF, raAlvo, tipo);
 
-  // "mesma": serviço na RA dela. "vizinha": na RA de ordenação, numa que ordena como ela ou numa vizinha.
+  // "mesma": serviço na RA dela. "ordenacao": na RA de ordenação ou numa que ordena como ela
+  // (ex.: Arapoanga, para Planaltina). "fronteira": numa RA vizinha por fronteira da RA de ordenação,
+  // ou numa que ordena como a vizinha (ex.: Fercal, que ordena como Sobradinho, para Planaltina).
   function grupo(s) {
     if (!raAlvo) return "";
     if (nomeDaRaNoSite(s.ra) === raAlvo) return "mesma";
     if (!temRede) return "";
     const doSite = Rede.raDoSite(s.ra);
-    if (doSite === situacao.raOrdenacao || situacao.vizinhas.includes(doSite)) return "vizinha";
+    if (doSite === situacao.raOrdenacao) return "ordenacao";
+    if (situacao.vizinhas.includes(doSite)) return "fronteira";
     return "";
   }
 
@@ -976,7 +1030,8 @@ function renderizarLocais() {
   }
 
   container.replaceChildren();
-  filtrados.forEach((s) => {
+  locaisNaTela = filtrados;
+  filtrados.forEach((s, indice) => {
     const g = grupo(s);
     const eh24h = String(s.horario).includes("24 horas");
     const card = document.createElement("article");
@@ -985,8 +1040,14 @@ function renderizarLocais() {
     let badgeRa = `<span class="status neutral">${s.ra}</span>`;
     if (g === "mesma") {
       badgeRa = `<span class="status good">Na sua Região Administrativa (${s.ra})</span>`;
-    } else if (g === "vizinha") {
+    } else if (g === "ordenacao") {
       badgeRa = `<span class="status good">Perto de ${raAlvo} (${s.ra})</span>`;
+    } else if (g === "fronteira") {
+      // A vizinha é da RA de ordenação (Água Quente -> vizinhas do Recanto das Emas). Quando o serviço está
+      // numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)".
+      const doSite = Rede.raDoSite(s.ra);
+      const onde = nomeDaRaNoSite(s.ra) === doSite ? s.ra : `${s.ra}, região de ${doSite}`;
+      badgeRa = `<span class="status good">Vizinha de ${situacao.raOrdenacao} por fronteira (${onde})</span>`;
     }
 
     card.innerHTML = `
@@ -1000,6 +1061,12 @@ function renderizarLocais() {
         <strong>Horário:</strong> ${s.horario}<br>
         <strong>Telefones:</strong> ${s.telefone}
       </p>
+      <div class="place-actions">
+        <a class="place-action" href="${linkDoMapa(s)}" target="_blank" rel="noopener noreferrer" aria-describedby="aviso-mapa-${indice}">Ver no mapa</a>
+        <button type="button" class="place-action" data-copiar="${indice}">Copiar endereço</button>
+        <span class="place-copy-status" id="copia-${indice}" role="status" aria-live="polite"></span>
+      </div>
+      <p class="place-map-note" id="aviso-mapa-${indice}">${AVISO_DO_MAPA}</p>
       <div class="place-phone">
         <span>Fonte: ${formatarFonteUrl(s.fonte_url)} · verificado em ${dataBrasileira(s.data_verificacao)}</span>
         <strong>Confirme por telefone antes de ir</strong>
@@ -1014,6 +1081,13 @@ document.getElementById("filtro-ra")?.addEventListener("change", (e) => {
   renderizarLocais();
 });
 document.getElementById("filtro-tipo")?.addEventListener("change", renderizarLocais);
+document.getElementById("places-list")?.addEventListener("click", (e) => {
+  const botao = e.target.closest("[data-copiar]");
+  if (!botao) return;
+  const indice = Number(botao.dataset.copiar);
+  const status = document.getElementById(`copia-${indice}`);
+  if (locaisNaTela[indice] && status) copiarEnderecoDoLocal(locaisNaTela[indice], status);
+});
 
 // =========================================================================
 // AUTOAVALIAÇÃO DE RISCO (FONAR — web/triagem.js + regras/triagem_fonar.json)
