@@ -39,16 +39,12 @@ O site MUST NOT carregar scripts, folhas de estilo, fontes, imagens, vídeos ou 
 - **WHEN** a página é aberta num navegador
 - **THEN** nenhum cookie é criado, e todas as requisições vão só ao domínio do site
 
-### Requirement: Aviso de segurança no site
-Toda página do site SHALL mostrar no topo o 190 e o Ligue 180, o aviso de que é um projeto acadêmico que não substitui o atendimento, e um botão de saída rápida que troca a página por um site neutro sem deixá-la no histórico de voltar.
+### Requirement: Aviso acadêmico no site
+A página inicial do site SHALL informar de forma visível no cabeçalho que o projeto é acadêmico, não substitui atendimento e utiliza apenas casos fictícios. Por ser um site estático de documentação (e não a aplicação de atendimento, que permanece no Azure com 190, Ligue 180 e saída rápida), o site não exige faixa de emergência nem botão de saída rápida.
 
 #### Scenario: Página aberta
-- **WHEN** qualquer página do site é aberta
-- **THEN** o 190, o Ligue 180, o aviso acadêmico e o botão de saída rápida aparecem antes do conteúdo
-
-#### Scenario: Saída rápida
-- **WHEN** a pessoa aciona a saída rápida
-- **THEN** o navegador vai para o site neutro, e o botão de voltar não leva de volta ao site do projeto
+- **WHEN** a página inicial do site é aberta
+- **THEN** o aviso de projeto acadêmico que não substitui atendimento aparece no cabeçalho antes do conteúdo principal
 
 ### Requirement: Links internos válidos
 Todo link e recurso relativo do site montado SHALL apontar para um arquivo que existe no site montado.
