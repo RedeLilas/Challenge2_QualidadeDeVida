@@ -70,7 +70,7 @@ Cada métrica da tabela "Metas de qualidade" SHALL ser medida na versão final p
 - **THEN** o relatório registra o último valor, a data, a versão e o motivo, como "componente sem mudança desde a medição"
 
 ### Requirement: Conteúdo do relatório final
-O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a versão de cada métrica, o resultado do SUS, o método de cada medição, as decisões que mudaram o plano, o custo mensal do serviço, a comparação entre construir e comprar, o monitoramento (alertas, drift e retreino) e a seção de limitações. Cada métrica abaixo da meta MUST trazer a causa provável e a ação.
+O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a versão de cada métrica, o resultado do SUS, o método de cada medição, as decisões que mudaram o plano e a seção de limitações. Cada métrica abaixo da meta MUST trazer a causa provável e a ação.
 
 #### Scenario: Seção de limitações
 - **WHEN** o relatório final é entregue
@@ -79,26 +79,3 @@ O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a
 #### Scenario: Métrica abaixo da meta no relatório final
 - **WHEN** uma métrica fica abaixo da meta na versão final
 - **THEN** o relatório registra o valor, a causa provável e a ação tomada ou o motivo para não agir
-
-#### Scenario: Custo mensal
-- **WHEN** o relatório final é entregue
-- **THEN** o custo mensal soma a hospedagem, o registro de imagens e o LLM, este calculado com os tokens medidos por pergunta na versão final, e cada preço traz a data em que foi consultado
-
-#### Scenario: Monitoramento, drift e retreino
-- **WHEN** o relatório final é entregue
-- **THEN** ele diz quais alertas existem, como a equipe percebe mudanças no modelo do provedor e nas normas, e que o "retreino" do projeto é reindexar e recalibrar no conjunto de desenvolvimento, e declara que não houve teste em produção (canário, A/B ou sombra)
-
-### Requirement: Apresentação final conferida com a rubrica
-A apresentação final SHALL cobrir os 8 critérios da rubrica da apresentação (`docs/semana 7/Rubrica da apresentação final.jpeg`), MUST terminar em até 15 minutos no ensaio cronometrado e MUST ter fala de todas as pessoas da equipe. A demonstração MUST mostrar o fluxo principal na URL publicada e pelo menos um caso de erro ou modo degradado, sem derrubar a versão publicada.
-
-#### Scenario: Conferência com a rubrica
-- **WHEN** a apresentação fica pronta
-- **THEN** existe em `docs/semana 7/` uma lista que liga cada um dos 8 critérios da rubrica a um slide ou a um momento da demonstração
-
-#### Scenario: Ensaio cronometrado
-- **WHEN** a equipe ensaia a apresentação completa
-- **THEN** o tempo do ensaio fica registrado e é de no máximo 15 minutos
-
-#### Scenario: Modo degradado na demonstração
-- **WHEN** a demonstração mostra o LLM indisponível
-- **THEN** o caso é mostrado numa instância local sem a chave do LLM ou num vídeo, e a versão publicada não é alterada
