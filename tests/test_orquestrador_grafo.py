@@ -7,8 +7,10 @@ import json
 import logging
 import socket
 
+import langsmith.run_trees
 import langsmith.utils
 import pytest
+from langchain_core.tracers.langchain import wait_for_all_tracers
 
 from app import llm, orquestrador
 from app.orquestrador import (
@@ -195,11 +197,35 @@ VARIAVEIS_DE_RASTREAMENTO = (
 )  # fmt: skip
 
 
-def test_rastreamento_do_langsmith_desligado(monkeypatch):
+@pytest.mark.parametrize("variavel_definida", [False, True], ids=["variavel_ausente", "variavel_definida"])
+def test_langsmith_nao_recebe_nada_mesmo_com_a_variavel_definida(monkeypatch, variavel_definida):
+    # Revisão do PR #239: o rastreamento precisa ficar desligado pelo código, e não só pelo aviso no README.
     for variavel in VARIAVEIS_DE_RASTREAMENTO:
         monkeypatch.delenv(variavel, raising=False)
+    if variavel_definida:
+        monkeypatch.setenv("LANGSMITH_TRACING", "true")
+        monkeypatch.setenv("LANGSMITH_API_KEY", "chave-ficticia")
+        monkeypatch.setenv("LANGSMITH_ENDPOINT", "http://127.0.0.1:9")
     langsmith.utils.get_env_var.cache_clear()
+    # Desligado para o processo inteiro (langsmith.configure no carregamento do orquestrador).
     assert not langsmith.utils.tracing_is_enabled()
+    conexoes = []
+
+    def registrar(*args, **kwargs):
+        # O envio ao LangSmith roda em outra thread: registrar em vez de lançar, e conferir no fim.
+        conexoes.append(args)
+        raise OSError("conexão bloqueada no teste")
+
+    monkeypatch.setattr(socket.socket, "connect", registrar)
+    monkeypatch.setattr(socket, "create_connection", registrar)
+    try:
+        orquestrar(PedidoOrquestrar(texto=COM_RISCO, alerta_visto=True), indice=lambda: IndiceFalso(),
+                   cliente=LLMDoGrafo())  # fmt: skip
+        classificar("onde fica a delegacia da mulher?", LLMQueNaoPodeSerChamado())
+        wait_for_all_tracers()
+    finally:
+        langsmith.utils.get_env_var.cache_clear()
+    assert conexoes == []
 
 
 def test_pedido_roteado_nao_abre_conexao_de_rede(monkeypatch):

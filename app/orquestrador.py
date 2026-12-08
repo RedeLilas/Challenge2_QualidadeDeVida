@@ -20,6 +20,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal, TypedDict
 
+import langsmith
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -29,6 +30,12 @@ from app.rag import resposta as rag
 from app.risco import normalizar
 
 ARQUIVO_ROTEAMENTO = Path(__file__).resolve().parents[1] / "regras" / "roteamento.json"
+
+# O langsmith vem com o LangGraph. O rastreamento fica desligado pelo código para o processo inteiro, mesmo
+# com LANGSMITH_TRACING definida: o texto das conversas nunca vai para o LangSmith (spec privacidade-seguranca,
+# "Sem rastreamento externo da conversa"; revisão do PR #239). As chamadas ao grafo também usam
+# tracing_context(enabled=False), como segunda barreira.
+langsmith.configure(enabled=False)
 
 Agente = Literal["juridico", "beneficios", "triagem", "rede", "fora_do_tema"]
 TipoBeneficio = Literal["direito", "explicacao"]
@@ -502,7 +509,9 @@ GRAFO_CLASSIFICACAO = _montar_classificacao()
 
 def classificar(texto: str, cliente) -> Classificacao:
     """Regra, depois LLM, depois reserva no jurídico. A checagem de risco é feita antes, pela rota."""
-    saida = GRAFO_CLASSIFICACAO.invoke({"texto": texto}, context=Contexto(cliente=cliente))
+    # Rastreamento desligado pelo código, mesmo com LANGSMITH_TRACING definida (revisão do PR #239).
+    with langsmith.tracing_context(enabled=False):
+        saida = GRAFO_CLASSIFICACAO.invoke({"texto": texto}, context=Contexto(cliente=cliente))
     return saida["classificacao"]
 
 
@@ -670,5 +679,8 @@ def orquestrar(pedido: PedidoOrquestrar, *, indice: Callable, cliente) -> dict:
 
     Pode lançar llm.LLMIndisponivel ao gerar a resposta: a rota devolve 503.
     """
-    saida = GRAFO_ORQUESTRAR.invoke({"pedido": pedido}, context=Contexto(cliente=cliente, indice=indice))
+    # Rastreamento desligado pelo código, mesmo com LANGSMITH_TRACING definida: o texto nunca vai para o
+    # LangSmith (spec privacidade-seguranca, "Sem rastreamento externo da conversa"; revisão do PR #239).
+    with langsmith.tracing_context(enabled=False):
+        saida = GRAFO_ORQUESTRAR.invoke({"pedido": pedido}, context=Contexto(cliente=cliente, indice=indice))
     return saida["corpo"]
