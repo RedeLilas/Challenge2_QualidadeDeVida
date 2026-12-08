@@ -2,7 +2,7 @@
 
 ## 1. Configuração e montagem (terça, 08/12)
 
-- [ ] 1.1 Em Settings → Pages do repositório da RedeLilas, escolher a fonte "GitHub Actions" e conferir que o ambiente `github-pages` aceita a `develop`; verificação: `gh api repos/RedeLilas/Challenge2_QualidadeDeVida/pages` responde com `build_type: workflow`, e o design registra a data e quem configurou
+- [x] 1.1 Em Settings → Pages do repositório da RedeLilas, escolher a fonte "GitHub Actions" e conferir que o ambiente `github-pages` aceita a `develop`; verificação: `gh api repos/RedeLilas/Challenge2_QualidadeDeVida/pages` responde com `build_type: workflow`, e o design registra a data e quem configurou
 - [x] 1.2 Criar `scripts/montar_site.py` com a lista explícita de arquivos de `docs/` e os nomes sem espaço e sem acento (decisão 2), mais as checagens de links, terceiros, coleta, aviso e métricas (decisão 5), e `tests/test_site.py` na suíte padrão; verificação: o teste passa com um `site/index.html` mínimo e falha num ensaio com um link quebrado, um `<script src="https://…">`, um item da lista que não existe e uma métrica do ROADMAP ausente
 
 ## 2. Conteúdo do site (terça e quinta)

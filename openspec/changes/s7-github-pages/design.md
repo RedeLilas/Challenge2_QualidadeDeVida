@@ -50,7 +50,7 @@ Os relatórios em Markdown (S3, S4 e o relatório final, se for Markdown) são l
 - `permissions: contents: read, pages: write, id-token: write`, ambiente `github-pages` e `concurrency: pages` sem cancelar a publicação em andamento.
 - Etapas: `actions/checkout`, Python 3.12 (`actions/setup-python`, sem `uv sync`, porque o script só usa a biblioteca padrão), `python scripts/montar_site.py`, `actions/configure-pages`, `actions/upload-pages-artifact` (`path: _site`) e `actions/deploy-pages`.
 - É separado do `testes.yml`, então uma falha no site não bloqueia nem altera a suíte do app (spec, "Publicação automática do site"). O `tests/test_site.py` roda também na suíte padrão, para pegar um link quebrado ainda no PR.
-- **Configuração única:** em Settings → Pages → Source, escolher "GitHub Actions". Exige uma pessoa com administração no repositório da organização RedeLilas. O ambiente `github-pages` só aceita a branch padrão (`develop`), que é a do push.
+- **Configuração única:** em Settings → Pages → Source, escolher "GitHub Actions". Exige uma pessoa com administração no repositório da organização RedeLilas. O ambiente `github-pages` só aceita a branch padrão (`develop`), que é a do push. **Configurado em 08/12/2026 por Ana Beatriz (`@AnaMarques37`)** (`build_type: workflow`, `source.branch: develop`, `https_enforced: true`, URL `https://redelilas.github.io/Challenge2_QualidadeDeVida/`).
 
 Alternativa: publicar a partir da `main`. Descartada porque a `main` está parada desde a S2 (último merge no PR #2), e todo o fluxo da equipe vai para a `develop`.
 
