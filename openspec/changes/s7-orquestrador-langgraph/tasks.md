@@ -18,7 +18,7 @@
 
 ## 4. Equivalência e publicação (quinta, 10/12)
 
-- [ ] 4.1 Rodar `scripts.medir_roteamento --sem-llm` no branch e comparar caso a caso com a linha de base da tarefa 1.1, depois rodar uma vez com o DeepSeek e registrar em `avaliacao/rodadas/s7/`; verificação: as decisões da regra são idênticas, e o design registra a taxa de acerto da rodada com o LLM ao lado da S4 (28/30 e 29/30)
+- [x] 4.1 Rodar `scripts.medir_roteamento --sem-llm` no branch e comparar caso a caso com a linha de base da tarefa 1.1, depois rodar uma vez com o DeepSeek e registrar em `avaliacao/rodadas/s7/`; verificação: as decisões da regra são idênticas, e o design registra a taxa de acerto da rodada com o LLM ao lado da S4 (28/30 e 29/30)
 - [ ] 4.2 Abrir o PR com a suíte inteira (`uv run pytest -m ""`) e `openspec validate s7-orquestrador-langgraph`, fazer o merge e publicar no Azure, uma mudança de configuração por vez; verificação: o smoke test na URL (uma pergunta jurídica, uma de rede e uma frase de risco com "Continuar") passa, e o design registra a versão da imagem, o tamanho da imagem e o tempo de partida a frio até o índice
 
 ## Workflow follow-up

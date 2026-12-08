@@ -107,3 +107,8 @@ Medida na `develop` em `f424eca`, antes de qualquer mudança no orquestrador.
 
 - **Aresta `travas → END` trocada por `travas → reserva`:** o teste `test_diagrama_versionado_esta_atualizado` falhou, como esperado. Código restaurado em seguida.
 - **Aresta `reserva → END` apagada:** o teste continuou passando. O LangGraph trata um nó sem saída como final e desenha a mesma aresta até o fim, então o diagrama e o fluxo não mudam. Fica como aprendizado: o diagrama mostra o fluxo efetivo, não a lista de `add_edge` do código.
+
+## Equivalência medida (tarefa 4.1, 08/12)
+
+- **Só com a regra, no branch:** `avaliacao/rodadas/s7/2026-12-08-roteamento-so-regra-2/`. Comparada caso a caso com a linha de base (`2026-12-08-roteamento-so-regra/`), nos campos situação, quem decidiu, agente e tipo obtidos, acerto e outras perguntas: **nenhuma diferença nos 30 casos**. Os hashes do conjunto e de `regras/roteamento.json` são os mesmos nas duas rodadas.
+- **Com o LLM:** `avaliacao/rodadas/s7/2026-12-08-roteamento/`, com `deepseek-flash`, sem raciocínio, temperatura 0 e o changelog `DeepSeek-V4.1-Flash-1017 (2026-10-17)`. O changelog da API foi conferido em 08/12, e a última entrada (13/11) não troca o modelo. Resultado: **30/30**, sendo 20/20 pela regra e 10/10 pelo LLM. Na S4 foram 28/30 (17/11) e 29/30 e 28/30 (19/11). A melhora não pode ser atribuída ao LangGraph: as instruções de classificação mudaram na S6 (#202), e o LLM varia entre chamadas. É uma rodada só, sem meta, registrada como evidência de que o grafo não piorou o roteamento.
