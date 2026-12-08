@@ -138,6 +138,28 @@ A atribuição AcrPull da identidade apagada fica sobrando no registro; remova-a
 
 O `POST /orquestrar` é montado como um grafo de estados do [LangGraph](https://github.com/langchain-ai/langgraph) (`s7-orquestrador-langgraph`). A equipe usa o LangGraph para aprender a ferramenta: o fluxo e o contrato são os mesmos de antes. Versão usada: `langgraph` 1.2.25, que traz o `langchain-core` 1.9.2 e o `langsmith` 0.16.10 (fixadas no `uv.lock`).
 
+O grafo fica no fim de `app/orquestrador.py`:
+
+| Nó | O que faz |
+| :--- | :--- |
+| `risco` | Primeiro nó. Roda a regra de risco imediato, sem LLM |
+| `so_alerta` | Com risco e sem o toque em "Continuar": devolve só o alerta de 190, e o grafo termina sem chamar o LLM nem o índice |
+| `classificacao` | Subgrafo: `regra` (palavras-chave); se a regra não decide, `llm` (lista fechada, temperatura 0); saída válida vai para `travas`, inválida ou LLM fora do ar vai para `reserva` (jurídico). Os scripts de medição usam o mesmo subgrafo, por `classificar()` |
+| `fora_do_tema`, `juridico`, `explicacao_beneficios`, `no_aparelho` | Um deles é escolhido pelo agente da classificação. `no_aparelho` cobre benefícios ("tenho direito?"), triagem e rede, que respondem no navegador |
+| `montar` | Registra no log só quem decidiu e o agente, e monta a resposta |
+
+- **Sem checkpointer e sem store:** o grafo não guarda nada da conversa entre pedidos (spec `privacidade-seguranca`, "Sem estado da conversa no servidor").
+- **Cliente do LLM e índice fora do estado:** vão pelo contexto de execução (`context=Contexto(...)`), então nunca entram no estado do grafo.
+- **LangSmith desligado:** o `langsmith` vem como dependência do LangGraph, mas o rastreamento só liga por variável de ambiente. **Não defina `LANGSMITH_TRACING`, `LANGSMITH_TRACING_V2`, `LANGCHAIN_TRACING` nem `LANGCHAIN_TRACING_V2`** no `.env`, no Docker ou no Azure: com elas, o texto das conversas iria para o LangSmith. `tests/test_orquestrador_grafo.py` confere que o rastreamento está desligado e que nenhum pedido abre conexão de rede.
+- **Sem nova tentativa automática:** um erro do LLM sobe do grafo até a rota, que devolve 503.
+
+O diagrama do grafo está em [`docs/orquestrador.mmd`](docs/orquestrador.mmd) (texto Mermaid; num bloco ` ```mermaid ` de um Markdown, o GitHub mostra o desenho). Ele é gerado do próprio código, e um teste falha se o arquivo estiver desatualizado. Depois de mudar o grafo:
+
+```bash
+uv run python -m scripts.diagrama_orquestrador             # grava docs/orquestrador.mmd
+uv run python -m scripts.diagrama_orquestrador --conferir  # só confere
+```
+
 ## Pergunta por áudio
 
 O botão de microfone da conversa grava até 30 s, só na memória da aba, e envia o áudio a `POST /transcrever`, no próprio servidor. O servidor transcreve com o Whisper ([faster-whisper](https://github.com/SYSTRAN/faster-whisper), modelo `small` em int8 na CPU, português fixo) e devolve só o texto. O áudio nunca vai a serviço externo, não é gravado em disco e não aparece nos logs. A regra de risco roda no navegador sobre o texto: com sinal de risco, o 190 aparece na hora; sem risco, o texto vai para a caixa, para conferir e enviar.

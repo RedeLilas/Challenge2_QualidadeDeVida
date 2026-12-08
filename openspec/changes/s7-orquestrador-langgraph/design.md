@@ -102,3 +102,8 @@ Medida na `develop` em `f424eca`, antes de qualquer mudança no orquestrador.
 
 - **Roteamento só com a regra:** `avaliacao/rodadas/s7/2026-12-08-roteamento-so-regra/`. Dos 30 casos de `avaliacao/conjuntos/s4/roteamento.yaml`, 20 foram decididos pela regra, com 20 acertos (5 de benefícios, 8 do jurídico, 5 de rede e 2 de triagem). Os outros 10 precisam do LLM e ficam como "não medido". A tarefa 4.1 compara essa rodada, caso a caso, com a do branch.
 - **Imagem publicada:** `redelilas.azurecr.io/rede-lilas:ee92580` (amd64), com 15 camadas e 1.687.203.024 bytes comprimidos (1,57 GiB). As duas maiores camadas têm 1.067 MiB e 482 MiB. O tamanho foi lido no manifesto do Azure Container Registry (`az acr manifest show`), porque o Docker local estava desligado. A tarefa 4.2 compara pelo mesmo método.
+
+## Ensaio do teste do diagrama (tarefa 3.1, 08/12)
+
+- **Aresta `travas → END` trocada por `travas → reserva`:** o teste `test_diagrama_versionado_esta_atualizado` falhou, como esperado. Código restaurado em seguida.
+- **Aresta `reserva → END` apagada:** o teste continuou passando. O LangGraph trata um nó sem saída como final e desenha a mesma aresta até o fim, então o diagrama e o fluxo não mudam. Fica como aprendizado: o diagrama mostra o fluxo efetivo, não a lista de `add_edge` do código.

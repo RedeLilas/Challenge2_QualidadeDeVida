@@ -13,8 +13,8 @@
 
 ## 3. Diagrama e documentação (quinta, 10/12)
 
-- [ ] 3.1 Criar `scripts/diagrama_orquestrador.py`, gravar `docs/orquestrador.mmd` e adicionar o teste que compara o gerado com o versionado; verificação: o teste passa, e falha se uma aresta do grafo for removida num ensaio local
-- [ ] 3.2 Documentar o grafo no README (nós, decisões, por que sem checkpointer e sem LangSmith, comando do diagrama), incluindo o aviso de não definir `LANGSMITH_TRACING`; verificação: o comando do README gera o mesmo arquivo versionado
+- [x] 3.1 Criar `scripts/diagrama_orquestrador.py`, gravar `docs/orquestrador.mmd` e adicionar o teste que compara o gerado com o versionado; verificação: o teste passa, e falha se uma aresta do grafo for removida num ensaio local
+- [x] 3.2 Documentar o grafo no README (nós, decisões, por que sem checkpointer e sem LangSmith, comando do diagrama), incluindo o aviso de não definir `LANGSMITH_TRACING`; verificação: o comando do README gera o mesmo arquivo versionado
 
 ## 4. Equivalência e publicação (quinta, 10/12)
 

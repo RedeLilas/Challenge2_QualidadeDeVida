@@ -222,3 +222,23 @@ def test_log_do_roteamento_sem_o_texto(caplog):
     assert "roteamento decidido_por=llm agente=juridico" in registro
     for pedaco in ("medo", "lei diz", "medida protetiva", "Como peço"):
         assert pedaco not in registro
+
+
+# --- Diagrama gerado do código (tarefa 3.1) -------------------------------------------------------
+
+
+def test_diagrama_versionado_esta_atualizado():
+    from scripts.diagrama_orquestrador import ARQUIVO, gerar
+
+    assert ARQUIVO.read_text(encoding="utf-8") == gerar(), (
+        "docs/orquestrador.mmd está desatualizado: rode `uv run python -m scripts.diagrama_orquestrador`"
+    )
+
+
+def test_diagrama_mostra_o_risco_antes_de_qualquer_llm():
+    from scripts.diagrama_orquestrador import ARQUIVO
+
+    linhas = [linha.strip() for linha in ARQUIVO.read_text(encoding="utf-8").splitlines()]
+    assert "__start__ --> risco;" in linhas
+    assert "so_alerta --> __end__;" in linhas
+    assert not any(linha.startswith("__start__") and "llm" in linha for linha in linhas)
