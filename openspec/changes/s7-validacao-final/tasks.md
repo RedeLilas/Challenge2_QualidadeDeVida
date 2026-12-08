@@ -8,7 +8,7 @@
 
 ## 2. Recuperação do RAG — desenvolvimento (terça, 08/12)
 
-- [ ] 2.1 Escrever, sem o Claude, pelo menos 8 perguntas novas de desenvolvimento da categoria "crime", com artigo aceito, fonte e conferência por uma segunda pessoa; verificação: `scripts/validar_conjuntos.py` passa, cada pergunta tem `autor` e conferência, e o hash de `oficial.yaml` continua igual ao do congelamento
+- [ ] 2.1 Escrever, sem o Claude, pelo menos 8 perguntas novas de desenvolvimento da categoria "crime", com artigo aceito, fonte e conferência por uma segunda pessoa, em `avaliacao/conjuntos/desenvolvimento_crime.yaml` (decisão 3); verificação: `scripts/validar_conjuntos.py crime` passa, cada pergunta tem `autor` e conferência, e o hash de `oficial.yaml` continua igual ao do congelamento
 - [ ] 2.2 Criar `scripts/medir_recuperacao.py` (recall@5 por categoria, sem LLM) e rodar a linha de base; verificação: o teste do script passa com um índice pequeno de exemplo, e o design registra o recall@5 atual por categoria
 
 ## 3. Pendências da S6 (terça, 08/12)

@@ -2,6 +2,25 @@
 
 ## ADDED Requirements
 
+### Requirement: Perguntas de desenvolvimento de crime
+As perguntas novas de desenvolvimento da categoria "crime", escritas na S7 para calibrar a recuperação, SHALL ficar em `avaliacao/conjuntos/desenvolvimento_crime.yaml`, separadas de `avaliacao/conjuntos/desenvolvimento.yaml`, que continua com 15 perguntas e 10 extras. O arquivo MUST ter pelo menos 8 perguntas, todas da categoria `crime`, com o mesmo gabarito das perguntas do tema (resposta esperada, pontos obrigatórios, normas aceitas e fonte), `autor` e conferência por outra pessoa (`revisor` e `fonte_conferida`). Os ids MUST NOT repetir os do conjunto de desenvolvimento, e nenhuma pergunta MUST repetir o texto de uma pergunta do conjunto oficial.
+
+#### Scenario: Arquivo válido
+- **WHEN** o arquivo tem 8 perguntas de "crime" com gabarito, autor e conferência por outra pessoa
+- **THEN** `scripts/validar_conjuntos.py crime` passa, e `avaliacao/conjuntos/desenvolvimento.yaml` fica sem alteração
+
+#### Scenario: Menos de 8 perguntas
+- **WHEN** o arquivo tem 7 perguntas
+- **THEN** a validação falha e informa que são esperadas pelo menos 8
+
+#### Scenario: Sem conferência
+- **WHEN** uma pergunta não tem revisor, ou o revisor é o próprio autor
+- **THEN** a validação falha e aponta a pergunta
+
+#### Scenario: Pergunta igual à do conjunto oficial
+- **WHEN** o texto de uma pergunta é igual ao de uma pergunta de `oficial.yaml`, sem contar maiúsculas, acentos e espaços
+- **THEN** a validação falha e aponta a pergunta, sem mostrar o texto da oficial
+
 ### Requirement: Roteiro do teste de usabilidade
 O teste de usabilidade SHALL seguir um roteiro escrito e versionado, com tarefas na PWA publicada e um cartão com os dados de uma persona fictícia para o formulário. Pelo menos 5 colegas MUST participar. As observações da equipe MUST ser registradas só com o código da sessão.
 

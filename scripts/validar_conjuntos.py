@@ -32,6 +32,9 @@ DISTRIBUICAO_OFICIAL = {
     "auxilio_fonar_trabalho": 3,
 }
 CATEGORIAS = set(DISTRIBUICAO_OFICIAL)
+# Perguntas novas de "crime" da S7 (s7-validacao-final, decisão 3), fora do desenvolvimento.yaml.
+ARQUIVO_DESENVOLVIMENTO_CRIME = PASTA_CONJUNTOS / "desenvolvimento_crime.yaml"
+MINIMO_DESENVOLVIMENTO_CRIME = 8
 
 
 def _texto(valor: object) -> bool:
@@ -169,6 +172,71 @@ def validar_conjunto(caminho: Path, tipo: str) -> list[str]:
                     f"{caminho}: categoria '{categoria}' exige {esperado} perguntas; encontradas {contagem[categoria]}"
                 )
 
+    return erros
+
+
+def _ids_e_textos(caminho: Path) -> tuple[set[str], set[str]]:
+    """Ids e textos normalizados das perguntas de um conjunto; vazios se o arquivo não puder ser lido."""
+    try:
+        dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return set(), set()
+    itens = [
+        item
+        for chave in ("perguntas", "extras")
+        for item in (dados.get(chave) or [] if isinstance(dados, dict) else [])
+        if isinstance(item, dict)
+    ]
+    ids = {item["id"] for item in itens if _texto(item.get("id"))}
+    textos = {normalizar(item["pergunta"]) for item in itens if _texto(item.get("pergunta"))}
+    return ids, textos
+
+
+def validar_desenvolvimento_crime(
+    caminho: Path = ARQUIVO_DESENVOLVIMENTO_CRIME,
+    desenvolvimento: Path = PASTA_CONJUNTOS / "desenvolvimento.yaml",
+    oficial: Path = PASTA_CONJUNTOS / "oficial.yaml",
+) -> list[str]:
+    """Erros das perguntas novas de "crime"; lista vazia indica conjunto válido.
+
+    Compara com o oficial só pelo texto normalizado e nunca mostra a pergunta oficial: a equipe escreve
+    estas perguntas sem ler as 30 oficiais.
+    """
+    if not caminho.is_file():
+        return [f"Arquivo não encontrado: {caminho}"]
+    try:
+        dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        return [f"{caminho}: não foi possível ler YAML: {exc}"]
+    if not isinstance(dados, dict):
+        return [f"{caminho}: raiz deve ser um objeto com versao e perguntas"]
+
+    erros: list[str] = []
+    if type(dados.get("versao")) is not int or dados["versao"] != 1:
+        erros.append(f"{caminho}: 'versao' deve ser 1")
+    perguntas = dados.get("perguntas")
+    if not isinstance(perguntas, list):
+        erros.append(f"{caminho}: 'perguntas' deve ser uma lista")
+        perguntas = []
+    if len(perguntas) < MINIMO_DESENVOLVIMENTO_CRIME:
+        erros.append(
+            f"{caminho}: esperadas pelo menos {MINIMO_DESENVOLVIMENTO_CRIME} perguntas; encontradas {len(perguntas)}"
+        )
+
+    ids_desenvolvimento, _ = _ids_e_textos(desenvolvimento)
+    _, textos_oficiais = _ids_e_textos(oficial)
+    ids: set[str] = set()
+    for indice, item in enumerate(perguntas, start=1):
+        referencia = f"{caminho}:perguntas[{indice}]"
+        erros.extend(_validar_pergunta(item, referencia, extra=False, exigir_conferencia=True, ids=ids))
+        if not isinstance(item, dict):
+            continue
+        if item.get("categoria") != "crime":
+            erros.append(f"{referencia}: categoria deve ser 'crime'")
+        if _texto(item.get("id")) and item["id"] in ids_desenvolvimento:
+            erros.append(f"{referencia}: id '{item['id']}' já existe em {desenvolvimento.name}")
+        if _texto(item.get("pergunta")) and normalizar(item["pergunta"]) in textos_oficiais:
+            erros.append(f"{referencia}: pergunta igual a uma do conjunto oficial")
     return erros
 
 
@@ -555,14 +623,28 @@ def validar_medicao_beneficios(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "tipo", choices=("desenvolvimento", "oficial", "todos", "beneficios", "s4"),
-        help="Conjunto a validar ('beneficios': perguntas de desenvolvimento; 's4': três conjuntos da avaliação)",
+        "tipo", choices=("desenvolvimento", "oficial", "todos", "beneficios", "s4", "crime"),
+        help=(
+            "Conjunto a validar ('beneficios': perguntas de desenvolvimento; 's4': três conjuntos da avaliação; "
+            "'crime': perguntas novas de desenvolvimento da S7)"
+        ),
     )
     parser.add_argument(
         "--diretorio", type=Path, default=PASTA_CONJUNTOS,
         help="Pasta dos conjuntos (padrão: avaliacao/conjuntos/)",
     )
     args = parser.parse_args()
+    if args.tipo == "crime":
+        erros = validar_desenvolvimento_crime(
+            args.diretorio / ARQUIVO_DESENVOLVIMENTO_CRIME.name,
+            args.diretorio / "desenvolvimento.yaml",
+            args.diretorio / "oficial.yaml",
+        )
+        for erro in erros:
+            print(erro)
+        if not erros:
+            print("Conjunto válido: perguntas de desenvolvimento de crime")
+        return 1 if erros else 0
     if args.tipo == "beneficios":
         erros = validar_desenvolvimento_beneficios()
         if ARQUIVO_MEDICAO_BENEFICIOS.is_file():
