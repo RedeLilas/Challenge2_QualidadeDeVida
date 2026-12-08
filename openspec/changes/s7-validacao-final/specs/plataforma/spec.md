@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Monitoramento sem dados da usuária
-A versão publicada SHALL ter alertas por e-mail para erros 5xx, tempo de resposta alto e falha no teste de saúde (`/saude`), calculados só com as métricas agregadas da plataforma. O monitoramento MUST NOT ligar os logs HTTP, os logs da aplicação na plataforma nem o Application Insights, e nenhum painel ou alerta MUST mostrar texto de pergunta, IP ou query string. O painel de monitoramento, se publicado, MUST exigir login.
+A versão publicada SHALL ter alertas por e-mail para erros 5xx, tempo de resposta alto e falha no teste de saúde (`/saude`), calculados só com as métricas agregadas da plataforma. O monitoramento MUST NOT ligar os logs HTTP, os logs da aplicação na plataforma nem o Application Insights, e painéis e alertas MUST NOT mostrar texto de pergunta, IP ou query string. O painel de monitoramento, se publicado, MUST exigir login.
 
 #### Scenario: Erros 5xx acima do limite
 - **WHEN** a versão publicada devolve erros 5xx acima do limite definido no design
@@ -29,6 +29,10 @@ A equipe SHALL ser avisada quando a versão do modelo de produção publicada no
 #### Scenario: Versão igual
 - **WHEN** a versão do changelog é igual à registrada
 - **THEN** nenhuma issue é aberta
+
+#### Scenario: Versão ilegível
+- **WHEN** a página do changelog abre, mas não traz nenhuma versão reconhecível
+- **THEN** uma issue é aberta dizendo que a versão não pôde ser lida, e o caso não é tratado como "versão igual"
 
 ### Requirement: Publicação automatizada com aprovação
 A publicação de uma nova versão SHALL poder ser feita por um pipeline que monta a imagem, envia ao registro e troca a imagem do site, sem senha do Azure guardada no GitHub. O pipeline MUST esperar a aprovação de uma pessoa da equipe antes de trocar a imagem e MUST falhar se o teste de fumaça na URL não passar.
