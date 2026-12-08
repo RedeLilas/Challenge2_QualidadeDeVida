@@ -82,6 +82,17 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 ### 6. Pendências da S6
 
 - **#213:** a regra do prompt é medida com o DeepSeek no desenvolvimento, com e sem ela (acertos de citação, recusas e detalhes inventados). Ela entra só se não aumentar os detalhes inventados.
+  - **Resultado (08/12/2026, `deepseek-flash`, 15 perguntas de desenvolvimento; `scripts/medir_regra_213.py`, respostas em `avaliacao/rodadas/s7-regra-213-2026-12-08/resultado.yaml`):**
+
+    | | Sem a regra | Com a regra |
+    |---|---|---|
+    | Citações dentro das normas aceitas | 12 de 17 | 12 de 19 |
+    | Citações fora das normas aceitas | 5 | 7 |
+    | Recusas | 1 (dv-010) | 1 (dv-010) |
+    | Detalhes inventados | 0 | 1 (dv-012) |
+
+    Na dv-012, a versão com a regra abre com "Isso se encaixa no art. 213" (estupro), embora a pergunta diga que não houve violência nem ameaça. Ela só volta atrás depois. É o encaixe forçado que a regra pede.
+  - **Decisão:** a regra não entra. Ela aumentou os detalhes inventados (0 → 1) e as citações fora do gabarito (5 → 7), sem acertar mais citações. Nas outras perguntas, a resposta sem a regra já explica a norma ao citá-la (por exemplo, dv-001 e dv-002).
 - **#214:** a equipe decide na terça, com alguém da área jurídica, entre incluir a decisão do STJ na base e fazer a conversa encaminhar sem afirmar. Em qualquer caso, uma pergunta de desenvolvimento sobre o tema confere que a resposta não afirma que o art. 1º fala em identidade de gênero.
 - **#215:** se a ordem por fronteira continuar, a tela de rede ganha o texto "regiões vizinhas por fronteira", com teste.
   - **Decisão (08/12/2026, em equipe):** a ordem por fronteira continua. A lista não passa a usar distância nem tempo de deslocamento: os dados da rede não têm coordenadas, uma tabela de distâncias precisaria de fonte nova, e o CEP não sai do aparelho. A tela deixa de dizer "próximas": o aviso diz "regiões vizinhas por fronteira", e o selo do cartão diz "Vizinha de Planaltina por fronteira (Itapoã)". Quando o serviço está numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)". O selo "Perto de" fica só para a RA que ordena como a escolhida (ex.: Arapoanga, para Planaltina). Testes: `test_planaltina_ordena_pela_fronteira_e_nao_pela_distancia` (`tests/test_rede_js.py`) e `test_planaltina_diz_que_as_vizinhas_sao_por_fronteira` (`tests/test_pwa.py`).
