@@ -155,7 +155,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | Mudança (proposta na terça, 08/12) | Status |
 | :--- | :--- |
 | `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), relatório final e apresentação (sexta) | Proposta (0/16) |
-| `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Proposta (0/9) |
+| `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Implementada e mesclada (PR #239, 8/9); publicação na #230, com a versão final |
 | `s7-github-pages`: site estático do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros, com 190, Ligue 180 e saída rápida | Proposta (0/8) |
 | `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Em andamento (3/5): botões e testes prontos; faltam o celular e as limitações do relatório |
 
@@ -250,5 +250,6 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 08/12 | SUS em papel, anônimo (só código da sessão), com persona fictícia e pelo menos 5 colegas em duas rodadas (terça e quinta) |
 | 08/12 | Melhoria da recuperação escolhida por recall@5 no desenvolvimento, com pelo menos 8 perguntas novas de "isso é crime?" escritas pela equipe sem o Claude; o conjunto oficial não muda, e a nova rodada é declarada como refeita |
 | 08/12 | Achado 6 de acessibilidade (canal de emergência por texto) vai para as limitações do relatório final |
+| 08/12 | `s7-orquestrador-langgraph` mesclada (PR #239). Na revisão, o rastreamento do LangSmith passou a ser desligado pelo código, e não só pelo aviso no README. A publicação (tarefa 4.2) passou para a #230, junto com a versão final de quinta. A ordem de corte 1 deixa de valer: se a publicação com o grafo der problema, o merge é revertido antes das medições |
 | 08/12 | #215: a ordem da rede continua por fronteira entre as RAs, não por distância; a tela diz "regiões vizinhas por fronteira" em vez de "próximas" |
 | 08/12 | Endereço no mapa (`s7-rede-mapa`): link de busca do Google Maps só com o endereço, sem o nome da unidade, com aviso de que a busca pode ficar no histórico do Maps, e "Copiar endereço" como alternativa sem o Maps. Sem mapa embutido e sem chave de API; a saída rápida não muda |
