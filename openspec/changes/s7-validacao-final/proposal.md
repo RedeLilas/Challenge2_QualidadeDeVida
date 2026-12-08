@@ -29,6 +29,7 @@ Nenhuma.
 ### Modified Capabilities
 
 - `avaliacao`: requisitos novos para o roteiro e o cálculo do SUS, para a rodada oficial refeita e declarada, para as métricas medidas na versão final, com data e versão, e para o conteúdo mínimo do relatório final.
+- `rede-atendimento`: o requisito "Busca por Região Administrativa" passa a dizer que a ordem segue a fronteira entre as RAs, e não a distância, e que a tela chama as vizinhas de "regiões vizinhas por fronteira" (decisão da #215, 08/12/2026).
 
 ## Impact
 
