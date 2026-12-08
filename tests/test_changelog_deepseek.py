@@ -27,7 +27,7 @@ PAGINA_NOVA = PAGINA_IGUAL.replace(
     "<h2>Date: 2026-12-09</h2><p>O deepseek-flash passa a ser o DeepSeek-V4.2-Flash-1209.</p><h2>Date: 2026-11-13</h2>",
 )
 
-PAGINA_SEM_VERSAO = """<html><body><h1>Change Log</h1>
+PAGINA_SEM_VERSAO = """<html><body><h1>Change Log</h1><h2>Date: 2026-12-09</h2>
 <p>We have upgraded the models. See the news page for details.</p></body></html>"""
 
 
@@ -91,6 +91,48 @@ def test_pagina_que_nao_abre_falha_sem_decidir_nada(monkeypatch, tmp_path):
 
 
 # --- regra de extração --------------------------------------------------------------------------
+
+
+def test_entrada_nova_que_cita_a_registrada_antes_da_nova_abre_issue(monkeypatch, tmp_path):
+    # Revisão do PR #253: a primeira ocorrência da página é a registrada, mas a entrada mais recente
+    # troca o modelo. Não pode sair "igual".
+    pagina = PAGINA_IGUAL.replace(
+        "<h2>Date: 2026-11-13</h2>",
+        "<h2>Date: 2026-12-09</h2><p>O deepseek-flash passa de DeepSeek-V4.1-Flash-1017 para "
+        "DeepSeek-V4.2-Flash-1209.</p><h2>Date: 2026-11-13</h2>",
+    )
+    codigo, saidas, issue = _rodar(monkeypatch, tmp_path, pagina)
+    assert codigo == 0
+    assert saidas["situacao"] == "diferente"
+    assert "DeepSeek-V4.2-Flash-1209" in saidas["titulo"]
+    assert issue.exists()
+
+
+def test_primeira_entrada_sem_o_flash_usa_a_versao_mais_recente_da_pagina():
+    # Como na página real em 08/12: a entrada de 13/11 não fala do Flash.
+    assert cl.comparar(REGISTRADA, PAGINA_IGUAL).situacao == "igual"
+    antiga = PAGINA_IGUAL.replace("DeepSeek-V4.1-Flash-1017", "DeepSeek-V4.0-Flash-0901")
+    resultado = cl.comparar(REGISTRADA, antiga)
+    assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.0-Flash-0901")
+
+
+def test_pagina_com_entradas_sem_nenhuma_versao_e_ilegivel():
+    pagina = "<h1>Change Log</h1><h2>Date: 2026-12-09</h2><p>Novidades.</p><h2>Date: 2026-11-13</h2><p>Outras.</p>"
+    assert cl.comparar(REGISTRADA, pagina).situacao == "ilegivel"
+
+
+def test_pagina_com_versao_mas_sem_entradas_date_e_ilegivel():
+    # Sem os títulos "Date:", não dá para saber qual é a entrada mais recente.
+    assert cl.comparar(REGISTRADA, f"<h1>Change Log</h1><p>{REGISTRADA}</p>").situacao == "ilegivel"
+
+
+def test_versao_seguida_de_numero_em_outra_celula_nao_cresce():
+    html = "<table><tr><td>DeepSeek-V4.2-Flash-1209</td><td>2026</td></tr></table>"
+    assert cl.extrair_versao(html) == "DeepSeek-V4.2-Flash-1209"
+
+
+def test_sufixo_com_mais_de_quatro_digitos_nao_e_versao():
+    assert cl.extrair_versao("<p>DeepSeek-V4.1-Flash-10172026</p>") is None
 
 
 def test_a_primeira_ocorrencia_e_a_versao_atual():
@@ -160,3 +202,6 @@ def test_workflow_so_usa_o_github_token():
     assert any("scripts.changelog_deepseek" in passo.get("run", "") for passo in passos)
     abrir = next(passo for passo in passos if passo.get("name") == "Abrir issue")
     assert abrir["env"]["GH_TOKEN"] == "${{ github.token }}"
+    # Revisão do PR #253: se o `gh issue list` falhar, o passo para, em vez de criar a issue.
+    assert "if ! abertas=$(gh issue list" in abrir["run"]
+    assert abrir["run"].index("exit 1") < abrir["run"].index("gh issue create")

@@ -4,12 +4,18 @@ Lê a página pública de changelog da API do DeepSeek, acha a versão mais rece
 compara com a versão registrada em avaliacao/modelo_producao.txt. O nome `deepseek-flash` não fixa
 uma versão, então a troca do modelo pelo provedor só aparece no changelog.
 
-Regra de extração (revisão do PR #249):
-- procura no texto da página todas as ocorrências de `DeepSeek-V[0-9]+(\\.[0-9]+)*-Flash-[0-9]{4}`;
-- a versão atual é a primeira, porque o changelog lista a mais recente primeiro;
+Regra de extração (revisão do PR #249 e do PR #253):
+- uma versão é `DeepSeek-V[0-9]+(\\.[0-9]+)*-Flash-[0-9]{4}`, sem outro dígito logo depois;
+- o texto é lido sem <script> e <style>, com uma quebra entre blocos (parágrafo, célula, título) e
+  sem separador dentro de um bloco, para uma versão partida por <code> ou <strong> voltar inteira;
+- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. Se a primeira
+  entrada traz alguma versão diferente da registrada, o modelo mudou, mesmo que ela cite também a
+  registrada (por exemplo, "passa de V4.1-Flash-1017 para V4.2-Flash-1209");
+- se a primeira entrada não fala do Flash, vale a primeira versão da página inteira;
 - se a página não abre, o script termina com erro (o workflow falha e o GitHub avisa);
-- se a página abre sem nenhuma ocorrência, o caso é "ilegível" e também pede uma issue. Ele nunca é
-  tratado como "versão igual", para a verificação não ficar em silêncio se a página mudar de formato.
+- se a página abre sem nenhuma entrada "Date:" ou sem nenhuma versão, o caso é "ilegível" e também
+  pede uma issue. Ele nunca é tratado como "versão igual", para a verificação não ficar em silêncio
+  se a página mudar de formato.
 
 Não usa a chave do LLM nem envia perguntas ao provedor. Só a biblioteca padrão, para o workflow rodar
 sem instalar as dependências da aplicação.
@@ -34,7 +40,11 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 URL_CHANGELOG = "https://api-docs.deepseek.com/updates"
 ARQUIVO_REGISTRADA = RAIZ / "avaliacao" / "modelo_producao.txt"
-PADRAO_VERSAO = re.compile(r"DeepSeek-V[0-9]+(?:\.[0-9]+)*-Flash-[0-9]{4}")
+PADRAO_VERSAO = re.compile(r"DeepSeek-V[0-9]+(?:\.[0-9]+)*-Flash-[0-9]{4}(?![0-9])")
+TITULO_DE_ENTRADA = re.compile(r"\s*Date:", re.IGNORECASE)
+# Tags que separam blocos de texto: entre elas entra uma quebra de linha.
+BLOCOS = {"p", "div", "li", "ul", "ol", "td", "th", "tr", "table", "br", "section", "article",
+          "header", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote"}
 TEMPO_LIMITE_S = 30
 
 IGUAL = "igual"
@@ -54,38 +64,63 @@ class Resultado:
 
 
 class _Texto(HTMLParser):
-    """Junta o texto visível da página, sem o conteúdo de <script> e <style>."""
+    """Lê o texto visível, sem <script> e <style>, separado nas seções de cada <h2>."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.partes: list[str] = []
+        self.secoes: list[dict] = [{"titulo": "", "partes": []}]  # a primeira é o que vem antes do 1º <h2>
         self._ignorar = 0
+        self._no_h2 = False
 
     def handle_starttag(self, tag: str, attrs) -> None:
         if tag in ("script", "style"):
             self._ignorar += 1
+        elif tag == "h2":
+            self.secoes.append({"titulo": "", "partes": []})
+            self._no_h2 = True
+        if tag in BLOCOS:
+            self.secoes[-1]["partes"].append("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag in ("script", "style") and self._ignorar:
             self._ignorar -= 1
+        elif tag == "h2":
+            self._no_h2 = False
+        if tag in BLOCOS:
+            self.secoes[-1]["partes"].append("\n")
 
     def handle_data(self, data: str) -> None:
-        if not self._ignorar:
-            self.partes.append(data)
+        if self._ignorar:
+            return
+        self.secoes[-1]["partes"].append(data)
+        if self._no_h2:
+            self.secoes[-1]["titulo"] += data
 
 
-def texto_da_pagina(html: str) -> str:
+def _secoes(html: str) -> list[tuple[str, str]]:
     leitor = _Texto()
     leitor.feed(html)
     leitor.close()
-    # Sem separador: uma versão partida por tags inline (<code>, <strong>) volta a ficar inteira.
-    return "".join(leitor.partes)
+    return [(s["titulo"], "".join(s["partes"])) for s in leitor.secoes]
+
+
+def texto_da_pagina(html: str) -> str:
+    return "".join(texto for _, texto in _secoes(html))
+
+
+def entradas(html: str) -> list[str]:
+    """Texto de cada entrada "Date: ..." do changelog, a mais recente primeiro."""
+    return [texto for titulo, texto in _secoes(html) if TITULO_DE_ENTRADA.match(titulo)]
+
+
+def versoes(texto: str) -> list[str]:
+    return PADRAO_VERSAO.findall(texto)
 
 
 def extrair_versao(html: str) -> str | None:
     """Primeira versão do Flash no texto da página, ou None se não houver nenhuma."""
-    achada = PADRAO_VERSAO.search(texto_da_pagina(html))
-    return achada.group(0) if achada else None
+    encontradas = versoes(texto_da_pagina(html))
+    return encontradas[0] if encontradas else None
 
 
 def ler_registrada(caminho: Path = ARQUIVO_REGISTRADA) -> str:
@@ -100,6 +135,12 @@ def ler_registrada(caminho: Path = ARQUIVO_REGISTRADA) -> str:
 
 
 def comparar(registrada: str, html: str) -> Resultado:
+    lista = entradas(html)
+    if not lista:
+        return Resultado(ILEGIVEL, registrada, None)
+    novas = [v for v in versoes(lista[0]) if v != registrada]
+    if novas:
+        return Resultado(DIFERENTE, registrada, novas[0])
     na_pagina = extrair_versao(html)
     if na_pagina is None:
         return Resultado(ILEGIVEL, registrada, None)
@@ -141,7 +182,8 @@ def corpo_da_issue(resultado: Resultado, url: str, hoje: date) -> str | None:
             "A verificação não usa a chave do LLM nem envia perguntas ao provedor (s7-validacao-final, decisão 8).",
         ])
     return "\n".join([
-        "A página do changelog da API do DeepSeek abriu, mas nenhuma versão no formato",
+        "A página do changelog da API do DeepSeek abriu, mas não foi possível ler a versão:",
+        "a página não tem entradas \"Date: ...\" ou nenhuma versão no formato",
         "`DeepSeek-V<números e pontos>-Flash-<4 dígitos>` foi encontrada no texto.",
         "Este caso não é tratado como \"versão igual\": o provedor pode ter trocado o modelo,",
         "ou a página pode ter mudado de formato.",
@@ -154,7 +196,8 @@ def corpo_da_issue(resultado: Resultado, url: str, hoje: date) -> str | None:
         "2. Se a versão mudou, siga o mesmo caminho de uma versão nova: rode o conjunto de",
         "   desenvolvimento (`uv run python -m scripts.rodada rodar desenvolvimento --changelog ...`)",
         "   e compare com a última rodada.",
-        "3. Se só o formato mudou, ajuste `PADRAO_VERSAO` em `scripts/changelog_deepseek.py` e o teste dele.",
+        "3. Se só o formato mudou, ajuste `PADRAO_VERSAO` ou `TITULO_DE_ENTRADA` em",
+        "   `scripts/changelog_deepseek.py` e o teste dele.",
     ])
 
 

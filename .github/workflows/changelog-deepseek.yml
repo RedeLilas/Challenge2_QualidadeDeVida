@@ -27,17 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Configurar Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # Só a biblioteca padrão: não instala as dependências da aplicação.
+      # Só a biblioteca padrão, com o Python que já vem no ubuntu-latest: não instala nada.
       - name: Comparar com a versão registrada
         id: comparar
-        run: python -m scripts.changelog_deepseek --saida "$RUNNER_TEMP/changelog"
+        run: python3 -m scripts.changelog_deepseek --saida "$RUNNER_TEMP/changelog"
 
-      # Uma issue aberta com o mesmo título já basta: não repete o aviso todo dia.
+      # Uma issue aberta com o mesmo título já basta: não repete o aviso todo dia. A lista é lida
+      # antes: se o `gh` falhar, o passo para em vez de tratar a falha como "não achou".
       - name: Abrir issue
         if: steps.comparar.outputs.abrir_issue == 'true'
         env:
@@ -45,7 +41,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TITULO: ${{ steps.comparar.outputs.titulo }}
         run: |
-          if gh issue list --state open --limit 200 --json title --jq '.[].title' | grep -Fxq -- "$TITULO"; then
+          if ! abertas=$(gh issue list --state open --limit 500 --json title --jq '.[].title'); then
+            echo "Não consegui listar as issues abertas; nenhuma issue foi criada." >&2
+            exit 1
+          fi
+          if printf '%s\n' "$abertas" | grep -Fxq -- "$TITULO"; then
             echo "Já existe uma issue aberta com o título: $TITULO"
             exit 0
           fi
