@@ -31,7 +31,7 @@
 ## 6. Relatório e apresentação (sexta, 11/12)
 
 - [ ] 6.1 Rodar `medir_latencia.py` e `medir_exibicao.py` na URL com a imagem final; verificação: o `resultado.json` tem todos os campos da spec, e o design registra o p95 e a versão da imagem
-- [ ] 6.2 Escrever `docs/semana 7/Relatório final.md` e exportar o PDF, com as seções da spec "Conteúdo do relatório final"; verificação: cada métrica da tabela "Metas de qualidade" tem valor, data e versão (ou o motivo de não ter sido medida de novo), e a seção de limitações tem os quatro itens do cenário da spec, mais o viés das colegas, o achado 6 e o disfarce público
+- [ ] 6.2 Escrever `docs/semana 7/Relatório final.md` e exportar o PDF, com as seções da spec "Conteúdo do relatório final"; verificação: cada métrica da tabela "Metas de qualidade" tem valor, data e versão (ou o motivo de não ter sido medida de novo), e a seção de limitações tem os quatro itens do cenário da spec, mais o viés das colegas, o achado 6, o disfarce público e, da `s7-rede-mapa`, o histórico do Maps (a busca pelo endereço fica no Maps e na conta Google, fora do alcance da saída rápida), a área de transferência (a saída rápida não a apaga, e o teclado pode guardar o endereço copiado) e em qual rodada do SUS os botões "Ver no mapa" e "Copiar endereço" já existiam
 - [ ] 6.3 Preparar a apresentação em `docs/semana 7/` e atualizar a tabela de métricas e o registro de decisões do `ROADMAP.md`; verificação: os valores da apresentação, do relatório e do ROADMAP são iguais, a suíte inteira (`uv run pytest -m ""`) passa, e `openspec validate --all` passa
 
 ## Workflow follow-up
