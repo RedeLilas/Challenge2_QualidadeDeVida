@@ -917,19 +917,22 @@ function textoDoAvisoDaRede(situacao, primeiro, primeiroPerto) {
 // unidade: a busca fica no histórico do Maps, e "DEAM" ou "Mulher" ali diriam o que foi procurado.
 const AVISO_DO_MAPA = "O mapa abre fora deste app, e a busca pode ficar no histórico do Maps.";
 
-function textoDoEndereco(servico) {
-  const endereco = String(servico.endereco || "").trim();
-  const cep = String(servico.cep || "").trim();
-  return cep ? `${endereco}, CEP ${cep}` : endereco;
-}
+// O mesmo texto vai para a busca e para a cópia: endereço, CEP quando houver e "DF" quando o endereço não
+// termina com o estado (ex.: "S/N Paranoá"), para o Maps não procurar em outro estado. Só vale o "DF" do
+// fim: em "DF 150 Km 12 … Sobradinho" (rodovia) ou "IGES-DF" (instituição), o "DF" não é o estado.
+const ESTADO_NO_FIM = /(^|[\s,/–-])DF\s*$|Distrito Federal/i;
 
-// Sem "DF" no endereço (ex.: "S/N Paranoá"), o Maps pode procurar em outro estado.
-function linkDoMapa(servico) {
-  const partes = [String(servico.endereco || "").trim()];
+function enderecoDoServico(servico) {
+  const endereco = String(servico.endereco || "").trim();
+  const partes = [endereco];
   const cep = String(servico.cep || "").trim();
   if (cep) partes.push(cep);
-  if (!/\bDF\b|Distrito Federal/i.test(partes[0])) partes.push("DF");
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(partes.join(", "))}`;
+  if (!ESTADO_NO_FIM.test(endereco)) partes.push("DF");
+  return partes.join(", ");
+}
+
+function linkDoMapa(servico) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoDoServico(servico))}`;
 }
 
 // status: a linha aria-live do cartão. Não finge que copiou quando o navegador recusa.
@@ -943,7 +946,7 @@ function copiarEnderecoDoLocal(servico, status) {
   status.textContent = "";
   let copia;
   try {
-    copia = areaDeTransferencia.writeText(textoDoEndereco(servico));
+    copia = areaDeTransferencia.writeText(enderecoDoServico(servico));
   } catch (_erro) {
     return Promise.resolve(falhou());
   }

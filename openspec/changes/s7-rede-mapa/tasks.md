@@ -2,8 +2,8 @@
 
 ## 1. Botões nos cartões (terça, 08/12, ou quinta, 10/12, antes da segunda rodada do SUS)
 
-- [x] 1.1 Em `renderizarLocais` (`web/app.js`), acrescentar a cada cartão o link "Ver no mapa" (decisões 1, 2 e 4) e o aviso com `aria-describedby` (decisão 3). Estilizar em `web/styles.css` e subir a `VERSAO` do `web/sw.js`. Verificação: um teste em `tests/test_pwa.py` percorre os 67 cartões e confere o `href`, `target="_blank"`, `rel="noopener noreferrer"`, o `, DF` no CRAS Paranoá, a ausência do nome e dos tipos da decisão 2 na busca, o aviso e o `aria-describedby`.
-- [x] 1.2 Acrescentar o botão "Copiar endereço", com um só ouvinte no contêiner da lista e a linha `aria-live` de sucesso ou falha (decisão 5). Verificação: um teste em `tests/test_pwa.py`, com `navigator.clipboard` simulado no QuickJS, confere que o texto copiado da DEAM I tem o endereço e o CEP e não tem "DEAM". O mesmo teste confere que, com a promessa rejeitada, o cartão diz que não foi possível copiar e não diz "Endereço copiado".
+- [x] 1.1 Em `renderizarLocais` (`web/app.js`), acrescentar a cada cartão o link "Ver no mapa" (decisões 1, 2 e 4) e o aviso com `aria-describedby` (decisão 3). Estilizar em `web/styles.css` e subir a `VERSAO` do `web/sw.js`. Verificação: um teste em `tests/test_pwa.py` percorre os 67 cartões e confere o `href`, `target="_blank"`, `rel="noopener noreferrer"`, o `, DF` no CRAS Paranoá e no CRAS Fercal (onde "DF 150" é a rodovia), a ausência do nome e dos tipos da decisão 2 na busca, o aviso e o `aria-describedby`.
+- [x] 1.2 Acrescentar o botão "Copiar endereço", com um só ouvinte no contêiner da lista e a linha `aria-live` de sucesso ou falha (decisão 5). Verificação: um teste em `tests/test_pwa.py`, com `navigator.clipboard` simulado no QuickJS, confere que o texto copiado é igual ao da busca: o da DEAM I tem o endereço e o CEP e não tem "DEAM", e o do CRAS Paranoá termina com ", DF". O mesmo teste confere que, com a promessa rejeitada, o cartão diz que não foi possível copiar e não diz "Endereço copiado".
 
 ## 2. Navegador e celular
 

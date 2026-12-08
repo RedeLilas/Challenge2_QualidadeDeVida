@@ -36,7 +36,9 @@ Alternativas:
 
 ### 2. Busca só pelo endereço
 
-A busca é `endereço`, mais `CEP` quando houver, mais `, DF` quando o endereço não tiver "DF" nem "Distrito Federal". O nome e o tipo da unidade ficam de fora.
+A busca é `endereço`, mais `CEP` quando houver, mais `, DF` quando o endereço não terminar com o estado. O nome e o tipo da unidade ficam de fora.
+
+O endereço termina com o estado quando acaba em "DF", depois de espaço, vírgula, barra ou hífen ("Brasília - DF", "Águas Claras/DF"), ou quando diz "Distrito Federal". Um "DF" no meio do endereço não conta: em "DF 150 Km 12 … Sobradinho" (CRAS Fercal) é a rodovia, e em "IGES-DF" (CEPAV Flor do Cerrado) é a instituição. Sem o `, DF`, o Maps poderia procurar Sobradinho na Bahia ou no Rio Grande do Sul (revisão do #238).
 
 O nome tornaria a busca mais precisa, mas ficaria nas buscas recentes do Maps ("Delegacia Especial de Atendimento à Mulher"). Sem ele, quem olhar o histórico vê um endereço. O pino no mapa ainda pode mostrar o nome do lugar: o aviso diz isso de forma geral ("pode ficar no histórico"), e o "Copiar endereço" é a saída para quem não quer usar o Maps.
 
@@ -56,7 +58,7 @@ Alternativas:
 
 ### 5. Copiar endereço
 
-O botão chama `navigator.clipboard.writeText` com o mesmo texto da busca, sem o `, DF` acrescentado. O texto vem dos dados do serviço, não do DOM. Os cartões continuam montados por `innerHTML`, e um só ouvinte no contêiner da lista trata os botões pelo índice do serviço (`data-copiar`).
+O botão chama `navigator.clipboard.writeText` com exatamente o texto da busca, com o `, DF` quando ele for acrescentado, como pede a spec. Uma função só monta o texto para os dois botões. O `, DF` não revela nada e ajuda quem cola o endereço em outro app de mapa (revisões do #237 e do #238). O texto vem dos dados do serviço, não do DOM. Os cartões continuam montados por `innerHTML`, e um só ouvinte no contêiner da lista trata os botões pelo índice do serviço (`data-copiar`).
 
 Uma linha com `aria-live="polite"` no cartão diz "Endereço copiado" quando a cópia dá certo. Se a API não existir ou a promessa falhar, a linha diz "Não foi possível copiar. Selecione o endereço acima." O `document.execCommand("copy")` não entra como plano B: está obsoleto e exigiria criar e selecionar um campo escondido.
 

@@ -71,7 +71,7 @@ def test_copiar_endereco_no_chromium(navegador, endereco):
     status.filter(has_text=COPIADO).wait_for()
     copiado = pagina.evaluate("navigator.clipboard.readText()")
     contexto.close()
-    assert copiado == "Quadra 03, Área Especial 07, S/N Paranoá"
+    assert copiado == "Quadra 03, Área Especial 07, S/N Paranoá, DF"
     assert "CRAS" not in copiado
 
 

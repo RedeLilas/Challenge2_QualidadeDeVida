@@ -805,11 +805,12 @@ def tela_da_rede():
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    contexto.eval(re.search(r"^const AVISO_DO_MAPA = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    for constante in ("AVISO_DO_MAPA", "ESTADO_NO_FIM"):
+        contexto.eval(re.search(rf"^const {constante} = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
     contexto.eval("var locaisNaTela = [];")
     for funcao in (
         "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
-        "dataBrasileira", "textoDoEndereco", "linkDoMapa", "copiarEnderecoDoLocal",
+        "dataBrasileira", "enderecoDoServico", "linkDoMapa", "copiarEnderecoDoLocal",
     ):
         contexto.eval(_funcao_js(codigo, funcao))
     contexto.eval(f"var REGRAS_BENEFICIOS = {(RAIZ / 'regras' / 'beneficios.json').read_text(encoding='utf-8')};")
@@ -950,14 +951,23 @@ def test_ver_no_mapa_em_todo_cartao_so_com_o_endereco(tela_da_rede):
         assert f'data-copiar="{indice}">Copiar endereço</button>' in cartao
 
 
-def test_ver_no_mapa_poe_df_quando_o_endereco_nao_diz(tela_da_rede):
+@pytest.mark.parametrize(
+    "inicio_do_nome, busca",
+    [
+        ("CRAS Paranoá", "Quadra 03, Área Especial 07, S/N Paranoá, DF"),
+        # "DF 150" é a rodovia, não o estado; sem o ", DF", o Maps poderia ir para Sobradinho (BA ou RS).
+        ("CRAS Fercal", "DF 150 Km 12 – Área Especial, S/N, Engenho Velho – Sobradinho, DF"),
+        # "IGES-DF" é a instituição, não o estado.
+        ("CEPAV Flor do Cerrado", "Hospital Regional de Santa Maria (IGES-DF), Quadra AC 102, conjuntos A, B, C e D, s/nº, DF"),
+        # Com o estado no fim do endereço, não repete.
+        ("DEAM I - ", "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"),
+        ("CRAS Areal", "Quadra QS 07, Rua 820, Lote 03, Loja Nº 04 - Águas Claras/DF"),
+    ],
+)
+def test_ver_no_mapa_poe_df_quando_o_endereco_nao_termina_com_o_estado(tela_da_rede, inicio_do_nome, busca):
     contexto, _ = tela_da_rede
-    tela = _abrir(contexto, "Paranoá")
-    cartao = next(c for c in tela["todos"] if "<h2>CRAS Paranoá</h2>" in c)
-    assert _busca_do_mapa(cartao) == "Quadra 03, Área Especial 07, S/N Paranoá, DF"
-    # Com "DF" no endereço, não repete.
-    deam = next(c for c in _abrir(contexto, "Plano Piloto")["todos"] if "<h2>DEAM I - " in c)
-    assert _busca_do_mapa(deam) == "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"
+    cartao = next(c for c in _abrir(contexto, "")["todos"] if f"<h2>{inicio_do_nome}" in c)
+    assert _busca_do_mapa(cartao) == busca
 
 
 def _copiar(contexto, nome, area_de_transferencia):
@@ -974,14 +984,24 @@ def _copiar(contexto, nome, area_de_transferencia):
     return resultado
 
 
-def test_copiar_endereco_sem_o_nome_da_unidade(tela_da_rede):
+@pytest.mark.parametrize(
+    "inicio_do_nome, copiado",
+    [
+        ("DEAM I - ", "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"),
+        ("CRAS Paranoá", "Quadra 03, Área Especial 07, S/N Paranoá, DF"),
+    ],
+)
+def test_copiar_endereco_igual_a_busca_sem_o_nome_da_unidade(tela_da_rede, inicio_do_nome, copiado):
+    # A spec pede o mesmo conteúdo na busca e na cópia: endereço, CEP quando houver e "DF".
     contexto, _ = tela_da_rede
     contexto.eval("var COPIADO = null;")
-    resultado = _copiar(contexto, "DEAM I - ", "{ clipboard: { writeText: function (t) { COPIADO = t; return Promise.resolve(); } } }")
+    resultado = _copiar(contexto, inicio_do_nome, "{ clipboard: { writeText: function (t) { COPIADO = t; return Promise.resolve(); } } }")
     assert resultado == {"status": "Endereço copiado", "copiou": True}
-    copiado = json.loads(contexto.eval("JSON.stringify(COPIADO)"))
-    assert copiado == "EQS 204/205, Asa Sul, Brasília - DF, CEP 70234-400"
-    assert "DEAM" not in copiado and "Mulher" not in copiado
+    assert json.loads(contexto.eval("JSON.stringify(COPIADO)")) == copiado
+    cartao = next(c for c in _abrir(contexto, "")["todos"] if f"<h2>{inicio_do_nome}" in c)
+    assert _busca_do_mapa(cartao) == copiado
+    for tipo in TIPOS_QUE_NAO_VAO_PARA_O_MAPA:
+        assert tipo.lower() not in copiado.lower()
 
 
 @pytest.mark.parametrize(
@@ -1041,11 +1061,12 @@ def tela_sem_rede(tela_da_rede):
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    contexto.eval(re.search(r"^const AVISO_DO_MAPA = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    for constante in ("AVISO_DO_MAPA", "ESTADO_NO_FIM"):
+        contexto.eval(re.search(rf"^const {constante} = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
     contexto.eval("var locaisNaTela = [];")
     for funcao in (
         "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
-        "dataBrasileira", "textoDoEndereco", "linkDoMapa", "copiarEnderecoDoLocal",
+        "dataBrasileira", "enderecoDoServico", "linkDoMapa", "copiarEnderecoDoLocal",
     ):
         contexto.eval(_funcao_js(codigo, funcao))
     assert contexto.eval("typeof Rede") == "undefined"
