@@ -69,4 +69,4 @@ Na terça, depois das primeiras sessões, o texto das tarefas pode mudar. As tar
 
 | Data | Tarefa | Antes | Depois | Motivo |
 |---|---|---|---|---|
-| | | | | |
+| 08/12/2026 | Cartão (T3 a T5) | Juliana mora no Gama | Juliana mora em Ceilândia (só na S02) | A S02 usou uma versão do cartão preparada fora da branch (relato do Léo na #225). Com Ceilândia, o Aluguel Social do DF também sai "provável". |

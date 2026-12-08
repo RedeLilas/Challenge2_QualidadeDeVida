@@ -1,0 +1,16 @@
+{
+  "data_calculo": "2026-12-08",
+  "arquivo": "respostas.csv",
+  "validas": 1,
+  "invalidas": 0,
+  "codigos_invalidos": [],
+  "media": 90.0,
+  "mediana": 90.0,
+  "minimo": 90.0,
+  "maximo": 90.0,
+  "meta": 70.0,
+  "atingiu_meta": true,
+  "notas": {
+    "S02": 90.0
+  }
+}

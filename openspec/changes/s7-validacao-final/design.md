@@ -32,6 +32,12 @@ Alternativas consideradas:
 - **Google Forms:** manda as respostas a um serviço externo e pode pedir login com a conta da instituição, o que identificaria a pessoa. Descartado.
 - **Formulário dentro da PWA:** exigiria uma rota nova para guardar respostas, e o servidor hoje não guarda nada. Descartado.
 
+**Andamento (08/12/2026, #225):**
+- **S02** (Léo, MacBook Air, Safari): nota 90. Usou o cartão de Ceilândia, registrado em "Mudanças no roteiro". O resultado de cada tarefa aguarda confirmação.
+- **S01** (Rafaella): sessão feita, mas os dados ainda não foram digitados.
+- **Parcial:** `avaliacao/rodadas/s7-sus/resultado.json` tem 1 resposta válida, com média 90.
+- **Pendente:** o Léo propôs encerrar a coleta com essas duas participantes. A spec "Roteiro do teste de usabilidade" exige pelo menos 5 colegas, e a tarefa 4.3 aceita "o número real declarado". A equipe precisa decidir. Se a coleta parar abaixo de 5, o relatório declara a amostra, as rodadas feitas e a limitação.
+
 ### 2. Roteiro de usabilidade
 
 Sessões de cerca de 15 minutos, com uma pessoa da equipe conduzindo e outra observando. O ideal é usar um aparelho da equipe. Se a participante usar o próprio celular, a sessão termina com "Apagar dados". Tarefas, sempre na URL publicada:
@@ -100,6 +106,7 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 - **#215:** se a ordem por fronteira continuar, a tela de rede ganha o texto "regiões vizinhas por fronteira", com teste.
   - **Decisão (08/12/2026, em equipe):** a ordem por fronteira continua. A lista não passa a usar distância nem tempo de deslocamento: os dados da rede não têm coordenadas, uma tabela de distâncias precisaria de fonte nova, e o CEP não sai do aparelho. A tela deixa de dizer "próximas": o aviso diz "regiões vizinhas por fronteira", e o selo do cartão diz "Vizinha de Planaltina por fronteira (Itapoã)". Quando o serviço está numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)". O selo "Perto de" fica só para a RA que ordena como a escolhida (ex.: Arapoanga, para Planaltina). Testes: `test_planaltina_ordena_pela_fronteira_e_nao_pela_distancia` (`tests/test_rede_js.py`) e `test_planaltina_diz_que_as_vizinhas_sao_por_fronteira` (`tests/test_pwa.py`).
 - **Achado 5:** reproduzir no Safari. Se não reproduzir, fecha com o registro.
+  - **Reteste (08/12/2026, Léo, MacBook Air, Safari):** não reproduziu. Depois de escolher CRAS em "Tipo de serviço", o Tab foi para "Tem alguma dúvida?". O Shift+Tab voltou ao filtro, e o Tab seguinte foi para "Ordenar / destacar Região Administrativa". Para fechar, faltam a versão do Safari e a imagem publicada.
 - **Achado 6:** vai para as limitações. Confirmar um canal oficial por texto e mudar o alerta de 190 não cabe com segurança em três dias.
 
 ### 7. Relatório e apresentação
