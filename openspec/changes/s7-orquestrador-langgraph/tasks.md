@@ -7,7 +7,7 @@
 
 ## 2. Grafo do orquestrador (terça e quinta)
 
-- [ ] 2.1 Criar o subgrafo de classificação (regra → LLM → travas, ou reserva) e fazer `classificar()` usá-lo, como no design (decisão 1); verificação: os testes atuais da classificação e do roteamento passam sem alteração, e um teste novo confere que a regra decide sem chamar o LLM falso (terça)
+- [x] 2.1 Criar o subgrafo de classificação (regra → LLM → travas, ou reserva) e fazer `classificar()` usá-lo, como no design (decisão 1); verificação: os testes atuais da classificação e do roteamento passam sem alteração, e um teste novo confere que a regra decide sem chamar o LLM falso (terça)
 - [ ] 2.2 Criar o grafo principal (risco → so_alerta ou classificação → responder → agente → montar), com cliente e índice no contexto de execução (decisão 2), e fazer `orquestrar()` usá-lo; verificação: `tests/test_orquestrar_rota.py`, `tests/test_orquestrar_contrato.py` e `tests/test_modo_ajudando.py` passam sem alteração, incluindo o 503 com o LLM indisponível (quinta)
 - [ ] 2.3 Escrever `tests/test_orquestrador_grafo.py`: risco sem "Continuar" termina sem chamar o LLM falso nem o índice, o checkpointer é `None`, o rastreamento do LangSmith está desligado com as variáveis ausentes, e o log do roteamento não tem o texto; verificação: o teste passa, e a suíte de risco/190 passa (quinta)
 

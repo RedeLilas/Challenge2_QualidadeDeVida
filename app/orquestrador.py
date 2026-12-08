@@ -6,16 +6,22 @@ validadas contra estes modelos por tests/test_orquestrar_contrato.py.
 
 A primeira etapa (por_regra) usa as palavras de regras/roteamento.json e só decide quando casa
 exatamente um agente numa mensagem sem marca de várias perguntas; nos demais casos, quem escolhe é o LLM.
+
+Desde a s7-orquestrador-langgraph, as etapas são nós de um grafo de estados do LangGraph (fim do módulo).
+O grafo é compilado sem checkpointer: nada da conversa fica guardado entre pedidos.
 """
 import json
 import logging
 import re
 import typing
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal, TypedDict
 
+from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app import llm, risco
@@ -410,22 +416,62 @@ def _nao_recusar_relato(decisao: Decisao, pergunta: str) -> Decisao:
     return decisao
 
 
-def classificar(texto: str, cliente) -> Classificacao:
-    """Regra, depois LLM, depois reserva no jurídico. A checagem de risco é feita antes, pela rota."""
+# --- Grafo da classificação (s7-orquestrador-langgraph, tarefa 2.1) -----------------------------
+#
+#   START → regra ─(decidiu)→ END
+#             └─(não decidiu)→ llm ─(saída válida)→ travas → END
+#                                 └─(inválida ou indisponível)→ reserva → END
+
+
+@dataclass(frozen=True)
+class Contexto:
+    """O que muda a cada pedido e não entra no estado do grafo: o cliente do LLM e a função do índice."""
+
+    cliente: Any
+    indice: Callable | None = None
+
+
+class EstadoClassificacao(TypedDict, total=False):
+    texto: str
+    # Saída do LLM: (decisão, pergunta reescrita) na ordem escrita, ou None (inválida ou indisponível).
+    perguntas_llm: list[tuple[Decisao, str]] | None
+    classificacao: Classificacao
+
+
+def _no_regra(estado: EstadoClassificacao) -> EstadoClassificacao:
+    texto = estado["texto"]
     if decisao := por_regra(texto):
-        return Classificacao(decidido_por="regra", decisao=decisao, pergunta=texto)
-    perguntas = por_llm(texto, cliente)
-    if perguntas is None:
-        # O jurídico já tem a própria recusa (similaridade e citação).
-        return Classificacao(
-            decidido_por="reserva", decisao=Decisao(agente="juridico", campos=campos_do_texto(texto)), pergunta=texto
-        )
+        return {"classificacao": Classificacao(decidido_por="regra", decisao=decisao, pergunta=texto)}
+    return {}
+
+
+def _depois_da_regra(estado: EstadoClassificacao) -> str:
+    return "decidiu" if estado.get("classificacao") else "nao_decidiu"
+
+
+def _no_llm(estado: EstadoClassificacao, runtime: Runtime[Contexto]) -> EstadoClassificacao:
+    return {"perguntas_llm": por_llm(estado["texto"], runtime.context.cliente)}
+
+
+def _depois_do_llm(estado: EstadoClassificacao) -> str:
+    return "invalida" if estado["perguntas_llm"] is None else "valida"
+
+
+def _no_reserva(estado: EstadoClassificacao) -> EstadoClassificacao:
+    # O jurídico já tem a própria recusa (similaridade e citação).
+    texto = estado["texto"]
+    decisao = Decisao(agente="juridico", campos=campos_do_texto(texto))
+    return {"classificacao": Classificacao(decidido_por="reserva", decisao=decisao, pergunta=texto)}
+
+
+def _no_travas(estado: EstadoClassificacao) -> EstadoClassificacao:
+    texto, perguntas = estado["texto"], estado["perguntas_llm"]
     # Ordenação estável: triagem primeiro, depois a ordem em que a usuária escreveu.
     ordenadas = sorted(perguntas, key=lambda item: item[0].agente != "triagem")
     decisao, reescrita = ordenadas[0]
     pergunta = texto if len(perguntas) == 1 else reescrita
     decisao = _nao_recusar_relato(_ajustar_tipo(decisao, pergunta), pergunta)
-    return Classificacao(
+    classificacao = Classificacao(
         decidido_por="llm",
         decisao=decisao,
         # Com uma pergunta só, a reescrita não altera o que a usuária escreveu.
@@ -433,6 +479,31 @@ def classificar(texto: str, cliente) -> Classificacao:
         outras_perguntas=[p for _, p in ordenadas[1:MAXIMO_PERGUNTAS]],
         excedeu=len(perguntas) > MAXIMO_PERGUNTAS,
     )
+    return {"classificacao": classificacao}
+
+
+def _montar_classificacao():
+    grafo = StateGraph(EstadoClassificacao, context_schema=Contexto)
+    grafo.add_node("regra", _no_regra)
+    grafo.add_node("llm", _no_llm)
+    grafo.add_node("reserva", _no_reserva)
+    grafo.add_node("travas", _no_travas)
+    grafo.add_edge(START, "regra")
+    grafo.add_conditional_edges("regra", _depois_da_regra, {"decidiu": END, "nao_decidiu": "llm"})
+    grafo.add_conditional_edges("llm", _depois_do_llm, {"valida": "travas", "invalida": "reserva"})
+    grafo.add_edge("travas", END)
+    grafo.add_edge("reserva", END)
+    # Sem checkpointer e sem store: o estado de um pedido não fica guardado para o próximo.
+    return grafo.compile(name="classificacao")
+
+
+GRAFO_CLASSIFICACAO = _montar_classificacao()
+
+
+def classificar(texto: str, cliente) -> Classificacao:
+    """Regra, depois LLM, depois reserva no jurídico. A checagem de risco é feita antes, pela rota."""
+    saida = GRAFO_CLASSIFICACAO.invoke({"texto": texto}, context=Contexto(cliente=cliente))
+    return saida["classificacao"]
 
 
 # --- Rota: risco, classificação e resposta no mesmo pedido (tarefas 3.1 a 3.3) ------------------
