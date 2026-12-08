@@ -204,6 +204,7 @@ def _crime(total: int = 8) -> dict:
             categoria="crime",
             pergunta=f"Pergunta fictícia de crime número {numero}, sobre um caso hipotético?",
             conferencia={"revisor": "Pessoa B", "fonte_conferida": "Referência fictícia conferida"},
+            normas_aceitas=["Art. 1º da Lei fictícia 1/2000", "Arts. 2º e 3º da Lei fictícia 1/2000"],
         )
         perguntas.append(item)
     return {"versao": 1, "perguntas": perguntas}
@@ -244,6 +245,15 @@ def test_crime_exige_categoria_crime_e_gabarito(tmp_path: Path):
     erros = _validar_crime(tmp_path, dados)
     assert any("perguntas[1]: categoria deve ser 'crime'" in erro for erro in erros)
     assert any("perguntas[2]: campo 'normas_aceitas'" in erro for erro in erros)
+
+
+def test_crime_exige_artigo_em_cada_norma_aceita(tmp_path: Path):
+    # Lei ou código sem o artigo aceitaria qualquer trecho no top 5 e inflaria o recall@5.
+    dados = _crime()
+    dados["perguntas"][0]["normas_aceitas"] = ["Art. 1º da Lei fictícia 1/2000", "Lei fictícia 1/2000"]
+    erros = _validar_crime(tmp_path, dados)
+    assert any("perguntas[1]: normas_aceitas[2] sem artigo" in erro for erro in erros)
+    assert not any("normas_aceitas[1]" in erro for erro in erros)
 
 
 def test_crime_nao_repete_id_do_desenvolvimento(tmp_path: Path):
