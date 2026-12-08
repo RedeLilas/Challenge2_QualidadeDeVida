@@ -12,14 +12,14 @@ Métricas do ROADMAP: nenhuma é medida aqui. O site **mostra** os valores medid
 - **Montagem no build:** um script monta o site copiando de `docs/` os arquivos que já existem (vídeo, PDF, SVG, mapa e capturas), sem duplicá-los no repositório.
 - **Publicação automática:** um workflow do GitHub Actions publica o site no GitHub Pages a cada push na `develop` que mexa no `site/`, em `docs/` ou no próprio workflow, e também por disparo manual.
 - **Sem terceiros:** nenhuma fonte, script, CDN, analytics ou cookie de terceiros. Tudo é servido pelo próprio Pages.
-- **Aviso de segurança:** o site mostra 190 e Ligue 180, diz que é um projeto acadêmico que não substitui o atendimento e tem saída rápida, como o app.
+- **Aviso acadêmico:** o site informa com clareza que é um projeto acadêmico que não substitui atendimento e usa apenas casos fictícios. Como funciona exclusivamente como documentação pública do projeto (o app continua no Azure com 190, Ligue 180 e saída rápida), a faixa fixa de emergência/saída rápida não entra no GitHub Pages (decisão de 08/12).
 - **Testes do site:** links internos válidos, ausência de recursos externos e acessibilidade com axe-core, com a marca `navegador` já existente.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `site-projeto`: o site público de apresentação do projeto. Cobre o conteúdo mínimo, a publicação automática, a ausência de recursos de terceiros, o aviso de segurança com saída rápida, os links válidos, a acessibilidade e o uso só de material fictício.
+- `site-projeto`: o site público de apresentação do projeto. Cobre o conteúdo mínimo, a publicação automática, a ausência de recursos de terceiros, o aviso acadêmico de que não substitui atendimento, os links válidos, a acessibilidade e o uso só de material fictício.
 
 ### Modified Capabilities
 
@@ -27,10 +27,10 @@ Nenhuma. O app (PWA e API) não muda.
 
 ## Impact
 
-- **Arquivos novos:** `site/` (HTML, CSS e o JS mínimo da saída rápida), `scripts/montar_site.py`, `.github/workflows/pages.yml` e `tests/test_site.py`, com uma parte de navegador.
+- **Arquivos novos:** `site/` (HTML, CSS e imagens locais da equipe), `scripts/montar_site.py`, `.github/workflows/pages.yml` e `tests/test_site.py`, com uma parte de navegador.
 - **Arquivos alterados:** `README.md` (link do site e como montar localmente) e `ROADMAP.md`.
 - **Configuração do GitHub:** em Settings → Pages, a fonte precisa ser "GitHub Actions". Uma pessoa com permissão de administração no repositório da RedeLilas faz essa troca, que fica registrada no design.
 - **Dependências:** nenhuma nova no Python. O workflow usa as actions oficiais `actions/configure-pages`, `actions/upload-pages-artifact` e `actions/deploy-pages`.
 - **Privacidade (LGPD):** o site não coleta nada: não tem formulário, cookie, analytics nem recurso de terceiros, então a visita só chega ao próprio GitHub, que hospeda o site. Todo o conteúdo é fictício (capturas e vídeo da demonstração da S6). Os créditos da equipe só entram se a equipe decidir (design).
-- **Segurança da usuária:** o site explica abertamente o disfarce do app (nome "Anotações" e ícone discreto), que já é público no repositório. O risco e a mitigação estão no design. Uma mulher em risco que chegue ao site vê 190 e 180 no topo e tem saída rápida. O app no Azure não muda.
-- **Fora desta mudança:** hospedar a PWA no Pages; domínio próprio; site em outro idioma; gerador de site estático (Jekyll, MkDocs etc.); converter os relatórios Markdown em HTML (o site leva ao arquivo no GitHub). **Ordem de corte:** se faltar tempo, o site sai só com a página inicial, os links para os documentos e o aviso de segurança, sem o mapa e o vídeo embutidos.
+- **Segurança da usuária:** o site explica abertamente o disfarce do app (nome "Anotações" e ícone discreto), que já é público no repositório. O risco e a mitigação estão no design. O site de documentação informa que é projeto acadêmico e não substitui atendimento; o app no Azure continua inalterado, com 190, Ligue 180 e saída rápida.
+- **Fora desta mudança:** hospedar a PWA no Pages; domínio próprio; site em outro idioma; gerador de site estático (Jekyll, MkDocs etc.); converter os relatórios Markdown em HTML (o site leva ao arquivo no GitHub). **Ordem de corte:** se faltar tempo, o site sai só com a página inicial, os links para os documentos e o aviso acadêmico, sem o mapa e o vídeo embutidos.
