@@ -805,7 +805,12 @@ def tela_da_rede():
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+    contexto.eval(re.search(r"^const AVISO_DO_MAPA = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    contexto.eval("var locaisNaTela = [];")
+    for funcao in (
+        "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
+        "dataBrasileira", "textoDoEndereco", "linkDoMapa", "copiarEnderecoDoLocal",
+    ):
         contexto.eval(_funcao_js(codigo, funcao))
     contexto.eval(f"var REGRAS_BENEFICIOS = {(RAIZ / 'regras' / 'beneficios.json').read_text(encoding='utf-8')};")
     return contexto, servicos
@@ -906,6 +911,95 @@ def test_aviso_segue_o_filtro_de_tipo(tela_da_rede):
     assert "Perto de" not in tela["primeiro"] and "Plantão 24 horas" in tela["primeiro"]
 
 
+# --- s7-rede-mapa: "Ver no mapa" e "Copiar endereço" nos cartões ---
+
+TIPOS_QUE_NAO_VAO_PARA_O_MAPA = ("DEAM", "CEAM", "CRAS", "CEPAV", "Juizado", "Defensoria", "Delegacia", "Violência", "Mulher")
+
+
+def _busca_do_mapa(cartao):
+    from urllib.parse import parse_qs, urlparse
+
+    href = re.search(r'<a class="place-action" href="([^"]+)"', cartao).group(1)
+    url = urlparse(href)
+    assert (url.scheme, url.netloc, url.path) == ("https", "www.google.com", "/maps/search/")
+    consulta = parse_qs(url.query)
+    assert consulta["api"] == ["1"]
+    return consulta["query"][0]
+
+
+def test_ver_no_mapa_em_todo_cartao_so_com_o_endereco(tela_da_rede):
+    contexto, servicos = tela_da_rede
+    tela = _abrir(contexto, "")
+    nomes = {s["nome"]: s for s in servicos}
+    assert len(tela["todos"]) == len(servicos) == 67
+    for indice, cartao in enumerate(tela["todos"]):
+        nome = re.search(r"<h2>([^<]+)</h2>", cartao).group(1)
+        servico = nomes[nome]
+        busca = _busca_do_mapa(cartao)
+        assert busca.startswith(servico["endereco"].strip())
+        if servico["cep"]:
+            assert servico["cep"] in busca
+        assert nome not in busca
+        for tipo in TIPOS_QUE_NAO_VAO_PARA_O_MAPA:
+            assert tipo.lower() not in busca.lower(), f"{nome}: a busca do mapa diz {tipo!r}"
+        assert re.search(r"\bDF\b|Distrito Federal", busca)
+        assert 'target="_blank"' in cartao and 'rel="noopener noreferrer"' in cartao
+        assert f'aria-describedby="aviso-mapa-{indice}"' in cartao
+        assert f'<p class="place-map-note" id="aviso-mapa-{indice}">' in cartao
+        assert "O mapa abre fora deste app, e a busca pode ficar no histórico do Maps." in cartao
+        assert f'data-copiar="{indice}">Copiar endereço</button>' in cartao
+
+
+def test_ver_no_mapa_poe_df_quando_o_endereco_nao_diz(tela_da_rede):
+    contexto, _ = tela_da_rede
+    tela = _abrir(contexto, "Paranoá")
+    cartao = next(c for c in tela["todos"] if "<h2>CRAS Paranoá</h2>" in c)
+    assert _busca_do_mapa(cartao) == "Quadra 03, Área Especial 07, S/N Paranoá, DF"
+    # Com "DF" no endereço, não repete.
+    deam = next(c for c in _abrir(contexto, "Plano Piloto")["todos"] if "<h2>DEAM I - " in c)
+    assert _busca_do_mapa(deam) == "EQS 204/205, Asa Sul, Brasília - DF, 70234-400"
+
+
+def _copiar(contexto, nome, area_de_transferencia):
+    contexto.eval(f"var navigator = {area_de_transferencia};")
+    contexto.eval(
+        f"var STATUS = {{ textContent: 'antes' }}; var COPIOU = null;"
+        f"copiarEnderecoDoLocal(servicosRedeDF.filter(function (s) {{ return s.nome.indexOf({json.dumps(nome)}) === 0; }})[0], STATUS)"
+        ".then(function (ok) { COPIOU = ok; });"
+    )
+    while contexto.execute_pending_job():
+        pass
+    resultado = json.loads(contexto.eval("JSON.stringify({ status: STATUS.textContent, copiou: COPIOU })"))
+    contexto.eval("navigator = undefined;")
+    return resultado
+
+
+def test_copiar_endereco_sem_o_nome_da_unidade(tela_da_rede):
+    contexto, _ = tela_da_rede
+    contexto.eval("var COPIADO = null;")
+    resultado = _copiar(contexto, "DEAM I - ", "{ clipboard: { writeText: function (t) { COPIADO = t; return Promise.resolve(); } } }")
+    assert resultado == {"status": "Endereço copiado", "copiou": True}
+    copiado = json.loads(contexto.eval("JSON.stringify(COPIADO)"))
+    assert copiado == "EQS 204/205, Asa Sul, Brasília - DF, CEP 70234-400"
+    assert "DEAM" not in copiado and "Mulher" not in copiado
+
+
+@pytest.mark.parametrize(
+    "area_de_transferencia",
+    [
+        "{ clipboard: { writeText: function () { return Promise.reject(new Error('NotAllowedError')); } } }",
+        "{ clipboard: { writeText: function () { throw new Error('NotAllowedError'); } } }",
+        "{}",  # navegador sem a API de área de transferência
+        "undefined",
+    ],
+    ids=["promessa_rejeitada", "erro_na_chamada", "sem_api", "sem_navigator"],
+)
+def test_copiar_endereco_nao_finge_que_copiou(tela_da_rede, area_de_transferencia):
+    contexto, _ = tela_da_rede
+    resultado = _copiar(contexto, "DEAM I - ", area_de_transferencia)
+    assert resultado == {"status": "Não foi possível copiar. Selecione o endereço acima.", "copiou": False}
+
+
 def _selo_da_ra(cartao):
     # O primeiro selo do cartão é o da RA; o segundo, o do tipo ou do plantão 24 horas.
     return re.search(r'<span class="status [^"]+">([^<]+)</span>', cartao).group(1)
@@ -947,7 +1041,12 @@ def tela_sem_rede(tela_da_rede):
     contexto.eval("var perfilUsuario = {};")
     contexto.eval(f"var servicosRedeDF = {json.dumps(servicos, ensure_ascii=False)};")
     contexto.eval(re.search(r"^const RAS_SEM_LOCAL = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
-    for funcao in ("nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais", "dataBrasileira"):
+    contexto.eval(re.search(r"^const AVISO_DO_MAPA = .*?;$", codigo, re.M).group(0).replace("const ", "var ", 1))
+    contexto.eval("var locaisNaTela = [];")
+    for funcao in (
+        "nomeDaRaNoSite", "formatarFonteUrl", "ordenarLocaisSemRede", "situacaoSemRede", "textoDoAvisoDaRede", "renderizarLocais",
+        "dataBrasileira", "textoDoEndereco", "linkDoMapa", "copiarEnderecoDoLocal",
+    ):
         contexto.eval(_funcao_js(codigo, funcao))
     assert contexto.eval("typeof Rede") == "undefined"
     return contexto

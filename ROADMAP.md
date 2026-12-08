@@ -157,7 +157,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 | `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), relatório final e apresentação (sexta) | Proposta (0/16) |
 | `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Proposta (0/9) |
 | `s7-github-pages`: site estático do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros, com 190, Ligue 180 e saída rápida | Proposta (0/8) |
-| `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Proposta (0/5) |
+| `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Em andamento (3/5): botões e testes prontos; faltam o celular e as limitações do relatório |
 
 **Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório. Entra na `s7-validacao-final`.
 
