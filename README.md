@@ -86,7 +86,7 @@ az appservice plan create -g rede-lilas -n rede-lilas-plano --is-linux --sku B3 
 
 # 3. Site com a imagem
 az webapp create -g rede-lilas -p rede-lilas-plano -n rede-lilas \
-  --deployment-container-image-name redelilas.azurecr.io/rede-lilas:$TAG
+  --container-image-name redelilas.azurecr.io/rede-lilas:$TAG
 
 # 4. O site puxa a imagem com identidade gerenciada, sem senha do registro
 PRINCIPAL=$(az webapp identity assign -g rede-lilas -n rede-lilas --query principalId -o tsv)
@@ -133,6 +133,12 @@ az webapp delete -g rede-lilas -n rede-lilas   # apaga também o plano, se for o
 ```
 
 A atribuição AcrPull da identidade apagada fica sobrando no registro; remova-a com `az role assignment list --scope "$ACR"` e `az role assignment delete --ids <id>`. O registro e as imagens continuam.
+
+Se o Grafana do monitoramento estiver no mesmo plano, apagar só o `rede-lilas` não apaga o plano, e a cobrança continua. Apague o Grafana antes e limpe os alertas e as atribuições, como no passo 10 de [`monitoramento/README.md`](monitoramento/README.md#10-apagar-depois-da-s7).
+
+### Monitoramento
+
+Os alertas por e-mail, o teste de saúde em `/saude`, o orçamento e o Grafana no mesmo plano são criados pelo roteiro de [`monitoramento/README.md`](monitoramento/README.md), uma mudança por vez, como as regras acima. Ao recriar o site, rode o passo 1 do roteiro (teste de saúde) de novo: ele é uma configuração do site e some com ele.
 
 ## Orquestrador (LangGraph)
 

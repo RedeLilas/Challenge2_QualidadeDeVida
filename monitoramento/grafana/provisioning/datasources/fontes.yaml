@@ -1,0 +1,29 @@
+# Fontes do Grafana do monitoramento (s7-validacao-final, decisão 8). Nada aqui é segredo.
+apiVersion: 1
+
+datasources:
+  # Métricas agregadas da plataforma (sem texto, IP nem query string). Lê com a identidade gerenciada
+  # do próprio web app do Grafana, que tem só o papel "Monitoring Reader" no grupo de recursos.
+  # A assinatura vem da configuração do site (AZURE_SUBSCRIPTION_ID) e não fica no repositório.
+  - name: Azure Monitor
+    uid: azure-monitor
+    type: grafana-azure-monitor-datasource
+    access: proxy
+    isDefault: true
+    editable: false
+    jsonData:
+      azureAuthType: msi
+      cloudName: azuremonitor
+      subscriptionId: $AZURE_SUBSCRIPTION_ID
+
+  # Série da qualidade gerada por scripts/serie_qualidade.py a partir das rodadas versionadas.
+  # Só lê este repositório público: o Infinity compara o endereço pelo começo, então o prefixo
+  # inclui a organização e o repositório.
+  - name: Rodadas no GitHub
+    uid: rodadas-github
+    type: yesoreyeram-infinity-datasource
+    access: proxy
+    editable: false
+    jsonData:
+      allowedHosts:
+        - https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/
