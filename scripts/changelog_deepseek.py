@@ -8,14 +8,16 @@ Regra de extração (revisão do PR #249 e do PR #253):
 - uma versão é `DeepSeek-V[0-9]+(\\.[0-9]+)*-Flash-[0-9]{4}`, sem outro dígito logo depois;
 - o texto é lido sem <script> e <style>, com uma quebra entre blocos (parágrafo, célula, título) e
   sem separador dentro de um bloco, para uma versão partida por <code> ou <strong> voltar inteira;
-- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. Vale a primeira
-  entrada que cita alguma versão do Flash. Se ela não cita a registrada, qualquer versão citada é
-  mudança. Se cita a registrada junto com outra (por exemplo, "passa de V4.1-Flash-1017 para
-  V4.2-Flash-1209"), só é mudança quando a outra é mais nova (pelo número depois do V e, no empate,
-  pelos 4 dígitos do fim). Assim, depois de a equipe registrar a V4.2, a mesma entrada não vira
-  "mudou para V4.1". Uma volta para uma versão mais antiga anunciada junto com a registrada não é
-  detectada (caso raro, registrado como limite). As entradas mais novas que não falam do Flash são
-  puladas, para uma troca não ficar escondida por uma entrada sobre outro assunto que saiu depois dela;
+- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. A entrada mais
+  antiga que cita a versão registrada é a que a introduziu. Uma versão citada numa entrada anterior a
+  essa é anterior à registrada e não conta (por exemplo, a V4.1 em "passa de V4.1-Flash-1017 para
+  V4.2-Flash-1209" depois de a equipe registrar a V4.2, ou uma nota sobre o desligamento de uma versão
+  antiga). Uma versão que só aparece da introdução para cima é mudança, mesmo que a entrada cite também
+  a registrada e mesmo que entradas mais novas sobre outro assunto venham antes. A ordem não depende
+  dos 4 dígitos do fim, que são mês e dia e não ordenam entre anos. Se a registrada não aparece na
+  página, vale a primeira entrada que cita o Flash. Limites: uma volta para uma versão anterior não é
+  detectada, e, se a página perder a entrada que introduziu a versão anterior, ela volta a contar
+  como mudança (alarme a mais, nunca a menos);
 - se a página não abre, o script termina com erro (o workflow falha e o GitHub avisa);
 - se a página abre sem nenhuma entrada "Date:" ou sem versão em nenhuma entrada, o caso é "ilegível" e também
   pede uma issue. Ele nunca é tratado como "versão igual", para a verificação não ficar em silêncio
@@ -138,27 +140,23 @@ def ler_registrada(caminho: Path = ARQUIVO_REGISTRADA) -> str:
     raise ValueError(f"{caminho}: nenhuma versão registrada")
 
 
-def _ordem(versao: str) -> tuple[tuple[int, ...], int]:
-    """Chave para ordenar versões: o número depois do V e, no empate, os 4 dígitos do fim."""
-    numero, sufixo = re.fullmatch(r"DeepSeek-V([0-9.]+)-Flash-([0-9]{4})", versao).groups()
-    return tuple(int(n) for n in numero.split(".")), int(sufixo)
-
-
 def comparar(registrada: str, html: str) -> Resultado:
-    # A primeira entrada (a mais recente) que cita alguma versão do Flash decide.
-    for texto in entradas(html):
-        citadas = versoes(texto)
-        if not citadas:
-            continue
-        outras = [v for v in citadas if v != registrada]
-        if registrada in citadas:
-            # A entrada fala de uma troca que envolve a registrada: só é mudança se a outra versão
-            # for mais nova. Senão, a troca já foi registrada (a outra é a versão anterior).
-            outras = [v for v in outras if _ordem(v) > _ordem(registrada)]
-        if outras:
-            return Resultado(DIFERENTE, registrada, max(outras, key=_ordem))
-        return Resultado(IGUAL, registrada, registrada)
-    return Resultado(ILEGIVEL, registrada, None)
+    citadas = [versoes(texto) for texto in entradas(html)]  # por entrada, a mais recente primeiro
+    if not any(citadas):
+        return Resultado(ILEGIVEL, registrada, None)
+    com_a_registrada = [i for i, vs in enumerate(citadas) if registrada in vs]
+    if not com_a_registrada:
+        # A registrada não aparece na página: vale a primeira entrada que cita o Flash.
+        return Resultado(DIFERENTE, registrada, next(vs for vs in citadas if vs)[0])
+    # A entrada mais antiga que cita a registrada é a que a introduziu. Uma versão citada antes dela
+    # é anterior à registrada; uma versão que só aparece dali para cima é nova.
+    estreia = max(com_a_registrada)
+    anteriores = {v for vs in citadas[estreia + 1:] for v in vs}
+    for vs in citadas[: estreia + 1]:
+        novas = [v for v in vs if v != registrada and v not in anteriores]
+        if novas:
+            return Resultado(DIFERENTE, registrada, novas[0])
+    return Resultado(IGUAL, registrada, registrada)
 
 
 def titulo_da_issue(resultado: Resultado) -> str | None:

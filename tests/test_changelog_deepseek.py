@@ -115,6 +115,7 @@ TROCA_DE_41_PARA_42 = (
 )
 TROCA_COM_A_NOVA_ANTES = (
     "<h2>Date: 2026-12-09</h2><p>O DeepSeek-V4.2-Flash-1209 substitui o DeepSeek-V4.1-Flash-1017.</p>"
+    "<h2>Date: 2026-10-17</h2><p>Lançado DeepSeek-V4.1-Flash-1017.</p>"
 )
 
 
@@ -130,6 +131,24 @@ def test_depois_de_registrar_a_versao_nova_a_mesma_entrada_nao_abre_issue(html):
 def test_troca_com_a_versao_nova_citada_antes_da_antiga_abre_issue_com_a_nova():
     resultado = cl.comparar(REGISTRADA, TROCA_COM_A_NOVA_ANTES)
     assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.2-Flash-1209")
+
+
+def test_troca_na_virada_do_ano_abre_issue():
+    # Segunda revisão do PR #253: os 4 dígitos do fim são mês e dia, não ordenam entre anos.
+    html = ("<h2>Date: 2027-01-15</h2><p>deepseek-flash passa de DeepSeek-V4.1-Flash-1017 para "
+            "DeepSeek-V4.1-Flash-0115.</p><h2>Date: 2026-10-17</h2><p>Lançado DeepSeek-V4.1-Flash-1017.</p>")
+    resultado = cl.comparar(REGISTRADA, html)
+    assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.1-Flash-0115")
+
+
+def test_aviso_sobre_versao_anterior_nao_abre_issue():
+    # Segunda revisão do PR #253: uma nota sobre o desligamento de uma versão antiga não é troca.
+    html = PAGINA_IGUAL.replace(
+        "<h2>Date: 2026-11-13</h2>",
+        "<h2>Date: 2026-12-09</h2><p>DeepSeek-V4-Flash-0731 será desligado em 2027-01-31.</p>"
+        "<h2>Date: 2026-11-13</h2>",
+    )
+    assert cl.comparar(REGISTRADA, html).situacao == "igual"
 
 
 def test_entrada_mais_recente_sem_o_flash_e_pulada():

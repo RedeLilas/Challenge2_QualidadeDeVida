@@ -5,7 +5,8 @@ por métrica e rodada, em avaliacao/rodadas/serie_qualidade.json. O painel "Qual
 tempo" lê esse arquivo do GitHub pelo plugin Infinity, que não lê YAML nem várias pastas.
 
 Entram três formatos de rodada:
-- comparação LLM x RAG (`scripts.rodada`, pastas <data>-oficial e <data>-desenvolvimento):
+- comparação LLM x RAG (`scripts.rodada`, pastas <data>-oficial e <data>-desenvolvimento,
+  com -2, -3 e assim por diante nas rodadas seguintes do mesmo dia):
   precisão com e sem RAG e afirmações sem suporte com RAG, em %;
 - roteamento (`scripts/medir_roteamento.py`, conjunto s4/roteamento): acerto em %, separando as
   rodadas só com a regra;
@@ -50,9 +51,11 @@ def _ponto(data: str, metrica: str, unidade: str, valor: float, pasta: Path, rod
 
 def _comparacao(pasta: Path, resultado: dict, rodadas: Path) -> list[dict]:
     achada = DATA_NA_PASTA.search(pasta.name)
-    conjunto = "oficial" if pasta.name.endswith("-oficial") else "desenvolvimento"
-    if not achada or not pasta.name.endswith(("-oficial", "-desenvolvimento")):
+    # scripts/rodada.py grava a segunda rodada do mesmo dia em <data>-<conjunto>-2, -3 e assim por diante.
+    tipo = re.search(r"-(oficial|desenvolvimento)(?:-\d+)?$", pasta.name)
+    if not achada or not tipo:
         return []
+    conjunto = tipo.group(1)
     data = achada.group(1)
     versoes = resultado["versoes"]
     pontos = []

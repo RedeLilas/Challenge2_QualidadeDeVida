@@ -133,6 +133,19 @@ def test_serie_ignora_ensaio_e_rodada_interrompida(tmp_path):
     assert serie_qualidade.coletar(tmp_path) == []
 
 
+def test_segunda_comparacao_do_mesmo_dia_entra_na_serie(tmp_path):
+    # scripts/rodada.py grava a segunda rodada do dia em <data>-desenvolvimento-2.
+    resultado = {"versoes": {"rag": {"precisao": {"percentual": 60.0},
+                                     "fidelidade": {"percentual_sem_suporte": 2.0}}}}
+    for nome in ("2026-12-10-desenvolvimento", "2026-12-10-desenvolvimento-2", "2026-12-10-oficial-2"):
+        (tmp_path / nome).mkdir()
+        (tmp_path / nome / "resultado.yaml").write_text(yaml.safe_dump(resultado), encoding="utf-8")
+    obtidos = {(p["rodada"], p["metrica"]) for p in serie_qualidade.coletar(tmp_path)}
+    assert ("2026-12-10-desenvolvimento-2", "Precisão desenvolvimento (com RAG)") in obtidos
+    assert ("2026-12-10-oficial-2", "Precisão oficial (com RAG)") in obtidos
+    assert len(obtidos) == 6
+
+
 def test_latencia_sem_medicao_na_tela_e_outra_serie(tmp_path):
     base = {"data": "2026-12-11T10:00:00-03:00", "p95_s": 3.0, "ensaio": False, "interrompida": None}
     casos = {
