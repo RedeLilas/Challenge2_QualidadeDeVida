@@ -95,6 +95,8 @@ def coletar(rodadas: Path = RODADAS) -> list[dict]:
         pasta = arquivo.parent
         if arquivo.suffix == ".yaml":
             resultado = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
+            if not isinstance(resultado, dict):  # vazio (rodada interrompida) ou em outro formato
+                continue
             if "versoes" in resultado:
                 pontos += _comparacao(pasta, resultado, rodadas)
             elif "acerto" in resultado.get("resumo", {}) and (pasta / "registro.yaml").exists():

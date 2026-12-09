@@ -1,6 +1,7 @@
 # Aviso de mudança no modelo do provedor (s7-validacao-final, decisão 8, tarefa 7.3).
-# Uma vez por dia, compara a versão mais recente do changelog público da API do DeepSeek com
-# avaliacao/modelo_producao.txt e abre uma issue quando elas diferem ou quando a página não traz
+# Uma vez por dia, compara as versões do Flash nas entradas do changelog público da API do DeepSeek
+# com avaliacao/modelo_producao.txt e abre uma issue quando aparece uma versão mais nova que a
+# registrada (regra em scripts/changelog_deepseek.py) ou quando a página não traz
 # nenhuma versão reconhecível. Se a página não abrir, o workflow falha, e o GitHub avisa por e-mail.
 # Não usa a chave do LLM nem envia perguntas: o único segredo é o GITHUB_TOKEN, para abrir a issue.
 # O agendamento só roda na branch padrão (develop). O GitHub desliga agendamentos depois de 60 dias

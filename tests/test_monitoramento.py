@@ -146,6 +146,12 @@ def test_segunda_comparacao_do_mesmo_dia_entra_na_serie(tmp_path):
     assert len(obtidos) == 6
 
 
+def test_resultado_vazio_nao_derruba_a_serie(tmp_path):
+    (tmp_path / "2026-12-10-desenvolvimento").mkdir()
+    (tmp_path / "2026-12-10-desenvolvimento" / "resultado.yaml").write_text("", encoding="utf-8")
+    assert serie_qualidade.coletar(tmp_path) == []
+
+
 def test_latencia_sem_medicao_na_tela_e_outra_serie(tmp_path):
     base = {"data": "2026-12-11T10:00:00-03:00", "p95_s": 3.0, "ensaio": False, "interrompida": None}
     casos = {

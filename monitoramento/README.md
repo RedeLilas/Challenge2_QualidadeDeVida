@@ -48,7 +48,7 @@ uv run python -m scripts.serie_qualidade --conferir   # falha se faltar gravar a
 
 ## Aviso de mudança do DeepSeek
 
-O workflow `changelog-deepseek.yml` lê https://api-docs.deepseek.com/updates uma vez por dia e compara a primeira versão `DeepSeek-V<n>-Flash-<4 dígitos>` da página com `avaliacao/modelo_producao.txt`. Ele abre uma issue quando a versão muda ou quando a página não traz nenhuma versão reconhecível, e falha quando a página não abre. Uma issue aberta com o mesmo título não é repetida. Não usa a chave do LLM: o único segredo é o `GITHUB_TOKEN`.
+O workflow `changelog-deepseek.yml` lê https://api-docs.deepseek.com/updates uma vez por dia e compara as versões `DeepSeek-V<n>-Flash-<4 dígitos>` das entradas "Date: ..." com `avaliacao/modelo_producao.txt`. A entrada mais antiga que cita a versão registrada é a que a introduziu: uma versão citada só nas entradas mais novas é mudança, e as citadas nela ou antes dela são anteriores (o índice lateral e o rodapé, depois do artigo, não contam). Ele abre uma issue quando a versão muda ou quando a página não traz nenhuma versão reconhecível, e falha quando a página não abre. Uma issue aberta com o mesmo título não é repetida. Não usa a chave do LLM: o único segredo é o `GITHUB_TOKEN`.
 
 Para rodar à mão: **Actions → Changelog do DeepSeek → Run workflow** (na `develop`). Localmente:
 

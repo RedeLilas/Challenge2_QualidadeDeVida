@@ -2,8 +2,8 @@
 # https://api-docs.deepseek.com/updates
 #
 # O nome `deepseek-flash` não fixa uma versão. O workflow `.github/workflows/changelog-deepseek.yml`
-# compara a linha abaixo com a versão mais recente do changelog, uma vez por dia, e abre uma issue
-# quando elas diferem ou quando a página não traz nenhuma versão reconhecível
+# compara a linha abaixo com as entradas do changelog, uma vez por dia, e abre uma issue quando
+# aparece uma versão mais nova que ela ou quando a página não traz nenhuma versão reconhecível
 # (s7-validacao-final, decisão 8).
 #
 # Troque a linha só num PR, depois de rodar o conjunto de desenvolvimento com a versão nova.

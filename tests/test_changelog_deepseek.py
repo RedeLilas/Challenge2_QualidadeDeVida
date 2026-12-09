@@ -169,6 +169,30 @@ def test_troca_escondida_por_uma_entrada_mais_nova_sobre_outro_assunto_abre_issu
     assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.2-Flash-1209")
 
 
+def test_indice_lateral_depois_do_artigo_nao_conta():
+    # Como na página real em 09/12 (Docusaurus): o índice lateral vem depois do </article> e repete
+    # os títulos <h3>, inclusive o da versão registrada. Ele não pode ser lido como parte da entrada
+    # mais antiga, senão a registrada parece introduzida ali e uma versão anterior vira "mudança".
+    artigo = """<main><article><h1>Change Log</h1>
+<h2>Date: 2026-11-13</h2><p>Melhorias no JSON Output.</p>
+<h2>Date: 2026-10-17</h2><h3>DeepSeek-V4.1-Flash-1017</h3><p>O deepseek-flash passa a ser o DeepSeek-V4.1-Flash-1017.</p>
+<h2>Date: 2026-07-31</h2><p>Lançado o DeepSeek-V4-Flash-0731.</p>
+<h2>Date: 2024-05-17</h2><p>deepseek-chat</p></article>"""
+    indice = "<div class='table-of-contents'><ul><li>Date: 2026-10-17<ul><li>{}</li></ul></li></ul></div></main>"
+    assert cl.comparar(REGISTRADA, artigo + indice.format(REGISTRADA)).situacao == "igual"
+    # Uma versão nova que só aparece no índice também não conta.
+    assert cl.comparar(REGISTRADA, artigo + indice.format("DeepSeek-V4.2-Flash-1209")).situacao == "igual"
+
+
+def test_versao_anterior_citada_so_na_entrada_que_introduziu_a_registrada_nao_abre_issue():
+    # Terceira revisão do PR #253: a V4-Flash-0731 não tem entrada própria na página. Sem esta regra,
+    # a issue "mudou para V4-Flash-0731" voltaria todo dia, sem nada que a equipe pudesse corrigir.
+    html = ("<h2>Date: 2026-11-13</h2><p>Melhorias no JSON Output.</p>"
+            "<h2>Date: 2026-10-17</h2><p>deepseek-flash passa de DeepSeek-V4-Flash-0731 para "
+            "DeepSeek-V4.1-Flash-1017.</p>")
+    assert cl.comparar(REGISTRADA, html).situacao == "igual"
+
+
 def test_versao_fora_das_entradas_nao_decide():
     # Uma versão no texto antes do primeiro "Date:" (por exemplo, um aviso no topo) não conta.
     html = "<p>Veja o DeepSeek-V9-Flash-0101.</p><h2>Date: 2026-10-17</h2><p>DeepSeek-V4.1-Flash-1017</p>"
@@ -194,7 +218,8 @@ def test_sufixo_com_mais_de_quatro_digitos_nao_e_versao():
     assert cl.extrair_versao("<p>DeepSeek-V4.1-Flash-10172026</p>") is None
 
 
-def test_a_primeira_ocorrencia_e_a_versao_atual():
+def test_extrair_versao_devolve_a_primeira_versao_do_texto():
+    # Só a extração: quem decide se o modelo mudou é comparar(), pelo histórico das entradas.
     assert cl.extrair_versao(PAGINA_NOVA) == "DeepSeek-V4.2-Flash-1209"
     assert cl.extrair_versao(PAGINA_IGUAL) == REGISTRADA
 

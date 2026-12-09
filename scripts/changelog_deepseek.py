@@ -8,16 +8,16 @@ Regra de extração (revisão do PR #249 e do PR #253):
 - uma versão é `DeepSeek-V[0-9]+(\\.[0-9]+)*-Flash-[0-9]{4}`, sem outro dígito logo depois;
 - o texto é lido sem <script> e <style>, com uma quebra entre blocos (parágrafo, célula, título) e
   sem separador dentro de um bloco, para uma versão partida por <code> ou <strong> voltar inteira;
-- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. A entrada mais
-  antiga que cita a versão registrada é a que a introduziu. Uma versão citada numa entrada anterior a
-  essa é anterior à registrada e não conta (por exemplo, a V4.1 em "passa de V4.1-Flash-1017 para
+- as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. A leitura para
+  no fim do <article>: o índice lateral e o rodapé da página repetem os títulos e não contam;
+- a entrada mais antiga que cita a versão registrada é a que a introduziu. Uma versão citada nela ou
+  antes dela é anterior e não conta (por exemplo, a V4.1 em "passa de V4.1-Flash-1017 para
   V4.2-Flash-1209" depois de a equipe registrar a V4.2, ou uma nota sobre o desligamento de uma versão
-  antiga). Uma versão que só aparece da introdução para cima é mudança, mesmo que a entrada cite também
-  a registrada e mesmo que entradas mais novas sobre outro assunto venham antes. A ordem não depende
-  dos 4 dígitos do fim, que são mês e dia e não ordenam entre anos. Se a registrada não aparece na
-  página, vale a primeira entrada que cita o Flash. Limites: uma volta para uma versão anterior não é
-  detectada, e, se a página perder a entrada que introduziu a versão anterior, ela volta a contar
-  como mudança (alarme a mais, nunca a menos);
+  antiga). Uma versão que só aparece nas entradas mais novas é mudança, mesmo que entradas sobre outro
+  assunto venham antes dela. A ordem não usa os 4 dígitos do fim, que são mês e dia e não ordenam
+  entre anos. Se a registrada não aparece na página, vale a primeira entrada que cita o Flash;
+- limites: uma volta para uma versão anterior não é detectada, e uma versão nova citada só na entrada
+  que introduziu a registrada (página sem o histórico dela) também não;
 - se a página não abre, o script termina com erro (o workflow falha e o GitHub avisa);
 - se a página abre sem nenhuma entrada "Date:" ou sem versão em nenhuma entrada, o caso é "ilegível" e também
   pede uma issue. Ele nunca é tratado como "versão igual", para a verificação não ficar em silêncio
@@ -70,15 +70,22 @@ class Resultado:
 
 
 class _Texto(HTMLParser):
-    """Lê o texto visível, sem <script> e <style>, separado nas seções de cada <h2>."""
+    """Lê o texto visível, sem <script> e <style>, separado nas seções de cada <h2>.
+
+    Para no fim do <article>: o que vem depois (índice lateral, rodapé) repete títulos das entradas e
+    seria lido como parte da entrada mais antiga. Uma página sem <article> é lida inteira.
+    """
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.secoes: list[dict] = [{"titulo": "", "partes": []}]  # a primeira é o que vem antes do 1º <h2>
         self._ignorar = 0
         self._no_h2 = False
+        self._fim_do_artigo = False
 
     def handle_starttag(self, tag: str, attrs) -> None:
+        if self._fim_do_artigo:
+            return
         if tag in ("script", "style"):
             self._ignorar += 1
         elif tag == "h2":
@@ -88,6 +95,11 @@ class _Texto(HTMLParser):
             self.secoes[-1]["partes"].append("\n")
 
     def handle_endtag(self, tag: str) -> None:
+        if self._fim_do_artigo:
+            return
+        if tag == "article":
+            self._fim_do_artigo = True
+            return
         if tag in ("script", "style") and self._ignorar:
             self._ignorar -= 1
         elif tag == "h2":
@@ -96,7 +108,7 @@ class _Texto(HTMLParser):
             self.secoes[-1]["partes"].append("\n")
 
     def handle_data(self, data: str) -> None:
-        if self._ignorar:
+        if self._ignorar or self._fim_do_artigo:
             return
         self.secoes[-1]["partes"].append(data)
         if self._no_h2:
@@ -124,7 +136,8 @@ def versoes(texto: str) -> list[str]:
 
 
 def extrair_versao(html: str) -> str | None:
-    """Primeira versão do Flash no texto da página, ou None se não houver nenhuma."""
+    """Primeira versão do Flash no texto da página, ou None. Usada nos testes da extração; não decide
+    se o modelo mudou (isso é do comparar, pelo histórico das entradas)."""
     encontradas = versoes(texto_da_pagina(html))
     return encontradas[0] if encontradas else None
 
@@ -148,11 +161,11 @@ def comparar(registrada: str, html: str) -> Resultado:
     if not com_a_registrada:
         # A registrada não aparece na página: vale a primeira entrada que cita o Flash.
         return Resultado(DIFERENTE, registrada, next(vs for vs in citadas if vs)[0])
-    # A entrada mais antiga que cita a registrada é a que a introduziu. Uma versão citada antes dela
-    # é anterior à registrada; uma versão que só aparece dali para cima é nova.
+    # A entrada mais antiga que cita a registrada é a que a introduziu. Uma versão citada nela ou antes
+    # dela é anterior à registrada; uma versão que só aparece nas entradas mais novas é mudança.
     estreia = max(com_a_registrada)
-    anteriores = {v for vs in citadas[estreia + 1:] for v in vs}
-    for vs in citadas[: estreia + 1]:
+    anteriores = {v for vs in citadas[estreia:] for v in vs}
+    for vs in citadas[:estreia]:
         novas = [v for v in vs if v != registrada and v not in anteriores]
         if novas:
             return Resultado(DIFERENTE, registrada, novas[0])
