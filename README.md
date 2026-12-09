@@ -59,7 +59,7 @@ curl localhost:8000/saude            # {"status":"ok"}
 
 A plataforma é o Azure App Service Linux, plano B3, na região brazilsouth, pago pelo crédito do Azure for Students do Túlio (decisão e medições em `openspec/changes/archive/2026-11-27-s5-deploy/design.md`). Só quem tem acesso a essa assinatura consegue rodar os comandos abaixo.
 
-**Situação em 03/12:** o site está no ar em https://rede-lilas.azurewebsites.net, com a imagem `f0118de`, a versão final da S6. Ele foi recriado em 30/11 para as medições da S6 e a apresentação. Ele ficou apagado de 27/11 a 30/11 para poupar crédito. A ideia é apagar de novo depois da S7 (11/12), conforme a seção [Apagar o site](#apagar-o-site-para-não-gastar-crédito). Enquanto o plano existir, o B3 custa ~US$ 1,60 por dia, e o registro de imagens `redelilas.azurecr.io` (Basic) custa ~US$ 5 por mês.
+**Situação em 09/12:** o site está no ar em https://rede-lilas.azurewebsites.net, com a imagem `ee92580` (publicada em 07/12). No mesmo plano está o Grafana do monitoramento, em https://rede-lilas-grafana.azurewebsites.net, com login. O teste de saúde, os alertas e o orçamento também estão ativos (veja [Monitoramento](#monitoramento)). O site foi recriado em 30/11 para as medições da S6 e a apresentação. Ele ficou apagado de 27/11 a 30/11 para poupar crédito. A ideia é apagar de novo depois da S7 (11/12), conforme a seção [Apagar o site](#apagar-o-site-para-não-gastar-crédito). Enquanto o plano existir, o B3 custa ~US$ 1,60 por dia, e o registro de imagens `redelilas.azurecr.io` (Basic) custa ~US$ 5 por mês.
 
 **Regras que valem sempre:**
 
