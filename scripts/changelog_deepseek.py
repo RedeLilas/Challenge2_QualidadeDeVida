@@ -9,10 +9,13 @@ Regra de extração (revisão do PR #249 e do PR #253):
 - o texto é lido sem <script> e <style>, com uma quebra entre blocos (parágrafo, célula, título) e
   sem separador dentro de um bloco, para uma versão partida por <code> ou <strong> voltar inteira;
 - as entradas do changelog são os títulos "Date: ...", e a mais recente vem primeiro. Vale a primeira
-  entrada que cita alguma versão do Flash: se ela traz alguma versão diferente da registrada, o modelo
-  mudou, mesmo que cite também a registrada (por exemplo, "passa de V4.1-Flash-1017 para
-  V4.2-Flash-1209"). As entradas mais novas que não falam do Flash são puladas, para uma troca não
-  ficar escondida por uma entrada sobre outro assunto que saiu depois dela;
+  entrada que cita alguma versão do Flash. Se ela não cita a registrada, qualquer versão citada é
+  mudança. Se cita a registrada junto com outra (por exemplo, "passa de V4.1-Flash-1017 para
+  V4.2-Flash-1209"), só é mudança quando a outra é mais nova (pelo número depois do V e, no empate,
+  pelos 4 dígitos do fim). Assim, depois de a equipe registrar a V4.2, a mesma entrada não vira
+  "mudou para V4.1". Uma volta para uma versão mais antiga anunciada junto com a registrada não é
+  detectada (caso raro, registrado como limite). As entradas mais novas que não falam do Flash são
+  puladas, para uma troca não ficar escondida por uma entrada sobre outro assunto que saiu depois dela;
 - se a página não abre, o script termina com erro (o workflow falha e o GitHub avisa);
 - se a página abre sem nenhuma entrada "Date:" ou sem versão em nenhuma entrada, o caso é "ilegível" e também
   pede uma issue. Ele nunca é tratado como "versão igual", para a verificação não ficar em silêncio
@@ -135,15 +138,25 @@ def ler_registrada(caminho: Path = ARQUIVO_REGISTRADA) -> str:
     raise ValueError(f"{caminho}: nenhuma versão registrada")
 
 
+def _ordem(versao: str) -> tuple[tuple[int, ...], int]:
+    """Chave para ordenar versões: o número depois do V e, no empate, os 4 dígitos do fim."""
+    numero, sufixo = re.fullmatch(r"DeepSeek-V([0-9.]+)-Flash-([0-9]{4})", versao).groups()
+    return tuple(int(n) for n in numero.split(".")), int(sufixo)
+
+
 def comparar(registrada: str, html: str) -> Resultado:
     # A primeira entrada (a mais recente) que cita alguma versão do Flash decide.
     for texto in entradas(html):
         citadas = versoes(texto)
         if not citadas:
             continue
-        novas = [v for v in citadas if v != registrada]
-        if novas:
-            return Resultado(DIFERENTE, registrada, novas[0])
+        outras = [v for v in citadas if v != registrada]
+        if registrada in citadas:
+            # A entrada fala de uma troca que envolve a registrada: só é mudança se a outra versão
+            # for mais nova. Senão, a troca já foi registrada (a outra é a versão anterior).
+            outras = [v for v in outras if _ordem(v) > _ordem(registrada)]
+        if outras:
+            return Resultado(DIFERENTE, registrada, max(outras, key=_ordem))
         return Resultado(IGUAL, registrada, registrada)
     return Resultado(ILEGIVEL, registrada, None)
 
@@ -176,7 +189,7 @@ def corpo_da_issue(resultado: Resultado, url: str, hoje: date) -> str | None:
             "",
             "1. Confira na página a data e o que a entrada nova diz.",
             "2. Rode o conjunto de desenvolvimento com a versão nova:",
-            f"   `uv run python -m scripts.rodada rodar desenvolvimento --changelog \"{resultado.na_pagina} (<data da entrada>)\"`",
+            f"   `uv run --env-file .env python -m scripts.rodada rodar desenvolvimento --changelog \"{resultado.na_pagina} (<data da entrada>)\"`",
             "3. Compare com a última rodada de desenvolvimento em `avaliacao/rodadas/`.",
             "4. Num PR, atualize `avaliacao/modelo_producao.txt` com a versão nova e registre a comparação.",
             "",
@@ -195,7 +208,7 @@ def corpo_da_issue(resultado: Resultado, url: str, hoje: date) -> str | None:
         "",
         "1. Abra a página e veja qual é a versão mais recente do modelo.",
         "2. Se a versão mudou, siga o mesmo caminho de uma versão nova: rode o conjunto de",
-        "   desenvolvimento (`uv run python -m scripts.rodada rodar desenvolvimento --changelog ...`)",
+        "   desenvolvimento (`uv run --env-file .env python -m scripts.rodada rodar desenvolvimento --changelog ...`)",
         "   e compare com a última rodada.",
         "3. Se só o formato mudou, ajuste `PADRAO_VERSAO` ou `TITULO_DE_ENTRADA` em",
         "   `scripts/changelog_deepseek.py` e o teste dele.",

@@ -62,7 +62,8 @@ def test_versao_diferente_abre_issue_com_as_duas_versoes(monkeypatch, tmp_path):
     corpo = issue.read_text(encoding="utf-8")
     assert f"`{REGISTRADA}`" in corpo
     assert "`DeepSeek-V4.2-Flash-1209`" in corpo
-    assert "scripts.rodada rodar desenvolvimento" in corpo  # a instrução de medir de novo
+    # A instrução de medir de novo, com a chave do .env (sem ela, o comando copiado da issue falha)
+    assert "uv run --env-file .env python -m scripts.rodada rodar desenvolvimento" in corpo
 
 
 def test_pagina_sem_versao_abre_issue_dizendo_que_nao_leu(monkeypatch, tmp_path):
@@ -106,6 +107,29 @@ def test_entrada_nova_que_cita_a_registrada_antes_da_nova_abre_issue(monkeypatch
     assert saidas["situacao"] == "diferente"
     assert "DeepSeek-V4.2-Flash-1209" in saidas["titulo"]
     assert issue.exists()
+
+
+TROCA_DE_41_PARA_42 = (
+    "<h2>Date: 2026-12-09</h2><p>O deepseek-flash passa de DeepSeek-V4.1-Flash-1017 para "
+    "DeepSeek-V4.2-Flash-1209.</p><h2>Date: 2026-10-17</h2><p>Lançado DeepSeek-V4.1-Flash-1017.</p>"
+)
+TROCA_COM_A_NOVA_ANTES = (
+    "<h2>Date: 2026-12-09</h2><p>O DeepSeek-V4.2-Flash-1209 substitui o DeepSeek-V4.1-Flash-1017.</p>"
+)
+
+
+@pytest.mark.parametrize("html", [TROCA_DE_41_PARA_42, TROCA_COM_A_NOVA_ANTES])
+def test_depois_de_registrar_a_versao_nova_a_mesma_entrada_nao_abre_issue(html):
+    # Revisão do PR #253: a equipe troca modelo_producao.txt para a versão nova, como a issue pede.
+    # A entrada que anunciou a troca também cita a versão antiga, e ela não pode virar "mudou de
+    # V4.2 para V4.1" todo dia.
+    resultado = cl.comparar("DeepSeek-V4.2-Flash-1209", html)
+    assert (resultado.situacao, resultado.na_pagina) == ("igual", "DeepSeek-V4.2-Flash-1209")
+
+
+def test_troca_com_a_versao_nova_citada_antes_da_antiga_abre_issue_com_a_nova():
+    resultado = cl.comparar(REGISTRADA, TROCA_COM_A_NOVA_ANTES)
+    assert (resultado.situacao, resultado.na_pagina) == ("diferente", "DeepSeek-V4.2-Flash-1209")
 
 
 def test_entrada_mais_recente_sem_o_flash_e_pulada():

@@ -144,9 +144,11 @@ else
   # Teste: cada endereço do grupo recebe um e-mail de teste
   az monitor action-group test-notifications create --action-group rede-lilas-equipe -g $RG \
     --alert-type metricstaticthreshold "${TESTE[@]}"
+  AG_ID=$(az monitor action-group show -g $RG -n rede-lilas-equipe --query id -o tsv)
 fi
-AG_ID=$(az monitor action-group show -g $RG -n rede-lilas-equipe --query id -o tsv)
 ```
+
+Só siga para o passo 4 com o `AG_ID` preenchido (`echo "$AG_ID"`). Vazio, os alertas seriam criados sem ninguém para avisar.
 
 ### 4. As três regras de alerta
 
