@@ -150,6 +150,13 @@ fi
 
 Só siga para o passo 4 com o `AG_ID` preenchido (`echo "$AG_ID"`). Vazio, os alertas seriam criados sem ninguém para avisar.
 
+Na Azure for Students, o `test-notifications create` falha com "Free subscription not supported". O grupo é criado mesmo assim. No lugar do teste, cada endereço recebe um e-mail de verificação com um código que vale **30 minutos**, e sem a verificação o endereço não recebe os alertas. Se o código vencer, remova e inclua o endereço de novo, para chegar um código novo:
+
+```bash
+az monitor action-group update -g $RG -n rede-lilas-equipe --remove-action pessoa1
+az monitor action-group update -g $RG -n rede-lilas-equipe --add-action email pessoa1 "<e-mail>"
+```
+
 ### 4. As três regras de alerta
 
 Limites da decisão 8. No alerta de tempo, use o limite e a janela escolhidos no passo 2.
@@ -177,16 +184,17 @@ A métrica `HealthCheckStatus` só existe em intervalos de 5 minutos, por isso o
 
 ### 5. Orçamento com alerta (Cost Management)
 
-Pelo portal, em **Gerenciamento de Custos → Orçamentos → Adicionar**, no escopo da assinatura:
+Pelo portal, em **Assinaturas → Azure for Students → Gerenciamento de Custos → Orçamentos → Adicionar**. Esse caminho já fixa o escopo da assinatura. O seletor de escopo da página de Orçamentos mostra primeiro a conta de cobrança e o grupo de gerenciamento raiz, que não servem.
 
-- Nome `rede-lilas-dezembro`, mensal, valor **US$ 30**. Até 11/12, o B3 (~US$ 1,60 por dia) e o ACR Basic (~US$ 5 por mês) dão cerca de US$ 23. Passar de US$ 24 (80%) quer dizer que o plano continua ligado depois da S7.
-- Alertas: 80% e 100% do custo real, e 100% do previsto, para o grupo de ações `rede-lilas-equipe`.
+- Nome `rede-lilas-dezembro`, mensal, valor **R$ 270**. A assinatura está em reais. Em dezembro, o B3 e o ACR custaram cerca de R$ 12 por dia: R$ 107 até 09/12 e uns R$ 215 até 18/12. O valor cobre a apresentação no dia 11 e também um adiamento para 18/12. O alerta de 80% chega por volta de 18/12, e o de 100% por volta de 22/12, com o plano ainda ligado: é o lembrete de apagar (passo 10).
+- Alertas: só 80% e 100% do **custo real**, para o grupo de ações `rede-lilas-equipe` e o e-mail de quem cuida da assinatura. **Sem alerta de previsão:** a previsão supõe o plano ligado até o fim do mês (R$ 317 em 09/12) e dispararia na hora.
+- O gasto do orçamento é atualizado com até um dia de atraso, então logo depois de criado ele mostra R$ 0.
 
 Se a Azure for Students não deixar criar o orçamento ou o alerta, registre no design. Nesse caso, o custo fica só no relatório.
 
 ### 6. Imagem do Grafana
 
-Monte e envie como a imagem da aplicação, com a tag do commit da `develop`:
+Monte e envie como a imagem da aplicação, com a tag do commit da `develop`. No Windows, confira antes que `git ls-files --eol monitoramento/grafana/` mostra `w/lf` em todos os arquivos (o `.gitattributes` força LF). Um `iniciar.sh` com CRLF faz o container sair na hora, com "exec /iniciar.sh: no such file or directory". Um checkout anterior a essa regra pode continuar com `w/crlf`. Nesse caso, apague os arquivos da pasta e restaure-os com `git checkout -- monitoramento/grafana`.
 
 ```bash
 TAG=$(git rev-parse --short HEAD)
@@ -209,7 +217,7 @@ az role assignment create --assignee "$GRAFANA_PRINCIPAL" --role "Monitoring Rea
 az webapp config set -g $RG -n $GRAFANA --generic-configurations '{"acrUseManagedIdentityCreds": true}'
 ```
 
-⏸ Espere o site do Grafana tentar subir. Ele ainda vai parar, porque falta a senha: o log mostra "GF_SECURITY_ADMIN_PASSWORD não definida".
+⏸ Espere o site do Grafana tentar subir. O container só tenta subir depois da primeira requisição à URL. Ele ainda vai parar, porque falta a senha. O log da plataforma (`..._docker.log`) mostra "Container exited with exit code 1", e a mensagem "GF_SECURITY_ADMIN_PASSWORD não definida" sai na saída do container. Se aparecer "exit code 255" em menos de 1 s, é o `iniciar.sh` com CRLF (passo 6).
 
 ```bash
 # Configurações. A senha é digitada na hora e não aparece no terminal.
