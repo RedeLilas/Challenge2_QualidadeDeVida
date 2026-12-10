@@ -84,6 +84,33 @@ A saída rápida não passa a apagar a área de transferência. `writeText` é a
 - [Sem internet, "Ver no mapa" não abre] → "Copiar endereço" funciona offline, e o resto da tela não muda.
 - [A mudança entra depois da primeira rodada do SUS] → As duas rodadas usam a mesma tela, exceto os botões. O relatório diz em qual rodada os botões já existiam.
 
+## Conferência no celular (10/12, tarefa 2.2, #236)
+
+Feita na URL publicada, depois da versão final (#230), em dois aparelhos:
+
+- iPhone 11, iOS 27.2.1, Safari;
+- Moto G75, Android 16, Chrome.
+
+Nos dois aparelhos, "Ver no mapa" abriu o Maps, e "Copiar endereço" colou o texto certo.
+
+**7 dos 11 endereços caíram no lugar certo.** A tarefa pedia 10. O CEPAV Girassol, que a tarefa exigia, ficou de fora da primeira lista e foi conferido depois, nos mesmos aparelhos.
+
+| Serviço | Resultado |
+| :--- | :--- |
+| CRAS Taguatinga | Lugar certo |
+| CEPAV Azaleia | Lugar certo |
+| DEAM I | Lugar certo |
+| CRAS Samambaia Expansão | Lugar certo |
+| CRAS Samambaia Sul | Lugar certo |
+| CEPAV Girassol | Lugar certo: o pino fica no Hospital da Região Leste (HRL), onde o CEPAV funciona. O texto copiado também está certo |
+| CEAM 102 Sul | Lugar certo: o pino fica na Estação do Metrô 102 Sul, onde o CEAM funciona. O Maps mostra a estação, não o CEAM, porque a busca não leva o nome da unidade (decisão 2) |
+| CRAS Paranoá | Sem pino: o Maps só aproxima o mapa do Paranoá |
+| CRAS Fercal | Sem pino: o Maps só aproxima o mapa da região |
+| CRAS Guará | Sem pino: o Maps só aproxima o mapa do Guará |
+| CRAS Estrutural | Lugar errado: o Maps aproxima o mapa do Gama, outra RA. O endereço ("Quadra 05 A/E 02 – Setor Oeste – Estrutural") tem "Setor Oeste", que também é nome de setor do Gama |
+
+Os endereços que falharam são os mesmos que a SEDES publica, então o problema está nos dados da fonte, e não na montagem da busca. A equipe decidiu tratar as quatro falhas como limitação e não corrigir a base nesta mudança (Non-Goals). O CRAS Estrutural é o caso mais grave, porque leva a usuária a outra RA sem nenhum sinal de erro. O cartão já diz "Confirme por telefone antes de ir", e o "Copiar endereço" continua funcionando.
+
 ## Migration Plan
 
 Não há migração de dados. Um PR para a `develop` com a nova `VERSAO` do `web/sw.js` e publicação no Azure junto com a versão final (tarefa 4.4 da `s7-validacao-final`). Para reverter: `git revert` e nova publicação.
