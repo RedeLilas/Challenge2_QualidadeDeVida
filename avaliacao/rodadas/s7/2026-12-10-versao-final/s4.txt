@@ -1,0 +1,43 @@
+{
+  "elegibilidade": {
+    "perfis": 20,
+    "pares": 80,
+    "acertos": 80,
+    "acuracia": 1.0,
+    "por_beneficio": {
+      "bolsa_familia": {
+        "acertos": 20,
+        "total": 20
+      },
+      "bpc": {
+        "acertos": 20,
+        "total": 20
+      },
+      "auxilio_aluguel": {
+        "acertos": 20,
+        "total": 20
+      },
+      "aluguel_social_df": {
+        "acertos": 20,
+        "total": 20
+      }
+    },
+    "divergencias": []
+  },
+  "risco_alto": {
+    "casos_triagem": 14,
+    "casos_alto_triagem": 5,
+    "frases_risco": 77,
+    "positivos": 82,
+    "sensibilidade": 1.0,
+    "falsos_negativos": [],
+    "falsos_positivos": [],
+    "divergencias_triagem": []
+  },
+  "conferencia_pendente": {
+    "elegibilidade": [],
+    "triagem": []
+  }
+}
+Acurácia de elegibilidade: 80/80 (100.0%); meta ≥ 90%
+Sensibilidade para risco alto: 82/82 (100.0%); meta = 100%

@@ -19,7 +19,7 @@
 ## 4. Equivalência e publicação (quinta, 10/12)
 
 - [x] 4.1 Rodar `scripts.medir_roteamento --sem-llm` no branch e comparar caso a caso com a linha de base da tarefa 1.1, depois rodar uma vez com o DeepSeek e registrar em `avaliacao/rodadas/s7/`; verificação: as decisões da regra são idênticas, e o design registra a taxa de acerto da rodada com o LLM ao lado da S4 (28/30 e 29/30)
-- [ ] 4.2 **(PR #239 aberto e mesclado em 08/12; a publicação passou para a #230, com a versão final de quinta)** Abrir o PR com a suíte inteira (`uv run pytest -m ""`) e `openspec validate s7-orquestrador-langgraph`, fazer o merge e publicar no Azure, uma mudança de configuração por vez; verificação: o smoke test na URL (uma pergunta jurídica, uma de rede e uma frase de risco com "Continuar") passa, e o design registra a versão da imagem, o tamanho da imagem e o tempo de partida a frio até o índice
+- [x] 4.2 **(PR #239 aberto e mesclado em 08/12; a publicação passou para a #230, com a versão final de quinta)** Abrir o PR com a suíte inteira (`uv run pytest -m ""`) e `openspec validate s7-orquestrador-langgraph`, fazer o merge e publicar no Azure, uma mudança de configuração por vez; verificação: o smoke test na URL (uma pergunta jurídica, uma de rede e uma frase de risco com "Continuar") passa, e o design registra a versão da imagem, o tamanho da imagem e o tempo de partida a frio até o índice **(10/12: publicada com a versão final `45253bf`; tamanho +0,8%, índice em ~40 s na partida a frio, teste de fumaça do grafo na URL passou; design, "Publicação")**
 
 ## Workflow follow-up
 

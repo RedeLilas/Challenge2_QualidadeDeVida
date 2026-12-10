@@ -1,0 +1,441 @@
+{
+  "data": "2026-12-10T14:20:45-03:00",
+  "url": "https://rede-lilas.azurewebsites.net",
+  "versao_imagem": "45253bf",
+  "modelo": "deepseek-flash",
+  "ensaio": false,
+  "interrompida": null,
+  "conjunto": {
+    "arquivo": "avaliacao/conjuntos/latencia.yaml",
+    "sha256": "38e29eba60beed77728b72bd55a2171fd0f4755818d81fff644d65d1f81c624f"
+  },
+  "metodo": "POST /orquestrar com o corpo da PWA, uma pergunta por vez, do envio até a resposta lida por inteiro (httpx, conexão reaproveitada); p95 pelo posto mais próximo, só com as respostas 200",
+  "numero_perguntas": 50,
+  "aquecimentos_descartados": {
+    "quantidade": 3,
+    "medicoes": [
+      {
+        "id": "aq-r-010",
+        "status": 200,
+        "segundos": 2.234,
+        "agente": "juridico",
+        "decidido_por": "regra"
+      },
+      {
+        "id": "aq-r-011",
+        "status": 200,
+        "segundos": 2.59,
+        "agente": "juridico",
+        "decidido_por": "regra"
+      },
+      {
+        "id": "aq-r-012",
+        "status": 200,
+        "segundos": 2.073,
+        "agente": "juridico",
+        "decidido_por": "regra"
+      }
+    ]
+  },
+  "mediana_s": 2.183,
+  "p95_s": 3.987,
+  "maximo_s": 4.51,
+  "meta_p95_s": 10.0,
+  "meta_atingida": true,
+  "falhas": [],
+  "por_agente": {
+    "beneficios": {
+      "quantidade": 28,
+      "mediana_s": 2.138,
+      "p95_s": 3.284,
+      "maximo_s": 3.987
+    },
+    "juridico": {
+      "quantidade": 14,
+      "mediana_s": 3.191,
+      "p95_s": 4.51,
+      "maximo_s": 4.51
+    },
+    "rede": {
+      "quantidade": 6,
+      "mediana_s": 0.038,
+      "p95_s": 1.055,
+      "maximo_s": 1.055
+    },
+    "triagem": {
+      "quantidade": 2,
+      "mediana_s": 0.556,
+      "p95_s": 1.072,
+      "maximo_s": 1.072
+    }
+  },
+  "por_decisao": {
+    "llm": 19,
+    "regra": 31
+  },
+  "perguntas": [
+    {
+      "id": "lat-001",
+      "status": 200,
+      "segundos": 1.908,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-002",
+      "status": 200,
+      "segundos": 3.188,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-003",
+      "status": 200,
+      "segundos": 0.037,
+      "agente": "rede",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-004",
+      "status": 200,
+      "segundos": 2.267,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-005",
+      "status": 200,
+      "segundos": 3.193,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-006",
+      "status": 200,
+      "segundos": 2.026,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-007",
+      "status": 200,
+      "segundos": 0.039,
+      "agente": "rede",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-008",
+      "status": 200,
+      "segundos": 1.944,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-009",
+      "status": 200,
+      "segundos": 2.622,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-010",
+      "status": 200,
+      "segundos": 0.037,
+      "agente": "rede",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-011",
+      "status": 200,
+      "segundos": 2.359,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-012",
+      "status": 200,
+      "segundos": 1.919,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-013",
+      "status": 200,
+      "segundos": 3.257,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-014",
+      "status": 200,
+      "segundos": 0.036,
+      "agente": "rede",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-015",
+      "status": 200,
+      "segundos": 2.246,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-016",
+      "status": 200,
+      "segundos": 3.616,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-017",
+      "status": 200,
+      "segundos": 2.164,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-018",
+      "status": 200,
+      "segundos": 0.041,
+      "agente": "rede",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-019",
+      "status": 200,
+      "segundos": 3.221,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-020",
+      "status": 200,
+      "segundos": 1.554,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-021",
+      "status": 200,
+      "segundos": 1.055,
+      "agente": "rede",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-022",
+      "status": 200,
+      "segundos": 2.203,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-023",
+      "status": 200,
+      "segundos": 0.046,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-024",
+      "status": 200,
+      "segundos": 2.009,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-025",
+      "status": 200,
+      "segundos": 1.675,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-026",
+      "status": 200,
+      "segundos": 0.04,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-027",
+      "status": 200,
+      "segundos": 1.878,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-028",
+      "status": 200,
+      "segundos": 3.975,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-029",
+      "status": 200,
+      "segundos": 2.112,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-030",
+      "status": 200,
+      "segundos": 0.037,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-031",
+      "status": 200,
+      "segundos": 2.394,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-032",
+      "status": 200,
+      "segundos": 2.264,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-033",
+      "status": 200,
+      "segundos": 0.04,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-034",
+      "status": 200,
+      "segundos": 2.403,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-035",
+      "status": 200,
+      "segundos": 2.888,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-036",
+      "status": 200,
+      "segundos": 3.06,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-037",
+      "status": 200,
+      "segundos": 0.937,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-038",
+      "status": 200,
+      "segundos": 2.328,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-039",
+      "status": 200,
+      "segundos": 4.148,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-040",
+      "status": 200,
+      "segundos": 2.42,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-041",
+      "status": 200,
+      "segundos": 1.011,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-042",
+      "status": 200,
+      "segundos": 4.51,
+      "agente": "juridico",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-043",
+      "status": 200,
+      "segundos": 3.987,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-044",
+      "status": 200,
+      "segundos": 0.041,
+      "agente": "triagem",
+      "decidido_por": "regra"
+    },
+    {
+      "id": "lat-045",
+      "status": 200,
+      "segundos": 2.932,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-046",
+      "status": 200,
+      "segundos": 2.899,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-047",
+      "status": 200,
+      "segundos": 3.284,
+      "agente": "beneficios",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-048",
+      "status": 200,
+      "segundos": 1.072,
+      "agente": "triagem",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-049",
+      "status": 200,
+      "segundos": 3.491,
+      "agente": "juridico",
+      "decidido_por": "llm"
+    },
+    {
+      "id": "lat-050",
+      "status": 200,
+      "segundos": 1.778,
+      "agente": "beneficios",
+      "decidido_por": "regra"
+    }
+  ],
+  "exibicao": {
+    "data": "2026-12-10T14:22:39-03:00",
+    "perguntas": 10,
+    "validas": 10,
+    "exibicao_mediana_s": 2.256,
+    "http_mediana_s": 1.893,
+    "diferenca_media_s": 0.628,
+    "diferenca_maxima_s": 1.245,
+    "limite_da_diferenca_s": 0.3,
+    "soma_ao_p95": true,
+    "p95_com_exibicao_s": 4.615,
+    "meta_atingida_com_exibicao": true
+  }
+}
