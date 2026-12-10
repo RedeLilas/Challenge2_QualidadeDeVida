@@ -9,7 +9,7 @@
 ## 2. Recuperação do RAG — desenvolvimento (terça, 08/12)
 
 - [x] 2.1 Escrever, sem o Claude, pelo menos 8 perguntas novas de desenvolvimento da categoria "crime", com artigo aceito, fonte e conferência por uma segunda pessoa, em `avaliacao/conjuntos/desenvolvimento_crime.yaml` (decisão 3); verificação: `scripts/validar_conjuntos.py crime` passa, cada pergunta tem `autor` e conferência, e o hash de `oficial.yaml` continua igual ao do congelamento
-- [ ] 2.2 Criar `scripts/medir_recuperacao.py` (recall@5 por categoria, sem LLM) e rodar a linha de base; verificação: o teste do script passa com um índice pequeno de exemplo, e o design registra o recall@5 atual por categoria
+- [x] 2.2 Criar `scripts/medir_recuperacao.py` (recall@5 por categoria, sem LLM) e rodar a linha de base; verificação: o teste do script passa com um índice pequeno de exemplo, e o design registra o recall@5 atual por categoria
 
 ## 3. Pendências da S6 (terça, 08/12)
 
@@ -18,7 +18,7 @@
 
 ## 4. Recuperação, correções e segunda rodada do SUS (quinta, 10/12)
 
-- [ ] 4.1 Implementar e medir as candidatas A, B e C da decisão 3 e manter a vencedora pelo critério do design; verificação: o design tem a tabela de recall@5 por categoria das quatro versões, as 10 perguntas fora do tema do desenvolvimento continuam recusadas, e a suíte padrão e a de risco/190 passam
+- [x] 4.1 Implementar e medir as candidatas A, B e C da decisão 3 e manter a vencedora pelo critério do design; verificação: o design tem a tabela de recall@5 por categoria das quatro versões, as 10 perguntas fora do tema do desenvolvimento continuam recusadas, e a suíte padrão e a de risco/190 passam
 - [ ] 4.2 Aplicar as decisões das tarefas 3.1 e 3.2 (a #214 com a pergunta de desenvolvimento do design, e o texto de fronteira da #215, se for o caso) e reproduzir o achado 5 no Safari; verificação: cada mudança tem teste, a pergunta da #214 não afirma que o art. 1º fala em identidade de gênero, e o resultado do achado 5 está no design
 - [ ] 4.3 Fazer a segunda rodada do SUS e corrigir as falhas de uso encontradas que não mexam no alerta de 190, na saída rápida ou na ausência de histórico; verificação: `calcular_sus.py` grava o `resultado.json` com pelo menos 5 respostas válidas ou o número real declarado, e cada correção tem PR com teste
 - [ ] 4.4 Publicar a versão final no Azure (com a `s7-orquestrador-langgraph`, se ela estiver pronta) e registrar a versão da imagem; verificação: o smoke test na URL passa (pergunta jurídica, frase de risco com "Continuar", benefícios e rede), e o design registra a imagem como a "versão final"

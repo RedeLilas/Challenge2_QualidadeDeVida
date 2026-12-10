@@ -6,7 +6,7 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 
 - **Rodadas da S3:** `scripts/rodada.py` (congelar, rodar desenvolvimento e oficial), `scripts/envios.py` e `scripts/conferir.py` (envios às cegas e conferência do retorno), rubricas em `avaliacao/rubricas/` e o congelamento em `avaliacao/conjuntos/oficial.congelamento.yaml`.
 - **Medições da S4 e da S6:** `scripts/medir_s4.py` (elegibilidade e risco alto em QuickJS), `scripts/medir_s6_elegibilidade.py` (elegibilidade passando pelo formulário), `scripts/medir_latencia.py` com `avaliacao/conjuntos/latencia.yaml` e `scripts/medir_exibicao.py`.
-- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11).
+- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11). Desde 10/12/2026, os trechos do Código Penal trazem o nome do crime na primeira linha (decisão 3).
 - **Conjunto de desenvolvimento:** 25 perguntas, só 4 delas de "crime". O conjunto oficial tem 30, e o diagnóstico da S3 aponta of-005, of-024, of-025, of-027 e of-028 sem o artigo aceito no top 5.
 - **Calendário:** terça 08, quinta 10 e sexta 11/12. A `s7-orquestrador-langgraph` publica até quinta à tarde ou é cortada.
 
@@ -68,6 +68,29 @@ Depois, `scripts/medir_recuperacao.py` (sem LLM) mede, no conjunto de desenvolvi
 **Critério:** vence a candidata com o maior recall@5 em "crime" que não piore o recall de nenhuma outra categoria. Em empate, vence a mais simples, na ordem A, B e C. O limite de 0,81 continua aplicado à similaridade do e5 do primeiro trecho, com o mesmo cálculo de hoje, e as 10 perguntas fora do tema do desenvolvimento precisam continuar recusadas. A medição e a escolha ficam registradas neste design.
 
 Alternativa descartada: reescrever a pergunta com o LLM antes da busca. Seria uma chamada a mais, com o mesmo texto indo de novo ao provedor, e um custo de latência no p95.
+
+**Medição (10/12/2026, `scripts/medir_recuperacao.py`, resultado em `avaliacao/rodadas/s7-recuperacao-2026-12-10-2/resultado.json`):** 23 perguntas do tema (15 de `desenvolvimento.yaml` e 8 de `desenvolvimento_crime.yaml`), busca só no eixo jurídico, sem LLM. Uma pergunta acerta quando algum trecho recuperado é de um artigo aceito no gabarito (a mesma lei e o mesmo artigo; o inciso e o parágrafo não contam). Cada busca é medida no top 5, que é o critério, e no top 8, que é o que a A mandaria ao LLM. A A é a busca atual no top 8: no top 5, ela é igual à atual.
+
+| Categoria | Atual, top 5 | B, top 5 | C, top 5 | A (atual, top 8) | B, top 8 | C, top 8 |
+|---|---|---|---|---|---|---|
+| crime | 10/12 | **11/12** | 11/12 | 11/12 | 12/12 | 11/12 |
+| violencia_e_protecao | 2/3 | 2/3 | 2/3 | 2/3 | 2/3 | 2/3 |
+| medidas_protetivas | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| policia_processo_defensoria | 2/2 | 2/2 | **1/2** | 2/2 | 2/2 | 2/2 |
+| auxilio_fonar_trabalho | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| guarda | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| **Total** | **20/23** | **21/23** | **20/23** | **21/23** | **22/23** | **21/23** |
+| Extras recusadas pelo limite | 3/10 | 3/10 | 3/10 | 3/10 | 3/10 | 3/10 |
+
+- **Linha de base:** sem acerto em dv-004 (violência e proteção), dv-012 (importunação sexual) e dc-004 (perseguição).
+- **B** acerta a dc-004: a rubrica "Perseguição" leva o art. 147-A ao top 5. **C** acerta a dv-012, mas perde a dv-009 (`policia_processo_defensoria`): o BM25 puxa incisos do art. 12 que repetem as palavras da pergunta e tira o art. 12-C do top 5. **A** acerta a dv-012 só porque o art. 215-A aparece entre a 6ª e a 8ª posição. A dv-004 fica sem acerto em todas.
+- Na C, o BM25 usa um radical grosseiro (as 5 primeiras letras: "ameaçou" e "ameaça" viram "ameac"), k1 = 1,5 e b = 0,75, e o RRF usa k = 60. Não houve ajuste desses valores no desenvolvimento.
+- A menor similaridade de uma pergunta do tema continua sendo 0,8261 (dv-002) em todas as versões, acima do limite de 0,81. A recusa pelo limite das extras não muda (3/10, as mesmas).
+- **Escolha (pelo recall@5, o critério):** a C piora `policia_processo_defensoria` e sai. A A, no top 5, é igual à atual. Vence a **B**. No top 8, a B também é a melhor (12/12 em "crime"), e a A não vence em nenhuma das duas leituras. A equipe mantém o top 5 (decisão de 10/12/2026): é o que o critério mede, sem tokens nem latência a mais. A soma de A e B (B no top 8) fica registrada, mas não entra: seria uma combinação fora do critério.
+- **Primeira medição, substituída:** a primeira rodada do dia (`avaliacao/rodadas/s7-recuperacao-2026-12-10/`) comparava a A no top 8 com a B e a C no top 5 e escolhia a A. A comparação não era igual (revisão do PR #258), e a escolha mudou para a B.
+- **Implementação:** as rubricas dos 13 artigos do Código Penal que ainda não tinham uma entraram em `dados/fontes/fontes.yaml`, ao lado das de 216-A, 216-B e 217-A, e `app.rag.ingestao` gerou de novo `dados/leis/decreto-lei-2848-1940.jsonl`. O nome do crime fica na primeira linha do texto do trecho, que vira vetor e também vai ao LLM e ao trecho mostrado com a citação. Os arts. 181 a 183 não têm rubrica própria. O arquivo de vetores do build muda sozinho, porque o resumo dos trechos muda. O `K` continua 5. O script reconstrói a linha de base tirando essas rubricas.
+- **Extras com o LLM:** as 7 extras acima do limite só são recusadas pela conferência de citação. Com o `deepseek-flash` (raciocínio desligado, como em produção), as 10 extras foram recusadas na atual e na B, no top 5 (mesmo `resultado.json`). Na URL publicada (`develop`, a atual), as 10 também foram recusadas no mesmo dia.
+- **Custo da B:** nenhum token a mais por pergunta, além do nome do crime nos trechos do Código Penal. Os vetores são gerados de novo no build, como em toda mudança de trechos.
 
 ### 4. Rodada oficial refeita
 
