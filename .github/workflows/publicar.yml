@@ -1,0 +1,126 @@
+# Publicação no Azure com aprovação (s7-validacao-final, decisão 10, tarefa 7.4; #248).
+# Só roda à mão (Actions > "Publicar no Azure" > Run workflow), na develop, a branch padrão.
+#
+# 1. imagem: monta a imagem no runner (a assinatura de estudante bloqueia o `az acr build`) e envia ao
+#    ACR com a tag do commit. Com a entrada `tag`, não monta nada: confere que a tag existe no registro
+#    e republica essa versão.
+# 2. publicar: espera a aprovação no environment `producao`. Sem aprovação, o job não roda e o site
+#    não muda. Aprovado, troca a imagem do site com o mesmo comando do README, espera a plataforma subir
+#    o container novo (log da plataforma) e roda o teste de fumaça na URL.
+#
+# Login no Azure por OIDC, sem senha guardada: o aplicativo `rede-lilas-github` do Entra ID confia
+# só nos tokens desta branch (job imagem) e do environment `producao` (job publicar). Os IDs ficam nas
+# variáveis do repositório AZURE_CLIENT_ID, AZURE_TENANT_ID e AZURE_SUBSCRIPTION_ID. Os papéis são
+# AcrPush no registro e Website Contributor no site, sem acesso ao resto da assinatura.
+# A chave do LLM continua só nas configurações do App Service: o workflow não a lê nem a muda.
+name: Publicar no Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag já no registro para republicar (vazio: monta a imagem do commit)"
+        required: false
+        default: ""
+      url:
+        description: "Endereço do teste de fumaça"
+        required: false
+        default: "https://rede-lilas.azurewebsites.net"
+
+permissions:
+  contents: read
+  id-token: write  # token OIDC para o login no Azure
+
+# Uma publicação por vez: duas trocas de imagem seguidas fazem a partida falhar (s5-deploy).
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+env:
+  REGISTRO: redelilas
+  REPOSITORIO: rede-lilas
+  GRUPO: rede-lilas
+  SITE: rede-lilas
+
+jobs:
+  imagem:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      imagem: ${{ steps.tag.outputs.imagem }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Escolher a tag
+        id: tag
+        env:
+          TAG_PEDIDA: ${{ inputs.tag }}
+        run: |
+          if [ -n "$TAG_PEDIDA" ]; then
+            printf '%s' "$TAG_PEDIDA" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "Tag inválida: $TAG_PEDIDA" >&2; exit 1; }
+            tag="$TAG_PEDIDA"
+          else
+            tag="$(git rev-parse --short HEAD)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "imagem=$REGISTRO.azurecr.io/$REPOSITORIO:$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Conferir a tag no registro
+        if: inputs.tag != ''
+        run: az acr repository show -n "$REGISTRO" --image "$REPOSITORIO:${{ steps.tag.outputs.tag }}" -o none
+
+      - name: Montar e enviar a imagem
+        if: inputs.tag == ''
+        env:
+          IMAGEM: ${{ steps.tag.outputs.imagem }}
+        run: |
+          docker build -t "$IMAGEM" .
+          az acr login --name "$REGISTRO"
+          docker push "$IMAGEM"
+
+  publicar:
+    needs: imagem
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: producao  # aprovação de quem está na regra do environment
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Com a mesma imagem já no ar, trocar a configuração não reinicia o container: aí o passo reinicia.
+      # Nos dois casos, o container antigo responde até o novo passar no teste de partida.
+      - name: Trocar a imagem do site
+        id: troca
+        env:
+          IMAGEM: ${{ needs.imagem.outputs.imagem }}
+        run: |
+          atual="$(az webapp show -g "$GRUPO" -n "$SITE" --query siteConfig.linuxFxVersion -o tsv)"
+          echo "Imagem no ar antes: $atual"
+          echo "desde=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          if [ "$atual" = "DOCKER|$IMAGEM" ]; then
+            az webapp restart -g "$GRUPO" -n "$SITE"
+          else
+            az webapp config container set -g "$GRUPO" -n "$SITE" --container-image-name "$IMAGEM" -o none
+          fi
+
+      - name: Esperar o container novo
+        run: >-
+          python3 -m scripts.esperar_publicacao --site "$SITE"
+          --imagem "${{ needs.imagem.outputs.imagem }}" --desde "${{ steps.troca.outputs.desde }}"
+
+      - name: Teste de fumaça
+        env:
+          URL: ${{ inputs.url }}
+        run: python3 -m scripts.fumaca --url "$URL"
