@@ -28,3 +28,6 @@ avaliacao/rodadas/*-ensaio/
 
 # Site estático montado para o GitHub Pages (gerado por scripts/montar_site.py)
 _site/
+
+# Vetores das execuções do DAG de retreino (monitoramento/airflow): ~2 MB cada, refeitos a cada execução.
+avaliacao/rodadas/s7-retreino-airflow/*/vetores.npz

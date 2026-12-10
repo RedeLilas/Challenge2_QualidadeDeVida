@@ -340,6 +340,34 @@ Alternativas consideradas:
 - **CD:** `.github/workflows/publicar.yml`, disparado só à mão (`workflow_dispatch`), na branch padrão, a `develop`. A `main` está parada desde a S2, e um gatilho de push nela nunca dispararia (revisão do PR #249). Ele monta a imagem no runner do GitHub, porque a assinatura de estudante bloqueia o `az acr build`, e a envia ao ACR com a tag do commit. Depois espera a aprovação no environment `producao` e troca a imagem com o mesmo comando do README. Por fim, roda o teste de fumaça (`/saude` e uma pergunta jurídica fictícia), que reaproveita o "Conferir" do README. O login no Azure é por OIDC, com credencial federada numa identidade gerenciada atribuída pelo usuário (o tenant pode bloquear app registration), com AcrPush no registro e Website Contributor no site. Entra só **depois** da versão final de quinta, para não arriscar a publicação medida.
 - **DAG de retreino no Airflow**, só local (docker compose, em `monitoramento/airflow/`): validar os dados, reindexar, medir o recall@5 no desenvolvimento, comparar com a linha de base e marcar para publicar se melhorou. É uma demonstração para aprender a ferramenta, como o LangGraph. Em produção, o agendamento do GitHub Actions basta para as poucas tarefas em lote do projeto.
 
+**Execução do CD (10/12/2026, #248, PR #261):**
+- **Configuração:**
+  - aplicativo `rede-lilas-github` no Entra ID, com duas credenciais OIDC, uma para a `develop` e outra para o environment `producao`;
+  - papéis AcrPush e Reader no registro e Website Contributor no site;
+  - variáveis `AZURE_*` no repositório;
+  - environment `producao`, com o Túlio como aprovador e só a `develop` como branch permitida.
+  - Nenhuma senha fica guardada no GitHub.
+- **Sujeito do token:** o GitHub agora manda no sujeito os números da organização e do repositório (`repo:RedeLilas@351984387/Challenge2_QualidadeDeVida@1444334114:...`). A primeira execução falhou no login, antes de tocar no Azure, porque as credenciais tinham só os nomes. As duas foram corrigidas, e o README mostra o formato novo.
+- **Execução aprovada** (run 48612917586, `tag=45253bf`):
+  - o job da imagem conferiu a tag no registro;
+  - depois da aprovação, como a imagem no ar já era a mesma, o workflow reiniciou o site;
+  - o container novo foi criado às 18:13:16 UTC e entrou no ar às 18:13:30 UTC, sem o site sair do ar;
+  - o teste de fumaça deu 6/6.
+- **Execução rejeitada** (run 48613895118, `tag=ee92580`, a versão anterior): o Túlio rejeitou a execução no environment `producao`. O job de publicação não executou nenhum passo, e a imagem no ar continuou `45253bf`.
+- **Teste de fumaça numa URL errada:** falha, com o código 1 e "não respondeu". Isso foi conferido com `scripts/fumaca.py --url https://rede-lilas-errado.azurewebsites.net` e está coberto em `tests/test_publicar.py`.
+- **Limitação:** se o teste de fumaça falhar, a imagem nova já está no ar. A volta é rodar o workflow de novo com a tag anterior, sem reversão automática.
+
+**Execução do DAG de retreino (10/12/2026, #248, `monitoramento/airflow/`):**
+- **Airflow 3.4.0 em modo standalone** (imagem `apache/airflow:slim-3.4.0-python3.12`): agendador, API e interface num container só, com SQLite. Usou ~1 GB de memória parado.
+  - O código do projeto entra montado, e as tarefas o rodam com o `uv`, num ambiente próprio guardado num volume do Docker.
+  - A interface fica sem login e só aceita conexões da própria máquina.
+- **Tarefas:** `validar` → `reindexar` → `medir` → `comparar`, com `scripts/retreino.py`. As mesmas etapas rodam sem o Airflow.
+- **Execução completa** (`manual__2026-12-10T18:29:47`, `avaliacao/rodadas/s7-retreino-airflow/20261210T182947/`):
+  - as quatro tarefas terminaram com sucesso, em 2 min 33 s, contando a reindexação de 581 trechos (106 s, com o download do modelo e5);
+  - **recall@5 de 21/23, igual à linha de base** (a base atual, `s7-recuperacao-2026-12-10-2`, versão B);
+  - nenhuma categoria piorou, e a marca `publicar` ficou "não" ("não melhorou").
+- **Ajuste no caminho:** a primeira execução falhou antes de rodar, porque uma execução manual do Airflow 3 não tem data lógica, e o `ts_nodash` ficava indefinido. A pasta da execução passou a usar a hora do disparo (`run_after`).
+
 Alternativas consideradas:
 - **CD sem aprovação:** fere a regra da equipe de confirmar antes de publicar. Descartado.
 - **Webhook do ACR no App Service** (publica a cada envio de uma tag fixa): não tem aprovação nem teste de fumaça. Descartado.

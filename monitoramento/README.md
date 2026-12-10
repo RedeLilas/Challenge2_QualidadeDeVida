@@ -308,3 +308,7 @@ az role assignment delete --ids <id>
 ```
 
 O grupo de ações e o orçamento não custam nada e podem ficar.
+
+## DAG de retreino no Airflow (só local)
+
+O retreino do RAG (validar, reindexar, medir o recall@5 e comparar com a linha de base) roda num Airflow local em modo standalone. Como subir e o que cada tarefa faz: [`airflow/README.md`](airflow/README.md). Ele não é publicado.

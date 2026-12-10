@@ -136,11 +136,13 @@ Configuração feita uma vez só: login por OIDC, sem senha guardada no GitHub. 
 
 ```bash
 REPO=RedeLilas/Challenge2_QualidadeDeVida
+# O GitHub manda no sujeito do token os números da organização e do repositório, além dos nomes.
+SUJEITO="repo:RedeLilas@$(gh api orgs/RedeLilas --jq .id)/Challenge2_QualidadeDeVida@$(gh api repos/$REPO --jq .id)"
 APP=$(az ad app create --display-name rede-lilas-github --query appId -o tsv)
 az ad sp create --id "$APP" -o none
 for nome_sujeito in "develop:ref:refs/heads/develop" "producao:environment:producao"; do
   az ad app federated-credential create --id "$APP" -o none --parameters "{\"name\": \"${nome_sujeito%%:*}\",
-    \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"repo:$REPO:${nome_sujeito#*:}\",
+    \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"$SUJEITO:${nome_sujeito#*:}\",
     \"audiences\": [\"api://AzureADTokenExchange\"]}"
 done
 ACR=$(az acr show -n redelilas --query id -o tsv); SITE=$(az webapp show -g rede-lilas -n rede-lilas --query id -o tsv)
