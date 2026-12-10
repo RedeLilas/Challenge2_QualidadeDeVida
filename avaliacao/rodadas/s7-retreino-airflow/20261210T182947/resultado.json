@@ -1,0 +1,84 @@
+{
+  "data": "2026-12-10T18:32:01+00:00",
+  "linha_de_base": {
+    "arquivo": "avaliacao/rodadas/s7-recuperacao-2026-12-10-2/resultado.json",
+    "data": "2026-12-10",
+    "versao": "B",
+    "k": 5
+  },
+  "recall_atual": {
+    "acertos": 21,
+    "total": 23,
+    "recall": 0.913
+  },
+  "recall_linha_de_base": {
+    "acertos": 21,
+    "total": 23,
+    "recall": 0.913
+  },
+  "por_categoria": {
+    "auxilio_fonar_trabalho": {
+      "atual": {
+        "acertos": 2,
+        "total": 2
+      },
+      "linha_de_base": {
+        "acertos": 2,
+        "total": 2
+      }
+    },
+    "crime": {
+      "atual": {
+        "acertos": 11,
+        "total": 12
+      },
+      "linha_de_base": {
+        "acertos": 11,
+        "total": 12
+      }
+    },
+    "guarda": {
+      "atual": {
+        "acertos": 1,
+        "total": 1
+      },
+      "linha_de_base": {
+        "acertos": 1,
+        "total": 1
+      }
+    },
+    "medidas_protetivas": {
+      "atual": {
+        "acertos": 3,
+        "total": 3
+      },
+      "linha_de_base": {
+        "acertos": 3,
+        "total": 3
+      }
+    },
+    "policia_processo_defensoria": {
+      "atual": {
+        "acertos": 2,
+        "total": 2
+      },
+      "linha_de_base": {
+        "acertos": 2,
+        "total": 2
+      }
+    },
+    "violencia_e_protecao": {
+      "atual": {
+        "acertos": 2,
+        "total": 3
+      },
+      "linha_de_base": {
+        "acertos": 2,
+        "total": 3
+      }
+    }
+  },
+  "categorias_que_pioraram": [],
+  "publicar": false,
+  "motivo": "não melhorou"
+}
