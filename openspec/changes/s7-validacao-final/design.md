@@ -6,7 +6,7 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 
 - **Rodadas da S3:** `scripts/rodada.py` (congelar, rodar desenvolvimento e oficial), `scripts/envios.py` e `scripts/conferir.py` (envios às cegas e conferência do retorno), rubricas em `avaliacao/rubricas/` e o congelamento em `avaliacao/conjuntos/oficial.congelamento.yaml`.
 - **Medições da S4 e da S6:** `scripts/medir_s4.py` (elegibilidade e risco alto em QuickJS), `scripts/medir_s6_elegibilidade.py` (elegibilidade passando pelo formulário), `scripts/medir_latencia.py` com `avaliacao/conjuntos/latencia.yaml` e `scripts/medir_exibicao.py`.
-- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11).
+- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11). Desde 10/12/2026, o jurídico usa o top 8 (decisão 3).
 - **Conjunto de desenvolvimento:** 25 perguntas, só 4 delas de "crime". O conjunto oficial tem 30, e o diagnóstico da S3 aponta of-005, of-024, of-025, of-027 e of-028 sem o artigo aceito no top 5.
 - **Calendário:** terça 08, quinta 10 e sexta 11/12. A `s7-orquestrador-langgraph` publica até quinta à tarde ou é cortada.
 
@@ -68,6 +68,27 @@ Depois, `scripts/medir_recuperacao.py` (sem LLM) mede, no conjunto de desenvolvi
 **Critério:** vence a candidata com o maior recall@5 em "crime" que não piore o recall de nenhuma outra categoria. Em empate, vence a mais simples, na ordem A, B e C. O limite de 0,81 continua aplicado à similaridade do e5 do primeiro trecho, com o mesmo cálculo de hoje, e as 10 perguntas fora do tema do desenvolvimento precisam continuar recusadas. A medição e a escolha ficam registradas neste design.
 
 Alternativa descartada: reescrever a pergunta com o LLM antes da busca. Seria uma chamada a mais, com o mesmo texto indo de novo ao provedor, e um custo de latência no p95.
+
+**Medição (10/12/2026, `scripts/medir_recuperacao.py`, resultado em `avaliacao/rodadas/s7-recuperacao-2026-12-10/resultado.json`):** 23 perguntas do tema (15 de `desenvolvimento.yaml` e 8 de `desenvolvimento_crime.yaml`), busca só no eixo jurídico, sem LLM. Uma pergunta acerta quando algum trecho recuperado é de um artigo aceito no gabarito (a mesma lei e o mesmo artigo; o inciso e o parágrafo não contam). Na A, o recall é no top 8, que é o que vai ao LLM.
+
+| Categoria | Atual (top 5) | A (top 8) | B (rubrica) | C (híbrida) |
+|---|---|---|---|---|
+| crime | 10/12 | **11/12** | **11/12** | **11/12** |
+| violencia_e_protecao | 2/3 | 2/3 | 2/3 | 2/3 |
+| medidas_protetivas | 3/3 | 3/3 | 3/3 | 3/3 |
+| policia_processo_defensoria | 2/2 | 2/2 | 2/2 | 1/2 |
+| auxilio_fonar_trabalho | 2/2 | 2/2 | 2/2 | 2/2 |
+| guarda | 1/1 | 1/1 | 1/1 | 1/1 |
+| **Total** | **20/23** | **21/23** | **21/23** | **20/23** |
+| Extras recusadas pelo limite | 3/10 | 3/10 | 3/10 | 3/10 |
+
+- **Linha de base:** sem acerto em dv-004 (violência e proteção), dv-012 (importunação sexual) e dc-004 (perseguição).
+- **A** acerta a dv-012 (o art. 215-A aparece entre a 6ª e a 8ª posição). **B** acerta a dc-004 (a rubrica "Perseguição" leva o art. 147-A ao top 5). As duas corrigem perguntas diferentes. **C** acerta a dv-012, mas perde a dv-009 (`policia_processo_defensoria`): o BM25 puxa incisos do art. 12 que repetem as palavras da pergunta e tira o art. 12-C do top 5. A dv-004 fica sem acerto nas quatro versões.
+- Na B e na C, o BM25 usa um radical grosseiro (as 5 primeiras letras: "ameaçou" e "ameaça" viram "ameac"), k1 = 1,5, b = 0,75, e o RRF usa k = 60. Não houve ajuste desses valores no desenvolvimento.
+- A menor similaridade de uma pergunta do tema continua sendo 0,8261 (dv-002) nas quatro versões, acima do limite de 0,81. A recusa pelo limite das extras não muda (3/10, as mesmas).
+- **Escolha:** A, B e C empatam em "crime" (11/12). A C piora `policia_processo_defensoria` e sai. Entre A e B, vence a mais simples: **A**. Desde 10/12/2026, o jurídico usa o top 8 (`K = 8` em `app/rag/resposta.py`). Benefícios continua com o top 5 (`K_BENEFICIOS`), em que o limite de 0,815 foi calibrado na S4.
+- **Extras com o LLM:** as 7 extras acima do limite só são recusadas pela conferência de citação, e o top 8 amplia o que ela aceita. Num ensaio local com o `qwen2.5:7b-instruct` (`--extras-llm`), as 10 extras foram recusadas com o top 5 e com o top 8. Falta conferir com o `deepseek-flash`, porque na rodada de desenvolvimento da S3 a dv-extra-005 passou com o top 5: o texto dizia "Não sei responder com segurança", mas citava artigos dos trechos.
+- **Custo da A:** 3 trechos a mais por pergunta jurídica, em tokens de entrada e em latência. A tarefa 6.4 mede os tokens na versão final, e a 6.1, o p95.
 
 ### 4. Rodada oficial refeita
 

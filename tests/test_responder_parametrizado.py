@@ -58,7 +58,7 @@ def test_rota_juridico_usa_eixos_instrucoes_e_limite_da_s3(cliente, monkeypatch)
 
     assert r.status_code == 200
     assert chamadas == [{"eixos": {"juridico"}, "instrucoes": INSTRUCOES, "limite": 0.81, "verificacao": JURIDICO}]
-    assert falso_indice.chamadas == [{"pergunta": PERGUNTA, "k": 5, "eixos": {"juridico"}}]
+    assert falso_indice.chamadas == [{"pergunta": PERGUNTA, "k": 8, "eixos": {"juridico"}}]
     assert falso_llm.recebido[0] == {"role": "system", "content": INSTRUCOES}
 
 
@@ -77,7 +77,7 @@ def test_responder_aceita_eixos_instrucoes_e_limite_personalizados():
     )
 
     assert resultado["recusada"] is False
-    assert indice.chamadas == [{"pergunta": PERGUNTA, "k": 5, "eixos": {"beneficios", "df"}}]
+    assert indice.chamadas == [{"pergunta": PERGUNTA, "k": resposta.K, "eixos": {"beneficios", "df"}}]
     assert llm_falso.recebido[0] == {"role": "system", "content": instrucoes_custom}
 
 
