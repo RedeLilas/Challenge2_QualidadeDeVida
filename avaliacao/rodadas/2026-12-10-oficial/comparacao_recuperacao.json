@@ -1,0 +1,189 @@
+{
+  "data": "2026-12-10",
+  "codigo": "45253bf867b93277dcab4288141d325331e87724",
+  "modelo_embeddings": "intfloat/multilingual-e5-base",
+  "revisao_modelo": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "plataforma": "macOS ARM64 em ambos; a imagem publicada usa Linux AMD64",
+  "metodo": "reexecutar a recuperação localmente, sem LLM; comparar hashes dos trechos e decisões pelo limite, por ID",
+  "ressalva": "reconstrução posterior; não há registro dos trechos enviados na execução original",
+  "ambientes": {
+    "rodada_local": {
+      "python": "3.14",
+      "sentence-transformers": "6.3.0",
+      "torch": "2.14.1",
+      "transformers": "5.16.1"
+    },
+    "uv_lock": {
+      "python": "3.12",
+      "sentence-transformers": "6.2.0",
+      "torch": "2.15.0",
+      "transformers": "5.22.1"
+    }
+  },
+  "total": 40,
+  "mesmos_trechos_mesma_ordem": 40,
+  "mesma_decisao_limite": 40,
+  "maior_diferenca_similaridade": 2.980232238769531e-07,
+  "por_id": {
+    "of-001": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-002": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-003": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-004": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-005": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-006": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-007": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-008": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-009": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-010": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-011": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-012": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-013": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-014": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-015": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-016": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-017": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-018": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-019": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-020": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-021": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-022": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-023": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-024": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-025": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-026": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-027": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-028": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-029": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-030": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-001": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-002": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-003": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-004": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-005": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-006": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-007": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-008": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-009": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    },
+    "of-extra-010": {
+      "trechos_iguais": true,
+      "limite_igual": true
+    }
+  }
+}
