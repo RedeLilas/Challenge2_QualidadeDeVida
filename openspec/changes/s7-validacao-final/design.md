@@ -13,7 +13,7 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 ## Goals / Non-Goals
 
 **Goals:**
-- SUS medido com pelo menos 5 colegas, em duas rodadas (terça e quinta), com cálculo por script.
+- SUS medido com pelo menos 5 colegas, em duas rodadas (terça e quinta), com cálculo por script. Em 10/12, a equipe decidiu parar com as sessões já feitas (decisão 1, "Decisões de 10/12").
 - Uma melhoria de recuperação escolhida por medição no desenvolvimento, e a rodada oficial refeita.
 - Todas as métricas com data e versão da imagem final no relatório.
 - Apresentação conferida com a rubrica do curso, com alertas, painel de monitoramento, custo e o ciclo de retreino mostrados (decisões 7 a 10).
@@ -39,7 +39,16 @@ Alternativas consideradas:
 - **S02** (conduzida por Léo, MacBook Air, Safari): nota 90. Usou o cartão de Ceilândia, registrado em "Mudanças no roteiro". O resultado de cada tarefa aguarda confirmação.
 - **S01** (conduzida por Rafaella): sessão feita, mas os dados ainda não foram digitados.
 - **Parcial:** `avaliacao/rodadas/s7-sus/resultado.json` tem 1 resposta válida, com média 90.
-- **Pendente:** o Léo propôs encerrar a coleta com essas duas participantes. A spec "Roteiro do teste de usabilidade" exige pelo menos 5 colegas, e a tarefa 4.3 aceita "o número real declarado". A equipe precisa decidir. Se a coleta parar abaixo de 5, o relatório declara a amostra, as rodadas feitas e a limitação.
+- **Pendente em 08/12:** o Léo propôs encerrar a coleta com essas duas participantes. A spec exigia pelo menos 5 colegas.
+
+**Decisões de 10/12/2026 (Túlio, responsável pela #225):**
+- **Amostra:** a coleta para com as sessões feitas na primeira rodada (S01 e S02, em 08/12). Não houve segunda rodada. O requisito "Roteiro do teste de usabilidade" passou a pedir o número real declarado quando a coleta termina abaixo de 5. O relatório final declara o número de sessões e de respostas válidas, que só houve a rodada de 08/12 e que a média vem de uma amostra pequena, de colegas que conhecem o projeto.
+  - Alternativa descartada: fazer mais 3 sessões na quinta. Ela disputaria o dia com a publicação e as medições da versão final (#230).
+- **Texto do 190 e do 180 (PR #245):** aprovado como exceção à regra da tarefa 4.3, que pedia para não mexer no alerta de 190. A mudança é só de texto e veio da S01: com "(gratuito, 24 horas)" só no 180, a participante entendeu que o 190 não era gratuito.
+  - O alerta passa a dizer "Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.". O botão do 180 vira "Ligar 180 para conversar com alguém".
+  - No resultado da avaliação de risco, os botões dizem para que serve cada número, com a mesma frase logo abaixo deles.
+  - A regra de risco, o momento do alerta e o botão "Ligar 190" não mudam. A suíte de risco/190 passa.
+  - A mudança entra **antes** da publicação da versão final (#230), para o tempo até o 190 (tarefa 5.2) ser medido com o texto que fica no ar.
 
 ### 2. Roteiro de usabilidade
 
@@ -136,7 +145,7 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 - **#215:** se a ordem por fronteira continuar, a tela de rede ganha o texto "regiões vizinhas por fronteira", com teste.
   - **Decisão (08/12/2026, em equipe):** a ordem por fronteira continua. A lista não passa a usar distância nem tempo de deslocamento: os dados da rede não têm coordenadas, uma tabela de distâncias precisaria de fonte nova, e o CEP não sai do aparelho. A tela deixa de dizer "próximas": o aviso diz "regiões vizinhas por fronteira", e o selo do cartão diz "Vizinha de Planaltina por fronteira (Itapoã)". Quando o serviço está numa RA agrupada, o selo diz em qual vizinha ela entra: "(Fercal, região de Sobradinho)". O selo "Perto de" fica só para a RA que ordena como a escolhida (ex.: Arapoanga, para Planaltina). Testes: `test_planaltina_ordena_pela_fronteira_e_nao_pela_distancia` (`tests/test_rede_js.py`) e `test_planaltina_diz_que_as_vizinhas_sao_por_fronteira` (`tests/test_pwa.py`).
 - **Achado 5:** reproduzir no Safari. Se não reproduzir, fecha com o registro.
-  - **Reteste (08/12/2026, Léo, MacBook Air, Safari):** não reproduziu. Depois de escolher CRAS em "Tipo de serviço", o Tab foi para "Tem alguma dúvida?". O Shift+Tab voltou ao filtro, e o Tab seguinte foi para "Ordenar / destacar Região Administrativa". Para fechar, faltam a versão do Safari e a imagem publicada.
+  - **Reteste (08/12/2026, Léo, MacBook Air, Safari):** não reproduziu. Depois de escolher CRAS em "Tipo de serviço", o Tab foi para "Tem alguma dúvida?". O Shift+Tab voltou ao filtro, e o Tab seguinte foi para "Ordenar / destacar Região Administrativa". A imagem no ar em 08/12 era a `ee92580`. A versão do Safari não foi anotada na sessão. Como não reproduziu, o achado fecha com este registro (10/12/2026).
 - **Achado 6:** vai para as limitações. Confirmar um canal oficial por texto e mudar o alerta de 190 não cabe com segurança em três dias.
 
 ### 7. Relatório e apresentação
@@ -231,7 +240,7 @@ Alternativas consideradas:
 
 ## Risks / Trade-offs
 
-- [Menos de 5 colegas disponíveis] → Duas rodadas (terça e quinta). Com menos de 5, o relatório declara o número e a limitação.
+- [Menos de 5 colegas disponíveis] → Duas rodadas (terça e quinta). Com menos de 5, o relatório declara o número e a limitação. **Aconteceu:** em 10/12 a coleta parou com as sessões de 08/12 (decisão 1, "Decisões de 10/12").
 - [Viés: colegas conhecem o projeto ou a equipe] → Declarado nas limitações. As tarefas são as mesmas para todas, e quem conduz não ajuda durante a tarefa, só registra.
 - [A melhoria do RAG piora outra categoria ou a recusa das extras] → O critério da decisão 3 impede isso. Se nenhuma candidata passar, fica a versão atual, e a rodada refeita é cortada (ordem de corte 3).
 - [Pouco tempo para os 4 envios ao corretor na quinta] → O material é preparado assim que a rodada termina. Se a conferência rejeitar um arquivo, o relatório registra, como na S3.
