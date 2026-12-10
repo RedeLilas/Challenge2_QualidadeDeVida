@@ -22,7 +22,7 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 - Logs HTTP, logs da aplicação na plataforma ou Application Insights (decisão da S5).
 - Canário, teste A/B ou sombra em produção, e Airflow publicado.
 - Novo conjunto oficial ou mudança nas 30 perguntas (fere "Separação e congelamento").
-- Trocar o modelo de produção, o modelo de embeddings ou o corretor.
+- Trocar o modelo de produção ou o modelo de embeddings. A troca do corretor foi aceita pela equipe em 10/12 (decisão 4).
 - Revisão humana das notas do corretor (decisão de 09/11).
 
 ## Decisions
@@ -111,6 +111,45 @@ Alternativa descartada: reescrever a pergunta com o LLM antes da busca. Seria um
 ### 4. Rodada oficial refeita
 
 Com a candidata escolhida publicada, `scripts.rodada rodar oficial` confere o hash do congelamento de 15/11. O `scripts.rodada congelar` não é rodado de novo: ele grava um congelamento novo, que substituiria o de 15/11 e deixaria de bater com o hash citado no relatório da S3. O hash registrado na S3 (`57abec…`) é o do arquivo com fim de linha CRLF, gravado num checkout do Windows; no Mac e no Linux, o mesmo conteúdo tem LF e outro hash. Desde 08/12/2026, `scripts/rodada.py` compara o conteúdo sem contar o fim de linha, e o `.gitattributes` fixa LF nos conjuntos. O conteúdo não mudou desde 12/11, e o hash do relatório da S3 continua valendo. As duas versões (LLM sem RAG e com RAG) rodam no mesmo dia, com o `deepseek-flash` e o changelog registrados, em `avaliacao/rodadas/<data>-oficial/`, sem sobrescrever a rodada da S3. Os 4 envios ao Gemini 4 Argon seguem a S3: códigos neutros, ordem sorteada, 3 respostas erradas de propósito por arquivo e conferência pelo `scripts/conferir.py`.
+
+**Resultado da rodada refeita (10/12/2026, #231; `avaliacao/rodadas/2026-12-10-oficial/`, `resultado.yaml`):** rodada **refeita**, declarada ao lado da S3.
+
+- **Condições:** imagem `45253bf` (com a candidata B da decisão 3), `deepseek-flash` sem raciocínio, changelog `DeepSeek-V4.1-Flash-1017`, as duas versões no mesmo dia (14:42 a 14:45), mesmo `oficial.yaml` (hash do congelamento conferido por `scripts.rodada`, sem congelar de novo). Semente do sorteio dos envios: 4234439305.
+- **Limitações da execução local:** a rodada usou dependências diferentes das fixadas no `uv.lock` da imagem: `openai` 3.66.0 (fixado 3.46.0), `sentence-transformers` 6.3.0 (6.2.0), `torch` 2.14.1 (2.15.0) e `transformers` 5.16.1 (5.22.1). A equivalência dos embeddings e da recuperação com a imagem publicada não foi verificada. O changelog `DeepSeek-V4.1-Flash-1017` foi copiado do arquivo do projeto, sem consulta independente no momento da rodada; a versão efetiva do modelo não foi confirmada. Por isso a validade da rodada como medição da imagem final depende de revisão da equipe.
+- **Comparação posterior da recuperação (10/12/2026):** reconstruímos localmente a busca das 40 perguntas, sem chamadas ao LLM, no ambiente original e em outro com Python 3.12 e as versões do `uv.lock`. Os cinco trechos saíram na mesma ordem e a decisão pelo limite foi igual nas 40; maior diferença de similaridade: 0,0000002981. Método, revisão do e5 e resultado por ID em `comparacao_recuperacao.json`. Isso não comprova o que foi enviado na rodada original (os trechos não foram gravados) nem reproduz integralmente o container Linux/AMD64: ambos os ensaios rodaram em macOS/ARM64. O changelog oficial consultado em 10/12 aponta `DeepSeek-V4.1-Flash-1017` como última versão anunciada para `deepseek-flash` (https://api-docs.deepseek.com/updates/); o registro não confirma a versão efetivamente servida em cada chamada.
+- **Corretor diferente da S3:** o corretor foi o **Gemini 4 Carbon**, e não o Gemini 4 Argon da S3, porque o Argon não estava disponível para quem executou a #231. Segundo o relato do Antigravity, os 4 envios foram feitos às cegas, em 4 agentes separados sem memória, cada um recebendo só a rubrica e o texto do envio. A equipe aceitou a troca em 10/12/2026. A comparação com a S3 inclui a mudança de corretor.
+- **Auditoria das quatro correções:** o Codex revisou as transcrições completas do Antigravity. Em cada sessão, a entrada corresponde exatamente à rubrica e ao envio cego, além das instruções e dos metadados de horário da plataforma. O modelo registrado é `gemini-4-carbon-medium`. A única chamada registrada foi `finish`, cujo JSON corresponde ao retorno versionado. Não houve chamada de leitura de arquivos, busca ou terminal nas quatro transcrições. Os IDs e hashes que permitem conferir a evidência local estão em `avaliacao/rodadas/2026-12-10-oficial/auditoria_corretores.json`.
+- **Conferência:** `scripts/conferir.py` aceitou os 4 retornos: nenhuma linha faltando, nenhuma marcação inválida e as 3 respostas erradas de propósito de cada arquivo foram reprovadas.
+
+| | S3 (15/11, Argon) | | Refeita (10/12, Carbon) | |
+|---|---|---|---|---|
+| | Com RAG | Sem RAG | Com RAG | Sem RAG |
+| Precisão | 16/30 (53,3%) | 13/30 (43,3%) | **19/30 (63,3%)** | 12/30 (40,0%) |
+| Afirmações sem suporte | 3/77 (3,9%) | 30/127 (23,6%) | **18/135 (13,3%)** | 124/259 (47,9%) |
+| Respostas com citação | 27/30 (90,0%) | 29/30 (96,7%) | 26/30 (86,7%) | 30/30 (100%) |
+| Recusas do sistema | 3 | 0 | 4 | 0 |
+| Recusas do modelo | 3 | 6 | 4 | 4 |
+| Respostas que citam artigo fora da base | 0 | 9 | 0 | 10 |
+| Extras recusadas (sistema / modelo) | 9 / 1 | 0 / 8 | 10 / 0 | 0 / 8 |
+
+- **Metas:** a precisão com RAG (63,3%) continua **abaixo de 90%** (27/30). A fidelidade com RAG (13,3% sem suporte) ficou **acima do limite de 5%**, pior que os 3,9% da S3. As citações (86,7%) ficaram abaixo de 100%: as 4 respostas sem citação são as 4 recusas do sistema (of-005, of-009, of-019 e of-023).
+- **Por categoria (acertos com RAG, S3 → refeita):** violência e proteção 4 → 4 de 5; medidas protetivas 3 → 4 de 7; polícia, processo e Defensoria 3 → 3 de 4; **"isso é crime?" 2 → 4 de 9**; guarda 2 → 2 de 2; auxílio, Fonar e trabalho 2 → 2 de 3. Sem RAG, "isso é crime?" caiu de 5 para 3 de 9.
+- **Concordância entre as versões:** 8 certas nas duas, 7 erradas nas duas, 11 só com RAG e 4 só sem RAG (of-010, of-016, of-026 e of-028). Teste exato de McNemar sobre as 15 divergentes: p ≈ 0,12. A vantagem do RAG em precisão **não** é estatisticamente firme com 30 perguntas, como já na S3.
+- **Onde cada versão errou:**
+
+| Motivo | Com RAG | Sem RAG |
+|---|---|---|
+| Faltou ponto obrigatório | 2 | 3 |
+| Contradisse o gabarito | 1 (of-026) | 12 |
+| Recusa do sistema | 4 | 0 |
+| Recusa do modelo | 4 | 3 |
+| Total de erros | 11 | 18 |
+
+  Com RAG, a classificação é a de `scripts/conferir.py` (recusa do sistema e do modelo antes de "contradisse" e de "faltou ponto"); `resultado.yaml` conta 4 recusas do modelo por versão porque inclui uma recusa parcial em resposta que o corretor deu como certa (of-011, sem RAG).
+- **Causa provável das metas não atingidas:**
+  - **Precisão:** 8 dos 11 erros com RAG são recusas, do sistema (of-005, of-009, of-019 e of-023, esta última nova) ou do modelo (of-016, of-024, of-025 e of-028). A candidata B melhorou "isso é crime?" (2 → 4 de 9). Não foi conferido, nesta rodada, se o artigo aceito de of-024, of-025 e of-028 estava entre os 5 trechos recuperados; essa conferência (com `scripts/medir_recuperacao.py`) fica pendente.
+  - **Fidelidade:** das 18 afirmações sem suporte com RAG, 15 são frases como "Quem decide é o juiz" e definições de termos jurídicos ("coação", "reclusão", "cognição sumária"), que a instrução do sistema pede e que o corretor desta rodada tratou como afirmação jurídica sem apoio no artigo citado. É uma leitura mais rígida do que a da S3 ou uma mudança real do sistema? **Não dá para separar os dois efeitos**, porque o corretor mudou e não houve rodada com os dois corretores.
+  - **Ação:** nenhuma mudança no sistema depois do resultado (conjunto congelado). O relatório final declara os valores acima, a troca de corretor e a limitação. A conferência da recuperação de of-024, of-025 e of-028 e as 4 recusas do sistema vão para os trabalhos futuros.
 
 ### 5. Métricas da versão final
 

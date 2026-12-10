@@ -91,6 +91,34 @@
       "unidade": "%",
       "valor": 100.0,
       "rodada": "s7/2026-12-08-roteamento-so-regra-2"
+    },
+    {
+      "data": "2026-12-10",
+      "metrica": "Afirmações sem suporte oficial (com RAG)",
+      "unidade": "%",
+      "valor": 13.3,
+      "rodada": "2026-12-10-oficial"
+    },
+    {
+      "data": "2026-12-10",
+      "metrica": "Latência p95",
+      "unidade": "s",
+      "valor": 4.62,
+      "rodada": "s7-latencia-2026-12-10"
+    },
+    {
+      "data": "2026-12-10",
+      "metrica": "Precisão oficial (com RAG)",
+      "unidade": "%",
+      "valor": 63.3,
+      "rodada": "2026-12-10-oficial"
+    },
+    {
+      "data": "2026-12-10",
+      "metrica": "Precisão oficial (sem RAG)",
+      "unidade": "%",
+      "valor": 40.0,
+      "rodada": "2026-12-10-oficial"
     }
   ]
 }
