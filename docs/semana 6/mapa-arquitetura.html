@@ -37,6 +37,17 @@ h1,h2,h3,p,ul{margin:0}:focus-visible{outline:3px solid #f59e0b;outline-offset:2
 .zoom button:hover{background:#ffffff1f}.zoom output{flex:1;text-align:center;font:700 13px var(--mono);font-variant-numeric:tabular-nums}
 .credito{padding:0 8px;font-size:12px;line-height:1.45;color:var(--linha)}
 #abrir-menu{display:none}
+/* Aba para recolher e mostrar o menu (só em tela larga; no celular o menu é a gaveta do #abrir-menu) */
+#recolher-menu{position:absolute;z-index:3;left:0;top:18px;display:none;align-items:center;gap:6px;height:44px;padding:0 9px 0 7px;border:0;border-radius:0 12px 12px 0;
+  background:var(--escuro);color:#fff;font-size:13px;font-weight:700;box-shadow:var(--sombra)}
+#recolher-menu:hover{background:var(--lilas)}
+#recolher-menu svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#recolher-menu span{display:none}
+@media (min-width:761px){
+  #recolher-menu{display:inline-flex}
+  body.menu-recolhido{grid-template-columns:1fr}body.menu-recolhido #menu{display:none}
+  body.menu-recolhido #recolher-menu svg{transform:rotate(180deg)}body.menu-recolhido #recolher-menu span{display:inline}
+}
 
 /* Mapa */
 #palco{position:relative;min-width:0;overflow:hidden}
@@ -178,6 +189,7 @@ h1,h2,h3,p,ul{margin:0}:focus-visible{outline:3px solid #f59e0b;outline-offset:2
   <p class="credito">Arraste para mover, role para aproximar e clique num cartão ou no nome de uma faixa.</p>
 </nav>
 <main id="palco">
+  <button id="recolher-menu" type="button" aria-controls="menu" aria-expanded="true" aria-label="Recolher o menu lateral" title="Recolher o menu"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Menu</span></button>
   <div id="visor" aria-label="Mapa da arquitetura. Arraste para mover e role para aproximar."><div id="mundo"><svg id="linhas" aria-hidden="true"><defs></defs></svg></div></div>
   <div id="legenda" hidden>
     <div class="topo"><h3>Cartões</h3><button class="fechar" type="button" id="fechar-legenda" aria-label="Fechar legenda">×</button></div>
@@ -803,6 +815,18 @@ if (document.fullscreenEnabled) {
   cheia.onclick = () => { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p?.catch?.(() => {}); };
   document.addEventListener("fullscreenchange", () => { cheia.textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia"; });
 }
+// Recolher o menu (tela larga): o palco fica mais largo. Refaz o enquadramento como numa mudança de tamanho
+// da tela; se a pessoa já mexeu no mapa, só mantém o centro da vista no meio do palco.
+const recolher = $("#recolher-menu");
+recolher.onclick = () => {
+  const antes = palco.clientWidth, sim = document.body.classList.toggle("menu-recolhido");
+  recolher.setAttribute("aria-expanded", !sim);
+  recolher.setAttribute("aria-label", sim ? "Mostrar o menu lateral" : "Recolher o menu lateral");
+  recolher.title = sim ? "Mostrar o menu" : "Recolher o menu";
+  if (!guia.hidden) return mostrarPasso();
+  if (!mexeu && ficha.hidden) return verTudo();
+  cancelAnimationFrame(quadro); cam.x += (palco.clientWidth - antes) / 2; aplicar();
+};
 // Mudou o tamanho da tela: refaz o enquadramento, a não ser que a pessoa já tenha mexido no mapa.
 addEventListener("resize", () => { if (!guia.hidden) return mostrarPasso(); if (!mexeu && ficha.hidden) verTudo(0); });
 
