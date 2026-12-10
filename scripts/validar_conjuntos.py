@@ -35,6 +35,9 @@ CATEGORIAS = set(DISTRIBUICAO_OFICIAL)
 # Perguntas novas de "crime" da S7 (s7-validacao-final, decisão 3), fora do desenvolvimento.yaml.
 ARQUIVO_DESENVOLVIMENTO_CRIME = PASTA_CONJUNTOS / "desenvolvimento_crime.yaml"
 MINIMO_DESENVOLVIMENTO_CRIME = 8
+# Cada norma aceita cita um artigo: "Decreto-Lei 2.848/1940" sozinho aceitaria qualquer trecho do Código Penal
+# no top 5 e inflaria o recall@5 de "crime" (medir_recuperacao.py).
+CITA_ARTIGO = re.compile(r"\barts?\.?\s*\d")
 
 
 def _texto(valor: object) -> bool:
@@ -237,6 +240,13 @@ def validar_desenvolvimento_crime(
             erros.append(f"{referencia}: id '{item['id']}' já existe em {desenvolvimento.name}")
         if _texto(item.get("pergunta")) and normalizar(item["pergunta"]) in textos_oficiais:
             erros.append(f"{referencia}: pergunta igual a uma do conjunto oficial")
+        normas = item.get("normas_aceitas")
+        for posicao, norma in enumerate(normas if isinstance(normas, list) else [], start=1):
+            if _texto(norma) and not CITA_ARTIGO.search(normalizar(norma)):
+                erros.append(
+                    f"{referencia}: normas_aceitas[{posicao}] sem artigo ({norma!r}); "
+                    "sem o artigo, a norma aceitaria qualquer trecho dela"
+                )
     return erros
 
 
