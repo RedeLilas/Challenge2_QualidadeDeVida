@@ -124,6 +124,36 @@ az webapp config container set -g rede-lilas -n rede-lilas \
 
 O container antigo continua respondendo até o novo passar no teste de saúde, então o site não sai do ar. Os navegadores recebem a interface nova quando a versão do cache em `web/sw.js` muda.
 
+**Pelo GitHub Actions, com aprovação** (`.github/workflows/publicar.yml`, decisão 10 da `s7-validacao-final`). Em Actions, abra "Publicar no Azure" e clique em "Run workflow" na `develop`.
+- Sem a entrada `tag`, o workflow monta a imagem do commit no runner e a envia ao registro. Com a `tag` de uma imagem que já está no registro, ele só republica essa versão. É assim que se volta para uma versão anterior.
+- Depois, o workflow espera a aprovação no environment `producao`. Sem aprovação, o site não muda.
+- Com a aprovação, ele troca a imagem, espera o container novo no log da plataforma (`scripts/esperar_publicacao.py`) e roda o teste de fumaça (`scripts/fumaca.py`).
+- Se o teste de fumaça falhar, a imagem nova já está no ar: rode o workflow de novo com a `tag` anterior.
+
+O teste de fumaça também roda à mão: `uv run python -m scripts.fumaca --url https://rede-lilas.azurewebsites.net`.
+
+Configuração feita uma vez só: login por OIDC, sem senha guardada no GitHub. O aplicativo do Entra ID confia só nos tokens da `develop` e do environment `producao`, e só pode enviar imagens ao registro e mexer no site.
+
+```bash
+REPO=RedeLilas/Challenge2_QualidadeDeVida
+APP=$(az ad app create --display-name rede-lilas-github --query appId -o tsv)
+az ad sp create --id "$APP" -o none
+for nome_sujeito in "develop:ref:refs/heads/develop" "producao:environment:producao"; do
+  az ad app federated-credential create --id "$APP" -o none --parameters "{\"name\": \"${nome_sujeito%%:*}\",
+    \"issuer\": \"https://token.actions.githubusercontent.com\", \"subject\": \"repo:$REPO:${nome_sujeito#*:}\",
+    \"audiences\": [\"api://AzureADTokenExchange\"]}"
+done
+ACR=$(az acr show -n redelilas --query id -o tsv); SITE=$(az webapp show -g rede-lilas -n rede-lilas --query id -o tsv)
+az role assignment create --assignee "$APP" --role AcrPush --scope "$ACR" -o none
+az role assignment create --assignee "$APP" --role Reader --scope "$ACR" -o none   # o `az acr` lê o registro pelo ARM
+az role assignment create --assignee "$APP" --role "Website Contributor" --scope "$SITE" -o none
+gh variable set AZURE_CLIENT_ID -R "$REPO" -b "$APP"
+gh variable set AZURE_TENANT_ID -R "$REPO" -b "$(az account show --query tenantId -o tsv)"
+gh variable set AZURE_SUBSCRIPTION_ID -R "$REPO" -b "$(az account show --query id -o tsv)"
+```
+
+O environment `producao` é criado em Settings > Environments, com quem aprova em "Required reviewers" e só a `develop` em "Deployment branches".
+
 ### Apagar o site para não gastar crédito
 
 O B3 custa ~US$ 1,60 por dia, com o site ligado ou parado. A cobrança só para quando o plano é apagado (ou rebaixado para o F1, que não roda a aplicação).
