@@ -6,5 +6,7 @@ FROM apache/airflow:slim-3.4.0-python3.12
 # dependências do projeto no Python do Airflow.
 COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /bin/
 USER root
-RUN mkdir -p /opt/venv-projeto /opt/cache && chown -R airflow:0 /opt/venv-projeto /opt/cache
+# /opt/airflow-dados guarda o banco (SQLite) e os logs do Airflow num volume: sem ele, `docker compose down`
+# apagaria o histórico das execuções.
+RUN mkdir -p /opt/venv-projeto /opt/cache /opt/airflow-dados && chown -R airflow:0 /opt/venv-projeto /opt/cache /opt/airflow-dados
 USER airflow

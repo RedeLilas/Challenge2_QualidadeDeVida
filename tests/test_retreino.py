@@ -1,5 +1,8 @@
 """scripts/retreino.py: comparação com a linha de base e a marca "publicar" (tarefa 7.5; #248)."""
+import ast
 import json
+
+import yaml
 
 from scripts import retreino
 
@@ -43,3 +46,29 @@ def test_comparar_grava_o_recall_ao_lado_da_linha_de_base(tmp_path):
 def test_a_linha_de_base_versionada_e_a_base_atual():
     rodada = json.loads(retreino.LINHA_DE_BASE.read_text(encoding="utf-8"))
     assert rodada["vencedora"] == retreino.VERSAO_DA_BASE
+
+
+# --- DAG e docker compose (revisão do PR #264) ----------------------------------------------------
+# O Airflow não está nas dependências do projeto: os testes leem os arquivos, sem importar o DAG.
+PASTA_AIRFLOW = retreino.RAIZ / "monitoramento" / "airflow"
+
+
+def test_dag_roda_as_mesmas_etapas_do_script_na_mesma_ordem():
+    arvore = ast.parse((PASTA_AIRFLOW / "dags" / "retreino_rag.py").read_text(encoding="utf-8"))
+    tuplas = [n for n in ast.walk(arvore) if isinstance(n, ast.Tuple)
+              and n.elts and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in n.elts)]
+    etapas = [tuple(e.value for e in t.elts) for t in tuplas]
+    assert tuple(retreino.ETAPAS) in etapas
+
+
+def test_compose_monta_o_projeto_so_para_leitura_e_guarda_o_historico():
+    servico = yaml.safe_load((PASTA_AIRFLOW / "docker-compose.yml").read_text(encoding="utf-8"))["services"]["airflow"]
+    volumes = servico["volumes"]
+    assert "../..:/opt/projeto:ro" in volumes
+    gravaveis = [v for v in volumes if v.startswith("../..") and not v.endswith(":ro")]
+    assert gravaveis == ["../../avaliacao/rodadas/s7-retreino-airflow:/opt/projeto/avaliacao/rodadas/s7-retreino-airflow"]
+    assert "airflow-dados:/opt/airflow-dados" in volumes
+    ambiente = servico["environment"]
+    assert ambiente["AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION"] == "False"
+    assert ambiente["AIRFLOW__DATABASE__SQL_ALCHEMY_CONN"].startswith("sqlite:////opt/airflow-dados/")
+    assert servico["ports"] == ["127.0.0.1:8080:8080"]

@@ -1,6 +1,6 @@
 # DAG de retreino do RAG no Airflow, só local (s7-validacao-final, decisão 10, tarefa 7.5; #248).
 # Subir: docker compose up -d --build   (interface em http://localhost:8080, sem login, só nesta máquina)
-# Parar: docker compose down             (os volumes guardam o ambiente do projeto e o modelo baixado)
+# Parar: docker compose down             (os volumes guardam o histórico, o ambiente do projeto e o modelo)
 services:
   airflow:
     build: .
@@ -9,17 +9,29 @@ services:
       - "127.0.0.1:8080:8080"  # só nesta máquina
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      # O DAG só roda à mão (schedule=None): começar despausado evita um "Trigger" que fica na fila
+      # sem aviso depois de recriar o container (revisão do PR #264).
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "False"
+      # Banco e logs no volume airflow-dados, para o histórico sobreviver ao `docker compose down`.
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow-dados/airflow.db
+      AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow-dados/logs
       # Sem login, para a demonstração local. Nunca publicar assim.
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
       UV_PROJECT_ENVIRONMENT: /opt/venv-projeto
       UV_CACHE_DIR: /opt/cache/uv
       HF_HOME: /opt/cache/huggingface
+      PYTHONDONTWRITEBYTECODE: "1"  # o projeto é montado só para leitura
     volumes:
       - ./dags:/opt/airflow/dags:ro
-      - ../..:/opt/projeto
+      # O projeto entra só para leitura (inclusive o .env, que o DAG não usa). A única pasta com
+      # escrita é a dos resultados das execuções (revisão do PR #264).
+      - ../..:/opt/projeto:ro
+      - ../../avaliacao/rodadas/s7-retreino-airflow:/opt/projeto/avaliacao/rodadas/s7-retreino-airflow
+      - airflow-dados:/opt/airflow-dados
       - venv-projeto:/opt/venv-projeto
       - cache:/opt/cache
 
 volumes:
+  airflow-dados:
   venv-projeto:
   cache:

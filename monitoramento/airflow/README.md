@@ -39,7 +39,7 @@ docker compose up -d --build
   docker compose exec airflow airflow dags unpause retreino_rag
   docker compose exec airflow airflow dags trigger retreino_rag
   ```
-- **Primeira execução:** a tarefa `validar` instala as dependências do projeto num volume do Docker com o `uv`, e a `reindexar` baixa o modelo e5. Isso leva alguns minutos. As execuções seguintes levam menos de um minuto.
-- **Para parar:** `docker compose down`. Para apagar também o ambiente e o modelo baixados, use `docker compose down -v`.
+- **Primeira execução:** a tarefa `validar` instala as dependências do projeto num volume do Docker com o `uv`, e a `reindexar` baixa o modelo e5. Isso leva alguns minutos. As execuções seguintes levam cerca de 1 minuto, quase todo na reindexação.
+- **Para parar:** `docker compose down`. O histórico das execuções, o ambiente do projeto e o modelo ficam em volumes do Docker e voltam na próxima subida. O DAG já começa ativo. Para apagar tudo isso, use `docker compose down -v`.
 
-O código do projeto entra no container montado em `/opt/projeto`, sem cópia. O DAG sempre roda a versão que está na sua pasta.
+O código do projeto entra no container montado em `/opt/projeto`, sem cópia e **só para leitura**, e o DAG sempre roda a versão que está na sua pasta. A única pasta em que o container escreve é `avaliacao/rodadas/s7-retreino-airflow/`. O `.env` também fica visível dentro do container, só para leitura, mas o DAG não usa a chave do LLM.
