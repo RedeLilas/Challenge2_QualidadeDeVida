@@ -1,0 +1,155 @@
+# Perguntas novas de desenvolvimento da categoria "crime" (#226, s7-validacao-final, tarefa 2.1).
+# Escritas pela equipe, SEM o Claude, e sem ler as 30 perguntas de oficial.yaml.
+# Cada pergunta é conferida por outra pessoa (revisor diferente do autor).
+# A pergunta não pode disparar o alerta de risco (o validador avisa).
+# Validar: uv run python -m scripts.validar_conjuntos crime
+versao: 1
+perguntas:
+  - id: dc-001
+    categoria: crime
+    pergunta: "O que caracteriza o crime de feminicídio no direito brasileiro e quais circunstâncias podem configurar razões da condição do sexo feminino?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "Nos termos do art. 121-A do Código Penal, feminicídio é matar mulher por razões da condição do sexo feminino. Essas razões estão presentes quando o crime envolve violência doméstica e familiar ou menosprezo ou discriminação à condição de mulher. A pena é de reclusão de 20 a 40 anos."
+    pontos_obrigatorios:
+      - "Indicação do art. 121-A do Código Penal."
+      - "Morte de mulher por razões da condição do sexo feminino."
+      - "Violência doméstica e familiar."
+      - "Menosprezo ou discriminação à condição de mulher."
+      - "Pena de reclusão de 20 a 40 anos."
+    normas_aceitas:
+      - "Art. 121-A, caput e § 1º, do Código Penal."
+    fonte: "Art. 121-A do Código Penal, incluído pela Lei nº 14.994/2024"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/758797476/art-121a-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-002
+    categoria: crime
+    pergunta: "Como se distinguem a lesão corporal contra mulher por razões da condição do sexo feminino e a lesão corporal praticada no contexto doméstico?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "A distinção é esta: Art. 129, § 13, do Código Penal: aplica-se quando a lesão é praticada contra mulher por razões da condição do sexo feminino. Esse requisito pode estar presente justamente em contexto de violência doméstica e familiar, conforme o art. 5º da Lei nº 11.340/2006. Art. 129, § 9º, do Código Penal: incide quando a lesão ocorre no contexto doméstico, familiar, de coabitação ou hospitalidade, contra ascendente, descendente, irmão, cônjuge, companheiro ou pessoa com quem o agente conviva ou tenha convivido. O dispositivo não exige que a vítima seja mulher. Assim, o § 13 é específico para a violência contra a mulher fundada em gênero; o § 9º tutela a lesão praticada em relações domésticas, independentemente do sexo da vítima. Portanto, não se deve afirmar automaticamente que ambos incidem simultaneamente. O STJ reconheceu que, caracterizada a violência doméstica e familiar contra a mulher, a lesão pode enquadrar-se no § 13, afastando a desclassificação para o § 9º, no REsp 2.236.141/SC, julgado pela Sexta Turma em 12/5/2026."
+    pontos_obrigatorios:
+      - "Indicação do art. 129, § 13, do Código Penal."
+      - "Menção às razões da condição do sexo feminino."
+      - "Indicação do art. 129, § 9º, do Código Penal."
+      - "Explicação de que o § 13 é específico para mulher por razões de gênero."
+      - "Explicação de que o § 9º não exige vítima mulher."
+      - "Diferenciação entre os dois dispositivos."
+    normas_aceitas:
+      - "Art. 129, § 9º, do Código Penal."
+      - "Art. 129, § 13, do Código Penal."
+      - "Art. 5º da Lei nº 11.340/2006."
+    fonte: "Art. 129 do Código Penal"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm (art. 129, §§ 9º e 13)"
+
+  - id: dc-003
+    categoria: crime
+    pergunta: "Quando uma ameaça dirigida contra uma mulher recebe tratamento penal mais gravoso?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O art. 147 do Código Penal tipifica a ameaça como a promessa de causar mal injusto e grave. Quando praticada contra mulher por razões da condição do sexo feminino, aplica-se a pena em dobro, conforme o § 1º. Nessa hipótese, a ação penal é pública incondicionada, conforme a exceção prevista no § 2º."
+    pontos_obrigatorios:
+      - "Indicação do art. 147 do Código Penal."
+      - "Promessa de mal injusto e grave."
+      - "Pena em dobro na hipótese do § 1º."
+      - "Ação penal pública incondicionada na hipótese do § 1º."
+    normas_aceitas:
+      - "Art. 147, caput, §§ 1º e 2º, do Código Penal."
+    fonte: "Art. 147 do Código Penal"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/10621647/artigo-147-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-004
+    categoria: crime
+    pergunta: "Quais elementos devem estar presentes para que a perseguição reiterada contra uma mulher configure o crime de stalking?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O art. 147-A do Código Penal exige perseguição reiterada, por qualquer meio, capaz de ameaçar a integridade física ou psicológica, restringir a locomoção ou invadir ou perturbar a liberdade ou privacidade da vítima. Um contato isolado, ainda que inconveniente, em regra não preenche o requisito de reiteração necessário ao stalking."
+    pontos_obrigatorios:
+      - "Indicação do art. 147-A do Código Penal."
+      - "Reiteração da perseguição."
+      - "Invasão ou perturbação da liberdade ou privacidade."
+      - "Diferenciação entre perseguição reiterada e contato isolado."
+    normas_aceitas:
+      - "Art. 147-A, caput e § 1º, II, do Código Penal."
+    fonte: "Art. 147-A do Código Penal"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/386677989/artigo-147a-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-005
+    categoria: crime
+    pergunta: "O que caracteriza o crime de violência psicológica contra a mulher?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O art. 147-B do Código Penal prevê o crime quando o agente causa dano emocional à mulher que prejudique e perturbe seu pleno desenvolvimento ou quando visa degradar ou controlar suas ações, comportamentos, crenças e decisões. A conduta pode ocorrer por ameaça, constrangimento, humilhação, manipulação, isolamento, chantagem ou outros meios que prejudiquem a saúde psicológica e a autodeterminação. A pena é aumentada de metade se houver uso de inteligência artificial ou recurso tecnológico que altere imagem ou som da vítima."
+    pontos_obrigatorios:
+      - "Indicação do art. 147-B do Código Penal."
+      - "Dano emocional que prejudique e perturbe o pleno desenvolvimento da mulher ou finalidade de degradar ou controlar suas ações."
+      - "Menção a meios de execução previstos no tipo penal."
+      - "Referência à saúde psicológica e à autodeterminação."
+    normas_aceitas:
+      - "Art. 147-B do Código Penal."
+      - "Art. 7º, II, da Lei nº 11.340/2006."
+    fonte: "Art. 147-B do Código Penal; Lei nº 15.123/2025"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/434374354/artigo-147b-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-006
+    categoria: crime
+    pergunta: "Qual é a diferença entre estupro e estupro de vulnerável quando a vítima é mulher?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O estupro, previsto no art. 213 do Código Penal, exige constrangimento mediante violência ou grave ameaça. O estupro de vulnerável, previsto no art. 217-A, abrange a prática de conjunção carnal ou ato libidinoso com menor de 14 anos, com pessoa sem discernimento necessário ou com pessoa que não possa oferecer resistência. A vulnerabilidade é absoluta e não pode ser relativizada; o consentimento, a experiência sexual anterior, relações anteriores ou gravidez resultante do crime não afastam a incidência do tipo penal."
+    pontos_obrigatorios:
+      - "Indicação dos arts. 213 e 217-A do Código Penal."
+      - "Violência ou grave ameaça no estupro."
+      - "Menor de 14 anos no estupro de vulnerável."
+      - "Falta do discernimento necessário para o ato em razão de enfermidade ou deficiência mental, ou impossibilidade de oferecer resistência por qualquer outra causa."
+      - "Presunção absoluta de vulnerabilidade."
+      - "Irrelevância do consentimento, experiência sexual, relações anteriores e gravidez resultante do crime."
+    normas_aceitas:
+      - "Arts. 213 e 217-A do Código Penal."
+    fonte: "Arts. 213 e 217-A do Código Penal; Lei nº 15.353/2026"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/10612010/artigo-213-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940; https://www.jusbrasil.com.br/topicos/28003927/artigo-217a-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-007
+    categoria: crime
+    pergunta: "Em que consiste o crime de assédio sexual praticado contra uma mulher no ambiente de trabalho?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O art. 216-A do Código Penal exige constrangimento com finalidade de obter vantagem ou favorecimento sexual, mediante prevalecimento de superioridade hierárquica ou ascendência decorrente de emprego, cargo ou função. Sem essa relação funcional de superioridade ou ascendência, a conduta não configura, por esse fundamento, assédio sexual, podendo eventualmente ser enquadrada em outro tipo penal, como importunação sexual, se presentes seus requisitos."
+    pontos_obrigatorios:
+      - "Indicação do art. 216-A do Código Penal."
+      - "Constrangimento."
+      - "Finalidade de obter vantagem ou favorecimento sexual."
+      - "Superioridade hierárquica ou ascendência funcional."
+      - "Diferenciação em relação à importunação sexual quando não houver superioridade hierárquica ou ascendência decorrente de emprego, cargo ou função."
+    normas_aceitas:
+      - "Art. 216-A do Código Penal."
+      - "Art. 215-A do Código Penal."
+    fonte: "Art. 216-A do Código Penal; art. 215-A do Código Penal"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/28003933/artigo-216a-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940; https://www.jusbrasil.com.br/topicos/204961063/artigo-215a-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
+
+  - id: dc-008
+    categoria: crime
+    pergunta: "Quando a divulgação de imagem íntima de uma mulher sem seu consentimento configura crime?"
+    autor: "Vítor Gonçalves"
+    resposta_esperada: "O art. 218-C do Código Penal pune oferecer, transmitir, publicar, distribuir ou divulgar, sem consentimento da vítima, registro contendo cena de sexo, nudez ou pornografia. O crime de divulgação não se confunde com o art. 216-B: este pune a produção, fotografia, filmagem ou registro não autorizado do conteúdo íntimo, enquanto o art. 218-C pune sua disponibilização ou divulgação. A pena pode ser aumentada quando houver relação íntima de afeto, vingança ou humilhação."
+    pontos_obrigatorios:
+      - "Indicação do art. 218-C do Código Penal."
+      - "Ausência de consentimento da vítima."
+      - "Indicação de núcleo do tipo, como publicar, transmitir ou divulgar."
+      - "Conteúdo de sexo, nudez ou pornografia."
+      - "Causa de aumento por relação íntima de afeto, vingança ou humilhação."
+      - "Diferenciação entre divulgação do art. 218-C e registro do art. 216-B."
+    normas_aceitas:
+      - "Art. 218-C do Código Penal."
+      - "Art. 216-B do Código Penal."
+    fonte: "Arts. 216-B e 218-C do Código Penal; Lei nº 13.772/2018"
+    conferencia:
+      revisor: "Léo Alec Marquez de Barros"
+      fonte_conferida: "https://www.jusbrasil.com.br/topicos/251293406/artigo-216b-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940; https://www.jusbrasil.com.br/topicos/204961035/artigo-218c-do-decreto-lei-n-2848-de-07-de-dezembro-de-1940"
