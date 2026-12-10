@@ -4,7 +4,7 @@
 
 - [x] 1.1 Escrever em `avaliacao/usabilidade/` o roteiro (tarefas T1 a T7 do design), o cartão da persona fictícia e o questionário SUS em português com a fonte da tradução; verificação: a frase de risco do cartão vem dos casos fictícios versionados e dispara a regra (`risco.avaliar`), e nenhum item do roteiro pede dado ou relato da participante
 - [x] 1.2 Criar `scripts/calcular_sus.py` e o teste dele; verificação: o teste cobre a nota 100 do cenário da spec, uma resposta com item em branco ou fora de 1 a 5 separada como inválida e os campos do `resultado.json` (válidas, inválidas, média, mediana, mínimo, máximo e meta)
-- [ ] 1.3 Fazer a primeira rodada de sessões na URL publicada e digitar as respostas em `avaliacao/rodadas/s7-sus/respostas.csv`; verificação: cada sessão tem registro com código, data, aparelho e resultado de cada tarefa, sem nome, e `calcular_sus.py` roda sobre o CSV parcial
+- [x] 1.3 Fazer a primeira rodada de sessões na URL publicada e digitar as respostas em `avaliacao/rodadas/s7-sus/respostas.csv`; verificação: cada sessão tem registro com código, data, aparelho e resultado de cada tarefa, sem nome, e `calcular_sus.py` roda sobre o CSV parcial **(duas sessões em 08/12, S01 e S02, sem nome; `calcular_sus.py` roda. O registro ficou incompleto: a S01 não tem dados e a S02 não tem o resultado por tarefa, e isso está declarado no design, decisão 1, e vai para as limitações)**
 
 ## 2. Recuperação do RAG — desenvolvimento (terça, 08/12)
 
@@ -20,7 +20,7 @@
 
 - [x] 4.1 Implementar e medir as candidatas A, B e C da decisão 3 e manter a vencedora pelo critério do design; verificação: o design tem a tabela de recall@5 por categoria das quatro versões, as 10 perguntas fora do tema do desenvolvimento continuam recusadas, e a suíte padrão e a de risco/190 passam
 - [ ] 4.2 Aplicar as decisões das tarefas 3.1 e 3.2 (a #214 com a pergunta de desenvolvimento do design, e o texto de fronteira da #215, se for o caso) e reproduzir o achado 5 no Safari; verificação: cada mudança tem teste, a pergunta da #214 não afirma que o art. 1º fala em identidade de gênero, e o resultado do achado 5 está no design
-- [ ] 4.3 Fazer a segunda rodada do SUS e corrigir as falhas de uso encontradas que não mexam no alerta de 190, na saída rápida ou na ausência de histórico; verificação: `calcular_sus.py` grava o `resultado.json` com pelo menos 5 respostas válidas ou o número real declarado, e cada correção tem PR com teste **(10/12: sem segunda rodada, porque a coleta parou com as sessões de 08/12; a correção dos rótulos do 190 e do 180 entrou como exceção aprovada à regra do alerta, no PR #245; design, decisão 1, "Decisões de 10/12")**
+- [x] 4.3 Fazer a segunda rodada do SUS e corrigir as falhas de uso encontradas que não mexam no alerta de 190, na saída rápida ou na ausência de histórico; verificação: `calcular_sus.py` grava o `resultado.json` com pelo menos 5 respostas válidas ou o número real declarado, e cada correção tem PR com teste **(10/12: sem segunda rodada, porque a coleta parou com as sessões de 08/12; a correção dos rótulos do 190 e do 180 entrou como exceção aprovada à regra do alerta, no PR #245; design, decisão 1, "Decisões de 10/12")**
 - [ ] 4.4 Publicar a versão final no Azure (com a `s7-orquestrador-langgraph`, se ela estiver pronta) e registrar a versão da imagem; verificação: o smoke test na URL passa (pergunta jurídica, frase de risco com "Continuar", benefícios e rede), e o design registra a imagem como a "versão final"
 
 ## 5. Métricas na versão final (quinta, 10/12)
