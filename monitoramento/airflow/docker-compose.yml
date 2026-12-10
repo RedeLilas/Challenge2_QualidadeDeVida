@@ -1,0 +1,25 @@
+# DAG de retreino do RAG no Airflow, só local (s7-validacao-final, decisão 10, tarefa 7.5; #248).
+# Subir: docker compose up -d --build   (interface em http://localhost:8080, sem login, só nesta máquina)
+# Parar: docker compose down             (os volumes guardam o ambiente do projeto e o modelo baixado)
+services:
+  airflow:
+    build: .
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"  # só nesta máquina
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      # Sem login, para a demonstração local. Nunca publicar assim.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      UV_PROJECT_ENVIRONMENT: /opt/venv-projeto
+      UV_CACHE_DIR: /opt/cache/uv
+      HF_HOME: /opt/cache/huggingface
+    volumes:
+      - ./dags:/opt/airflow/dags:ro
+      - ../..:/opt/projeto
+      - venv-projeto:/opt/venv-projeto
+      - cache:/opt/cache
+
+volumes:
+  venv-projeto:
+  cache:

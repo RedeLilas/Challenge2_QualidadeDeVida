@@ -320,6 +320,17 @@ Alternativas consideradas:
 - **Teste de fumaça numa URL errada:** falha, com o código 1 e "não respondeu". Isso foi conferido com `scripts/fumaca.py --url https://rede-lilas-errado.azurewebsites.net` e está coberto em `tests/test_publicar.py`.
 - **Limitação:** se o teste de fumaça falhar, a imagem nova já está no ar. A volta é rodar o workflow de novo com a tag anterior, sem reversão automática.
 
+**Execução do DAG de retreino (10/12/2026, #248, `monitoramento/airflow/`):**
+- **Airflow 3.4.0 em modo standalone** (imagem `apache/airflow:slim-3.4.0-python3.12`): agendador, API e interface num container só, com SQLite. Usou ~1 GB de memória parado.
+  - O código do projeto entra montado, e as tarefas o rodam com o `uv`, num ambiente próprio guardado num volume do Docker.
+  - A interface fica sem login e só aceita conexões da própria máquina.
+- **Tarefas:** `validar` → `reindexar` → `medir` → `comparar`, com `scripts/retreino.py`. As mesmas etapas rodam sem o Airflow.
+- **Execução completa** (`manual__2026-12-10T18:29:47`, `avaliacao/rodadas/s7-retreino-airflow/20261210T182947/`):
+  - as quatro tarefas terminaram com sucesso, em 2 min 33 s, contando a reindexação de 581 trechos (106 s, com o download do modelo e5);
+  - **recall@5 de 21/23, igual à linha de base** (a base atual, `s7-recuperacao-2026-12-10-2`, versão B);
+  - nenhuma categoria piorou, e a marca `publicar` ficou "não" ("não melhorou").
+- **Ajuste no caminho:** a primeira execução falhou antes de rodar, porque uma execução manual do Airflow 3 não tem data lógica, e o `ts_nodash` ficava indefinido. A pasta da execução passou a usar a hora do disparo (`run_after`).
+
 Alternativas consideradas:
 - **CD sem aprovação:** fere a regra da equipe de confirmar antes de publicar. Descartado.
 - **Webhook do ACR no App Service** (publica a cada envio de uma tag fixa): não tem aprovação nem teste de fumaça. Descartado.
