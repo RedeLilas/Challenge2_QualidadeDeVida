@@ -9,11 +9,7 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
-# Top 8 no jurídico desde 10/12/2026 (candidata A da s7-validacao-final, decisão 3): no desenvolvimento,
-# o recall de "crime" passou de 10/12 para 11/12 sem piorar outra categoria (scripts/medir_recuperacao.py).
-K = 8
-# Benefícios continua com o top 5 em que o limite e a recuperação foram calibrados na S4.
-K_BENEFICIOS = 5
+K = 5
 EIXOS = {"juridico"}
 EIXOS_BENEFICIOS = {"beneficios", "df"}
 # Abaixo desta similaridade (cosseno, e5-base) com o trecho mais parecido, recusa sem chamar o LLM.
@@ -456,14 +452,13 @@ def responder(
     recusa: str = RECUSA,
     incluir_aviso: bool = False,
     pergunta_busca: str | None = None,
-    k: int = K,
 ) -> dict:
     """Recupera os trechos, pergunta ao LLM e só devolve a resposta em português e com as citações conferidas."""
     extra_recusa = {"aviso": None} if incluir_aviso else {}
     if eixos == EIXOS and RE_IDENTIDADE_GENERO.search(_sem_acento(pergunta)):
         return {"resposta": ENCAMINHAMENTO_IDENTIDADE_GENERO, "citacoes": [], "recusada": True, **extra_recusa}
     consulta = pergunta if pergunta_busca is None else pergunta_busca
-    resultados = indice.buscar(consulta, k=k, eixos=eixos)
+    resultados = indice.buscar(consulta, k=K, eixos=eixos)
     if not resultados or resultados[0][1] < limite:
         # A base não sustenta a resposta: recusa sem gastar uma chamada ao LLM.
         return {"resposta": recusa, "citacoes": [], "recusada": True, **extra_recusa}
@@ -495,7 +490,6 @@ def explicar_beneficio(
         recusa=RECUSA_BENEFICIOS,
         incluir_aviso=True,
         pergunta_busca=expandir_siglas_beneficios(pergunta),
-        k=K_BENEFICIOS,
     )
 
 

@@ -135,13 +135,29 @@ def test_busca_hibrida_devolve_k_trechos_do_eixo():
     assert all(t["eixo"] == "juridico" for t in recuperados)
 
 
+RUBRICAS = {"147": "Ameaça", "216-A": "Assédio sexual"}
+
+
 def test_rubrica_entra_uma_vez_e_so_no_codigo_penal():
     trechos = TRECHOS + [_trecho("Código Penal", "216-A", "Assédio sexual\nArt. 216-A. Constranger alguém")]
-    saida = m.com_rubricas(trechos)
+    saida = m.com_rubricas(trechos, RUBRICAS)
     assert saida[0]["texto"].startswith("Ameaça\nArt. 147")
     assert saida[-1]["texto"].count("Assédio sexual") == 1
     assert saida[3]["texto"] == TRECHOS[3]["texto"]
     assert TRECHOS[0]["texto"].startswith("Art. 147")  # a entrada não muda
+
+
+def test_sem_rubricas_desfaz_com_rubricas():
+    # A linha de base é reconstruída da base com rubricas: tirar e pôr de novo devolve o mesmo texto.
+    com = m.com_rubricas(TRECHOS, RUBRICAS)
+    assert [t["texto"] for t in m.sem_rubricas(com, RUBRICAS)] == [t["texto"] for t in TRECHOS]
+    assert m.sem_rubricas(com, {"216-A": "Assédio sexual"})[0]["texto"].startswith("Ameaça\n")
+
+
+def test_rubricas_do_codigo_penal_vem_de_fontes_yaml():
+    rubricas = m.rubricas_codigo_penal()
+    assert rubricas["147-A"] == "Perseguição" and rubricas["215-A"] == "Importunação sexual"
+    assert m.RUBRICAS_ANTERIORES <= set(rubricas)
 
 
 def _resultado(crime: int, outra: int = 1) -> dict:
@@ -163,17 +179,19 @@ def test_criterio_sem_melhora_fica_a_atual():
     assert m.escolher(resultados, {"atual": 3, "A": 3, "B": 3, "C": 3}) == "atual"
 
 
-def test_extras_com_llm_mostram_a_recusa_de_cada_top_k():
-    # O LLM falso cita o 6º trecho: no top 5 a citação não confere e a resposta é recusada; no top 8, passa.
+def test_extras_com_llm_mostram_a_recusa_em_cada_indice():
+    # O LLM falso cita o art. 15: no índice que não o recupera, a citação não confere e a resposta é recusada.
     from tests.test_juridico import IndiceFalso, LLMFalso, trecho
 
-    trechos = [trecho("Lei 11.340/2006", str(artigo)) for artigo in (10, 11, 12, 13, 14, 15, 16, 17)]
+    sem = IndiceFalso([trecho("Lei 11.340/2006", str(artigo)) for artigo in (10, 11, 12, 13, 14)])
+    com = IndiceFalso([trecho("Lei 11.340/2006", str(artigo)) for artigo in (15, 11, 12, 13, 14)])
     llm = LLMFalso("Resposta fictícia (Lei 11.340/2006, art. 15).")
-    saida = m.recusas_extras_com_llm([{"id": "x1", "pergunta": "Pergunta fictícia fora do tema?"}], IndiceFalso(trechos), llm)
+    saida = m.recusas_extras_com_llm([{"id": "x1", "pergunta": "Pergunta fictícia fora do tema?"}], llm, {"atual": sem, "B": com})
     assert saida == [
         {
             "id": "x1",
-            "top5": {"recusada": True, "citacoes": []},
-            "top8": {"recusada": False, "citacoes": ["Lei 11.340/2006, art. 15"]},
+            "atual": {"recusada": True, "citacoes": []},
+            "B": {"recusada": False, "citacoes": ["Lei 11.340/2006, art. 15"]},
         }
     ]
+    assert sem.chamadas[0]["k"] == 5  # o top k do jurídico de produção

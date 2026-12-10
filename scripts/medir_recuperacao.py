@@ -7,22 +7,24 @@ um artigo aceito no gabarito (mesma lei e mesmo artigo; inciso e parágrafo não
 sai no total e por categoria. As 10 perguntas fora do tema mostram a similaridade do primeiro
 trecho, que decide a recusa pelo limite antes do LLM.
 
-As versões comparadas são a de antes da decisão 3 (a linha de base, "atual") e as três candidatas:
-    atual  top 5, só o e5 (até 10/12/2026; desde então, o jurídico usa a A)
-    A      top 8, só o e5
-    B      top 5, só o e5, com a rubrica do artigo do Código Penal no texto que vira vetor
-    C      top 5, e5 somado a um BM25 por reciprocal rank fusion
+Cada busca é medida no top 5 (o critério da decisão 3) e no top 8 (o que a candidata A mandaria ao
+LLM), para as versões serem comparadas no mesmo k:
+    atual  só o e5, sem as rubricas incluídas em 10/12/2026 (a linha de base)
+    B      só o e5, com a rubrica de cada artigo do Código Penal (dados/fontes/fontes.yaml) no texto
+    C      a base da atual, com o e5 somado a um BM25 por reciprocal rank fusion
+A candidata A é a atual no top 8; no top 5, ela é igual à atual. Desde 10/12/2026, a base de
+dados/leis/ já traz as rubricas (a B venceu): a atual é reconstruída tirando as rubricas novas.
 
 O conjunto oficial nunca é lido.
 
 Uso:
-    uv run python -m scripts.medir_recuperacao                 # as quatro versões, na tela
-    uv run python -m scripts.medir_recuperacao --versao atual  # só a linha de base
-    uv run python -m scripts.medir_recuperacao --gravar        # também grava em avaliacao/rodadas/
+    uv run python -m scripts.medir_recuperacao           # na tela
+    uv run python -m scripts.medir_recuperacao --gravar  # também grava em avaliacao/rodadas/
 
 As extras acima do limite dependem da conferência de citação, que depende do LLM. Para conferir a
-recusa delas com top 5 e top 8 (só perguntas fictícias; a chave fica só no .env):
-    uv run --env-file .env python -m scripts.medir_recuperacao --versao atual --extras-llm
+recusa delas na atual e na B, no top 5 (só perguntas fictícias; a chave fica só no .env):
+    uv run --env-file .env python -m scripts.medir_recuperacao --extras-llm             # LLM do .env
+    uv run --env-file .env python -m scripts.medir_recuperacao --extras-llm --deepseek --gravar
 """
 from __future__ import annotations
 
@@ -45,32 +47,13 @@ PASTA_RODADAS = RAIZ / "avaliacao" / "rodadas"
 EIXOS = {"juridico"}
 K_ATUAL = 5
 K_CANDIDATA_A = 8
+KS = (K_ATUAL, K_CANDIDATA_A)
 # Constante usual do reciprocal rank fusion (Cormack et al., 2009): reduz o peso das primeiras posições.
 RRF_K = 60
-VERSOES = ("atual", "A", "B", "C")
+BUSCAS = ("atual", "B", "C")
 
-# Nome do crime no Código Penal (a rubrica que o Planalto mostra acima do artigo). Os arts. 181 a 183
-# são disposições gerais, sem rubrica própria.
-RUBRICAS_CODIGO_PENAL = {
-    "121-A": "Feminicídio",
-    "129": "Lesão corporal",
-    "138": "Calúnia",
-    "139": "Difamação",
-    "140": "Injúria",
-    "147": "Ameaça",
-    "147-A": "Perseguição",
-    "147-B": "Violência psicológica contra a mulher",
-    "148": "Sequestro e cárcere privado",
-    "163": "Dano",
-    "213": "Estupro",
-    "215-A": "Importunação sexual",
-    "216-A": "Assédio sexual",
-    "216-B": "Registro não autorizado da intimidade sexual",
-    "217-A": "Estupro de vulnerável",
-    "218-C": (
-        "Divulgação de cena de estupro ou de cena de estupro de vulnerável, de cena de sexo ou de pornografia"
-    ),
-}
+# Rubricas que a base já tinha antes da decisão 3: ficam também na linha de base.
+RUBRICAS_ANTERIORES = {"216-A", "216-B", "217-A"}
 
 ARTIGO = r"\d+(?:\.\d{3})?(?:-[A-Z])?"
 # "art. 7º", "Art. 129, § 9º", "Arts. 213 e 217-A": a lista para no primeiro item que não é artigo.
@@ -185,13 +168,35 @@ def busca_hibrida(indice, k: int = K_ATUAL) -> Busca:
     return buscar
 
 
-def com_rubricas(trechos: list[dict], rubricas: dict[str, str] = RUBRICAS_CODIGO_PENAL) -> list[dict]:
-    """Cópia dos trechos com a rubrica na primeira linha do texto, como a ingestão já faz no 216-A."""
+def rubricas_codigo_penal() -> dict[str, str]:
+    """Artigo -> rubrica do Código Penal em dados/fontes/fontes.yaml, de onde a ingestão as tira."""
+    from app.rag.ingestao import carregar_normas
+
+    return next(n for n in carregar_normas() if n["citacao"] == "Código Penal").get("rubricas", {})
+
+
+def _rubrica(trecho: dict, rubricas: dict[str, str]) -> str | None:
+    return rubricas.get(trecho["artigo"]) if trecho["lei"] == "Código Penal" else None
+
+
+def com_rubricas(trechos: list[dict], rubricas: dict[str, str]) -> list[dict]:
+    """Cópia dos trechos com a rubrica na primeira linha do texto, como a ingestão faz."""
     saida = []
     for t in trechos:
-        rubrica = rubricas.get(t["artigo"]) if t["lei"] == "Código Penal" else None
-        if rubrica and not t["texto"].startswith(rubrica):
+        rubrica = _rubrica(t, rubricas)
+        if rubrica and not t["texto"].startswith(f"{rubrica}\n"):
             t = {**t, "texto": f"{rubrica}\n{t['texto']}"}
+        saida.append(t)
+    return saida
+
+
+def sem_rubricas(trechos: list[dict], rubricas: dict[str, str]) -> list[dict]:
+    """Cópia dos trechos sem a rubrica na primeira linha do texto: o contrário de com_rubricas."""
+    saida = []
+    for t in trechos:
+        rubrica = _rubrica(t, rubricas)
+        if rubrica and t["texto"].startswith(f"{rubrica}\n"):
+            t = {**t, "texto": t["texto"].removeprefix(f"{rubrica}\n")}
         saida.append(t)
     return saida
 
@@ -231,20 +236,20 @@ def similaridades_extras(extras: list[dict], indice, limite: float) -> list[dict
     return saida
 
 
-def recusas_extras_com_llm(extras: list[dict], indice, cliente, ks: tuple[int, ...] = (K_ATUAL, K_CANDIDATA_A)) -> list[dict]:
-    """Cada extra pelo jurídico de verdade (limite, LLM e conferência de citação), com cada top k.
+def recusas_extras_com_llm(extras: list[dict], cliente, indices: dict[str, object]) -> list[dict]:
+    """Cada extra pelo jurídico de verdade (limite, LLM e conferência de citação), em cada índice.
 
-    As extras acima do limite só são recusadas pela conferência de citação, e um top maior amplia o
-    que ela aceita: esta é a parte da recusa que a similaridade sozinha não mostra.
+    As extras acima do limite só são recusadas pela conferência de citação, e trechos diferentes
+    mudam o que ela aceita: esta é a parte da recusa que a similaridade sozinha não mostra.
     """
     from app.rag import resposta
 
     saida = []
     for e in extras:
         linha = {"id": e["id"]}
-        for k in ks:
-            r = resposta.responder(e["pergunta"], indice, cliente, k=k)
-            linha[f"top{k}"] = {"recusada": r["recusada"], "citacoes": [c["citacao"] for c in r["citacoes"]]}
+        for nome, indice in indices.items():
+            r = resposta.responder(e["pergunta"], indice, cliente)
+            linha[nome] = {"recusada": r["recusada"], "citacoes": [c["citacao"] for c in r["citacoes"]]}
         saida.append(linha)
     return saida
 
@@ -276,74 +281,89 @@ def escolher(resultados: dict[str, dict], extras_recusadas: dict[str, int]) -> s
     return melhor
 
 
-def rodar(versoes: tuple[str, ...] = VERSOES, extras_llm: bool = False) -> dict:
+def rodar(extras_llm: bool = False) -> dict:
     from app.rag.indice import Indice, carregar_trechos
     from app.rag.resposta import LIMITE_SIMILARIDADE
 
     perguntas, extras = carregar_perguntas()
     trechos = [t for t in carregar_trechos() if t["eixo"] in EIXOS]
     leis = {t["lei"] for t in trechos}
-    atual = Indice(trechos)
-    indices = {"atual": atual, "A": atual, "C": atual}
-    if "B" in versoes:
-        indices["B"] = Indice(com_rubricas(trechos))
+    novas = {a: r for a, r in rubricas_codigo_penal().items() if a not in RUBRICAS_ANTERIORES}
+    base = Indice(sem_rubricas(trechos, novas))
+    indices = {"atual": base, "B": Indice(com_rubricas(trechos, novas)), "C": base}
     buscas = {
-        "atual": lambda: busca_e5(atual, K_ATUAL),
-        "A": lambda: busca_e5(atual, K_CANDIDATA_A),
-        "B": lambda: busca_e5(indices["B"], K_ATUAL),
-        "C": lambda: busca_hibrida(atual, K_ATUAL),
+        "atual": lambda k: busca_e5(base, k),
+        "B": lambda k: busca_e5(indices["B"], k),
+        "C": lambda k: busca_hibrida(base, k),
     }
     resultados, extras_recusadas = {}, {}
-    for versao in versoes:
-        resultado = medir(perguntas, buscas[versao](), leis)
-        resultado["extras"] = similaridades_extras(extras, indices[versao], LIMITE_SIMILARIDADE)
-        resultado["menor_do_tema"] = menor_similaridade_do_tema(perguntas, indices[versao])
-        extras_recusadas[versao] = sum(e["recusada_pelo_limite"] for e in resultado["extras"])
-        resultados[versao] = resultado
+    for nome in BUSCAS:
+        resultado = {f"top{k}": medir(perguntas, buscas[nome](k), leis) for k in KS}
+        resultado["extras"] = similaridades_extras(extras, indices[nome], LIMITE_SIMILARIDADE)
+        resultado["menor_do_tema"] = menor_similaridade_do_tema(perguntas, indices[nome])
+        extras_recusadas[nome] = sum(e["recusada_pelo_limite"] for e in resultado["extras"])
+        resultados[nome] = resultado
+    # O critério é o recall@5: nele, a A (a atual com mais trechos) é igual à atual e não pode vencer.
+    no_top5 = {nome: r[f"top{K_ATUAL}"] for nome, r in resultados.items()}
     saida = {
         "data": date.today().isoformat(),
         "conjuntos": [str(c.relative_to(RAIZ)) for c in CONJUNTOS],
         "limite_similaridade": LIMITE_SIMILARIDADE,
-        "versoes": resultados,
+        "rubricas_novas": novas,
+        "buscas": resultados,
+        "vencedora": escolher(no_top5, extras_recusadas),
     }
-    if "atual" in resultados and len(resultados) > 1:
-        saida["vencedora"] = escolher(resultados, extras_recusadas)
     if extras_llm:
         from app import llm
 
         cliente = llm.cliente()
-        saida["extras_llm"] = {"modelo": cliente.modelo, "respostas": recusas_extras_com_llm(extras, atual, cliente)}
+        por_indice = {"atual": base, "B": indices["B"]}
+        saida["extras_llm"] = {"modelo": cliente.modelo, "respostas": recusas_extras_com_llm(extras, cliente, por_indice)}
     return saida
 
 
 def _imprimir(saida: dict) -> None:
-    for versao, r in saida["versoes"].items():
-        categorias = ", ".join(f"{c} {v['acertos']}/{v['total']}" for c, v in r["por_categoria"].items())
+    for nome, r in saida["buscas"].items():
         recusadas = sum(e["recusada_pelo_limite"] for e in r["extras"])
-        print(f"{versao:5} {r['acertos']}/{r['total']}  [{categorias}]")
-        print(f"      extras recusadas pelo limite: {recusadas}/{len(r['extras'])}; menor do tema: {r['menor_do_tema']}")
-        for falha in r["falhas"]:
-            print(f"      sem acerto {falha['id']}: {falha['recuperados']}")
-    if "vencedora" in saida:
-        print(f"vencedora: {saida['vencedora']}")
+        print(f"{nome}: extras recusadas pelo limite {recusadas}/{len(r['extras'])}; menor do tema {r['menor_do_tema']}")
+        for k in KS:
+            m = r[f"top{k}"]
+            categorias = ", ".join(f"{c} {v['acertos']}/{v['total']}" for c, v in m["por_categoria"].items())
+            print(f"  top {k}: {m['acertos']}/{m['total']}  [{categorias}]")
+            for falha in m["falhas"]:
+                print(f"      sem acerto {falha['id']}: {falha['recuperados']}")
+    print(f"vencedora pelo recall@5: {saida['vencedora']}")
     if "extras_llm" in saida:
-        print(f"extras com o LLM ({saida['extras_llm']['modelo']}):")
+        print(f"extras com o LLM ({saida['extras_llm']['modelo']}), top {K_ATUAL}:")
         for linha in saida["extras_llm"]["respostas"]:
             print(f"      {linha['id']}: " + "; ".join(f"{k} recusada={v['recusada']} {v['citacoes']}" for k, v in linha.items() if k != "id"))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--versao", action="append", choices=VERSOES, help="padrão: as quatro")
     parser.add_argument("--gravar", action="store_true", help="grava avaliacao/rodadas/s7-recuperacao-<data>/")
     parser.add_argument(
-        "--extras-llm", action="store_true", help="também passa as extras pelo LLM do .env, com top 5 e top 8"
+        "--extras-llm", action="store_true", help="também passa as extras pelo LLM do .env, na atual e na B"
+    )
+    parser.add_argument(
+        "--deepseek", action="store_true", help="com --extras-llm: usa o deepseek-flash, como em produção (DEEPSEEK_API_KEY)"
     )
     args = parser.parse_args()
-    saida = rodar(tuple(args.versao) if args.versao else VERSOES, extras_llm=args.extras_llm)
+    if args.deepseek:
+        if not args.extras_llm:
+            parser.error("--deepseek só vale com --extras-llm")
+        # A mesma configuração de produção da medição da #213; sem a chave, sai sem enviar nada.
+        from scripts.medir_regra_213 import _configurar_llm
+
+        _configurar_llm(local=False)
+    saida = rodar(extras_llm=args.extras_llm)
     _imprimir(saida)
     if args.gravar:
-        pasta = PASTA_RODADAS / f"s7-recuperacao-{saida['data']}"
+        # Uma rodada nunca sobrescreve outra: a segunda do mesmo dia ganha o sufixo -2, e assim por diante.
+        pasta, n = PASTA_RODADAS / f"s7-recuperacao-{saida['data']}", 1
+        while (pasta / "resultado.json").exists():
+            n += 1
+            pasta = PASTA_RODADAS / f"s7-recuperacao-{saida['data']}-{n}"
         pasta.mkdir(parents=True, exist_ok=True)
         (pasta / "resultado.json").write_text(json.dumps(saida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"gravado em {pasta.relative_to(RAIZ)}/resultado.json")

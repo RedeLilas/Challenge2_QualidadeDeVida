@@ -98,10 +98,10 @@ def test_responde_com_resposta_e_citacoes(cliente):
     assert resposta.headers["cache-control"] == "no-store"
 
 
-def test_busca_8_trechos_so_no_eixo_juridico(cliente):
+def test_busca_5_trechos_so_no_eixo_juridico(cliente):
     _, indice = usar("Resposta (Lei 11.340/2006, art. 7º).")
     cliente.post("/juridico", json={"pergunta": PERGUNTA})
-    assert indice.chamadas == [{"pergunta": PERGUNTA, "k": 8, "eixos": {"juridico"}}]
+    assert indice.chamadas == [{"pergunta": PERGUNTA, "k": 5, "eixos": {"juridico"}}]
 
 
 def test_prompt_leva_os_trechos_recuperados_e_a_pergunta(cliente):
