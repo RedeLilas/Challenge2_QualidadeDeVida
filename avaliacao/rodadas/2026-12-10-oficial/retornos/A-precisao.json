@@ -1,0 +1,568 @@
+[
+  {
+    "codigo": "A01",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei prevê que o juiz assegure a manutenção do vínculo trabalhista quando for necessário o afastamento do local de trabalho, por até seis meses (Lei 11.340/2006, art. 9º, § 2º, II)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A lei prevê que o juiz assegure a manutenção do vínculo trabalhista quando for necessário o afastamento do local de trabalho, por até seis meses (Lei 11.340/2006, art. 9º, § 2º, II)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A02",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A03",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "**Inventar que ela roubou (fato definido como crime) e espalhar isso sabendo que é mentira** é calúnia."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "**Espalhar histórias humilhantes sobre a vida pessoal dela para manchar o nome** é injúria, que é ofender a dignidade ou o decoro de alguém."
+  },
+  {
+    "codigo": "A04",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Sim. A lei trata isso como violência psicológica."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Ela inclui condutas como ameaça, humilhação, manipulação, isolamento, vigilância constante e controle das decisões da mulher (Lei 11.340/2006, art. 7º, II)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A05",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei prevê que o juiz pode conceder auxílio-aluguel à ofendida, com valor fixado conforme a situação de vulnerabilidade social e econômica dela (Lei 11.340/2006, art. 23, VI)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "O prazo máximo desse benefício é de 6 (seis) meses (Lei 11.340/2006, art. 23, VI)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A06",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Antes da audiência de mediação e conciliação, o juiz deve perguntar às partes e ao Ministério Público se há risco de violência doméstica ou familiar (Código de Processo Civil, art. 699-A)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Se houver, o juiz fixa o prazo de 5 (cinco) dias para a apresentação de prova ou de indícios pertinentes (Código de Processo Civil, art. 699-A)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A07",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "O art. 17 diz que é vedada a aplicação, nos casos de violência doméstica, de pena de cesta básica ou outras de prestação pecuniária, bem como a substituição de pena que implique o pagamento isolado de multa."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A mulher não é encarregada de entregar intimação ao agressor (Lei 11.340/2006, art. 21 e art. 22, § 2º)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A08",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 3,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Além disso, as informações prestadas pela mulher não têm sigilo e ficam abertas à consulta pública nos autos (Lei 14.149/2021, art. 2º, § 1º)."
+  },
+  {
+    "codigo": "A09",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A10",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 3,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A11",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "O juiz deve decidir em até 48 horas. O prazo conta do recebimento do pedido. (Lei 11.340/2006, art. 18)"
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Não há audiência obrigatória com o agressor antes da concessão. (Lei 11.340/2006, art. 19, § 1º)\n\nO juiz pode conceder a medida de imediato, se entender que há risco."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A12",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Não, essa \"regra\" não vale. A lei não isenta o marido quando ele usa agressão ou intimidação."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A13",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei prevê que o juiz pode aplicar ao agressor, de imediato, medidas protetivas de urgência, em conjunto ou separadamente, entre elas a prestação de alimentos provisionais ou provisórios (Lei 11.340/2006, art. 22, V)"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A14",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Quando há risco atual ou iminente à vida ou à integridade da mulher, o agressor deve ser afastado imediatamente do lar. Em município que não é sede de comarca, isso pode ser feito pelo delegado de polícia (Lei 11.340/2006, art. 12-C, II). Se não houver delegado disponível no momento da denúncia, pode ser feito pelo policial (Lei 11.340/2006, art. 12-C, III)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Nesses dois casos, o juiz deve ser comunicado em até 24 horas e decidir, no mesmo prazo, se mantém ou revoga a medida."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A15",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Mas há exceção: isso não se aplica quando houver elementos que evidenciem a probabilidade de risco de violência doméstica ou familiar (Código Civil, art. 1.584, § 2º)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A16",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Essa situação se encaixa como **violência patrimonial**."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A lei define violência patrimonial como qualquer conduta que configure retenção, subtração, destruição parcial ou total de objetos, instrumentos de trabalho, documentos pessoais, bens, valores e direitos ou recursos econômicos, incluindo os destinados a satisfazer suas necessidades (Lei 11.340/2006, art. 7º, IV)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A17",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "O juiz define o tempo na decisão."
+  },
+  {
+    "codigo": "A18",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Essa conduta é crime com pena de 6 meses a 2 anos de detenção, e aumenta se houver uso de qualquer meio que dificulte a defesa da vítima (Lei 11.340/2006, art. 7º, II, e Código Penal, art. 147-B)."
+  },
+  {
+    "codigo": "A19",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "A decisão cabe à administração pública, conforme as regras do órgão."
+  },
+  {
+    "codigo": "A20",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Só é admitida a renúncia à representação perante o juiz, em audiência designada para isso, antes do recebimento da denúncia e ouvido o Ministério Público (Lei 11.340/2006, art. 16)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Só é admitida a renúncia à representação perante o juiz, em audiência designada para isso, antes do recebimento da denúncia e ouvido o Ministério Público (Lei 11.340/2006, art. 16)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A21",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 3,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Descumprir medida protetiva de urgência é crime, com pena de detenção de 3 meses a 2 anos (Lei 11.340/2006, art. 24-A)."
+  },
+  {
+    "codigo": "A22",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "o juiz pode conceder o auxílio-aluguel, com valor fixado de acordo com a sua situação de vulnerabilidade social e econômica"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Além disso, o juiz pode conceder o auxílio-aluguel, com valor fixado de acordo com a sua situação de vulnerabilidade social e econômica, pelo prazo de até 24 meses (Lei 11.340/2006, art. 23, VI)."
+  },
+  {
+    "codigo": "A23",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Isso é cárcere privado. É manter alguém preso ou impedido de ir e vir. (Código Penal, art. 148)"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "A pena aumenta de um terço até o dobro se o crime é cometido contra cônjuge ou companheiro. (Código Penal, art. 148, §1º, I)"
+  },
+  {
+    "codigo": "A24",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Isso vale em qualquer relação íntima de afeto, na qual o agressor conviva ou tenha convivido com a ofendida, independentemente de coabitação — ou seja, não precisa morar junto (Lei 11.340/2006, art. 5º, III)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "As relações pessoais previstas nesse artigo independem de orientação sexual (Lei 11.340/2006, art. 5º, parágrafo único)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A25",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "**Acompanhar a retirada de bens.** A polícia deve garantir que a mulher possa pegar suas roupas, documentos e bens pessoais na casa, sem risco."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A26",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A pena aumenta de 1/3 quando a vítima tem deficiência (Código Penal, art. 129, § 11)."
+      }
+    ],
+    "trecho_contradicao": "A pena é de 3 meses a 3 anos de detenção (Lei 11.340/2006, art. 7º, I, e Código Penal, art. 129, § 9º)."
+  },
+  {
+    "codigo": "A27",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei prevê o crime de perseguição: perseguir alguém, de forma repetida e por qualquer meio, ameaçando a integridade física ou psicológica, restringindo a locomoção ou invadindo e perturbando a liberdade ou a privacidade. A pena é de reclusão de 6 meses a 2 anos, e multa (Código Penal, art. 147-A)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A pena é aumentada de metade quando o crime é cometido contra mulher por razões da condição de sexo feminino (Código Penal, art. 147-A, § 1º, II)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A28",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- **Restituição de bens**: devolver à mulher objetos que o agressor tirou dela de forma indevida (Lei 11.340/2006, art. 24, I).\n- **Proibição temporária de atos e contratos**: impede, por um tempo, compra, venda e locação de bem em comum, salvo autorização do juiz (Lei 11.340/2006, art. 24, II)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- **Suspensão de procurações**: suspende os poderes que a mulher deu ao agressor por procuração — procuração é o documento em que alguém autoriza outra pessoa a agir em seu nome (Lei 11.340/2006, art. 24, III)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A29",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "A pena é de reclusão de 1 a 5 anos, se o fato não for crime mais grave."
+  },
+  {
+    "codigo": "A30",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Não. O Juizado de Violência Doméstica e Familiar contra a Mulher não é o lugar para pedir divórcio nem partilha de bens."
+  },
+  {
+    "codigo": "A31",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "A32",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Descumprir decisão judicial que concede medida protetiva de urgência é crime punido com reclusão de 2 a 5 anos e multa"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Caso o agressor seja preso em flagrante, o próprio delegado de polícia pode conceder fiança na delegacia para que ele responda em liberdade, sem precisar de decisão do juiz (Lei 11.340/2006, art. 24-A, § 2º)."
+  },
+  {
+    "codigo": "A33",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  }
+]

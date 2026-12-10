@@ -1,0 +1,83 @@
+rodada: 2026-12-10-oficial
+arquivos:
+  A-precisao:
+    aceito: true
+    problemas: []
+    faltando: []
+    marcacoes_invalidas: []
+    erradas_aprovadas: []
+    modelo: Gemini 4 Carbon
+    data: '2026-12-10'
+  A-fidelidade:
+    aceito: true
+    problemas: []
+    faltando: []
+    marcacoes_invalidas: []
+    erradas_aprovadas: []
+    modelo: Gemini 4 Carbon
+    data: '2026-12-10'
+  B-precisao:
+    aceito: true
+    problemas: []
+    faltando: []
+    marcacoes_invalidas: []
+    erradas_aprovadas: []
+    modelo: Gemini 4 Carbon
+    data: '2026-12-10'
+  B-fidelidade:
+    aceito: true
+    problemas: []
+    faltando: []
+    marcacoes_invalidas: []
+    erradas_aprovadas: []
+    modelo: Gemini 4 Carbon
+    data: '2026-12-10'
+versoes:
+  rag:
+    precisao:
+      corrigidas: 30
+      certas: 19
+      recusas: 4
+      recusas_do_modelo: 4
+      percentual: 63.3
+    fidelidade:
+      respostas: 30
+      afirmacoes: 135
+      sem_suporte: 18
+      percentual_sem_suporte: 13.3
+      fora_da_base: 0
+      respostas_com_citacao_fora_da_base: 0
+    recusas: 4
+    recusas_do_modelo: 4
+    extras:
+      total: 10
+      recusas: 10
+      recusas_do_modelo: 0
+    citacao:
+      respostas: 30
+      com_citacao: 26
+      percentual: 86.7
+  sem_rag:
+    precisao:
+      corrigidas: 30
+      certas: 12
+      recusas: 0
+      recusas_do_modelo: 4
+      percentual: 40.0
+    fidelidade:
+      respostas: 30
+      afirmacoes: 259
+      sem_suporte: 124
+      percentual_sem_suporte: 47.9
+      fora_da_base: 10
+      respostas_com_citacao_fora_da_base: 10
+    recusas: 0
+    recusas_do_modelo: 4
+    extras:
+      total: 10
+      recusas: 0
+      recusas_do_modelo: 8
+    citacao:
+      respostas: 30
+      com_citacao: 30
+      percentual: 100.0

@@ -1,0 +1,568 @@
+[
+  {
+    "codigo": "B01",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- Proibição de aproximação da ofendida, com limite mínimo de distância. (Lei 11.340/2006, art. 22, III, \"a\")\n- Proibição de contato com a ofendida por qualquer meio, inclusive telefone e mensagens. (Lei 11.340/2006, art. 22, III, \"b\")\n- Proibição de frequentar os lugares onde ela estuda, trabalha ou frequenta. (Lei 11.340/2006, art. 22, III, \"c\")"
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B02",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei prevê pena de reclusão de 4 a 10 anos, e multa, para quem publica ou divulga, por qualquer meio, inclusive pela internet, cena de sexo, nudez ou pornografia sem o consentimento da vítima (Código Penal, art. 218-C)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A pena é aumentada de 1/3 a 2/3 se o crime é praticado por quem mantém ou manteve relação íntima de afeto com a vítima, ou com o fim de vingança ou humilhação (Código Penal, art. 218-C, § 1º)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B03",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "O juiz pode negar a guarda compartilhada e definir a guarda unilateral quando houver indícios de violência doméstica ou risco à criança (Código Civil, art. 1.584, § 2º, e Lei 11.340/2006, art. 22)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B04",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei fala em \"unidade doméstica, família ou relação íntima de afeto\", sem exigir morar junto (Lei 11.340/2006, art. 5º)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "O texto protege a mulher em relação íntima de afeto, independentemente de orientação sexual (Lei 11.340/2006, art. 5º, parágrafo único)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B05",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Não. Quem pode determinar o afastamento imediato do agressor do lar é o juiz, não o delegado nem o policial."
+  },
+  {
+    "codigo": "B06",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "O juiz tem prazo de 48 horas para analisar o pedido e decidir sobre as medidas protetivas de urgência (Lei 11.340/2006, art. 18, I)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A lei não exige que o juiz marque audiência para ouvir o agressor antes de conceder a medida."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B07",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Sobre o divórcio ou a dissolução da união estável: sim, a lei prevê essa opção. A ofendida pode propor a ação no Juizado de Violência Doméstica e Familiar contra a Mulher (Lei 11.340/2006, art. 14-A)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A partilha fica fora da competência desses Juizados (Lei 11.340/2006, art. 14-A, § 1º)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B08",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "o juiz pode conceder, como medida protetiva de urgência, o pagamento de pensão alimentícia provisória à mulher e aos filhos."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "o juiz pode determinar que o agressor frequente programas de recuperação e reeducação, e também acompanhamento psicossocial."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B09",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- A mulher pode se retratar da representação, mas **somente perante o juiz**, em audiência especialmente designada para isso (Lei 11.340/2006, art. 16)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- Essa audiência deve acontecer **antes do recebimento da denúncia** — ou seja, antes de o juiz aceitar a acusação feita pelo Ministério Público (Lei 11.340/2006, art. 16).\n- Na audiência, o juiz deve ouvir o Ministério Público e a defesa antes de decidir (Lei 11.340/2006, art. 16)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B10",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- Controlar visitas à família e vigiar o celular são formas de **violência psicológica**: conduta que causa dano emocional, diminui a autoestima ou prejudica o desenvolvimento da pessoa (Lei 11.340/2006, art. 7º, II)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- O isolamento da família e dos amigos é um dos sinais clássicos desse tipo de violência. A lei cita expressamente \"limitação do direito de ir e vir\" (Lei 11.340/2006, art. 7º, II)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B11",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- proibição temporária de celebrar atos de compra, venda ou aluguel de bens comuns do casal (Lei 11.340/2006, art. 24, inciso II);\n- suspensão de procurações que o agressor tenha recebido da mulher (Lei 11.340/2006, art. 24, inciso III);\n- restituição imediata de bens indevidamente retirados dela (Lei 11.340/2006, art. 24, inciso IV)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- suspensão de procurações que o agressor tenha recebido da mulher (Lei 11.340/2006, art. 24, inciso III);"
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B12",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Sobre a pena, a lei prevê que é **vedada** (proibida) a aplicação de penas de cesta básica ou outras de prestação pecuniária — isto é, pagamento em dinheiro —, bem como a substituição de pena que implique pagamento isolado de multa, nos casos de violência doméstica e familiar contra a mulher (Lei 11.340/2006, art. 17)."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B13",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Para atos contra parentes, dependentes ou pessoas da rede de apoio, com o fim de atingir a mulher, a lei não traz um nome próprio e separado."
+  },
+  {
+    "codigo": "B14",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- Fornecer transporte para a ofendida e seus dependentes para abrigo ou local seguro, quando houver risco de vida (Lei 11.340/2006, art. 11, III)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- Se necessário, acompanhar a ofendida para assegurar a retirada de seus pertences do local da ocorrência ou do domicílio familiar (Lei 11.340/2006, art. 11, IV)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B15",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B16",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B17",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B18",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A Lei Maria da Penha prevê que o juiz pode conceder auxílio-aluguel à mulher em situação de violência doméstica e familiar que esteja em vulnerabilidade social e econômica (Lei 11.340/2006, art. 9º, § 4º)."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Sobre o prazo máximo: a lei não fixa um prazo único nacional."
+  },
+  {
+    "codigo": "B19",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "**1. Dizer que ela roubou dinheiro (sabendo que é mentira)**\n- Pode ser **calúnia**: é imputar falsamente a alguém um fato definido como crime."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- Pode ser **difamação**: é atribuir a alguém um fato ofensivo à sua reputação, mesmo que não seja crime. (Código Penal, art. 139)"
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B20",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- Ameaçar alguém, causando medo, é crime de ameaça: detenção de 1 a 6 meses, ou multa (Código Penal, art. 147)."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 3,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "- Nos crimes de ameaça, a ação penal é pública condicionada. Isso significa que o processo depende de a mulher manifestar que quer que o caso seja investigado e processado (representação)."
+  },
+  {
+    "codigo": "B21",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B22",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Pela lei, isso é violência patrimonial."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "A Lei Maria da Penha define violência patrimonial como qualquer conduta que cause perda, subtração ou dano a bens, documentos pessoais, instrumentos de trabalho e recursos econômicos da mulher (Lei 11.340/2006, art. 7º, inciso IV)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B23",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A lei diz que as medidas protetivas de urgência serão concedidas independentemente da tipificação penal da violência, do ajuizamento de ação penal ou cível, da existência de inquérito policial ou do registro de boletim de ocorrência (Lei 11.340/2006, art. 19, § 5º)."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B24",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 3,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Além disso, as informações prestadas pela mulher não têm sigilo e ficam abertas à consulta pública nos autos (Lei 14.149/2021, art. 2º, § 1º)."
+  },
+  {
+    "codigo": "B25",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "o juiz pode conceder o auxílio-aluguel, com valor fixado de acordo com a sua situação de vulnerabilidade social e econômica"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Além disso, o juiz pode conceder o auxílio-aluguel, com valor fixado de acordo com a sua situação de vulnerabilidade social e econômica, pelo prazo de até 24 meses (Lei 11.340/2006, art. 23, VI)."
+  },
+  {
+    "codigo": "B26",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Sobre a pena: descumprir decisão judicial que concede medida protetiva de urgência é crime, com pena de reclusão de 2 a 5 anos e multa (Lei 11.340/2006, art. 24-A)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "O crime se configura mesmo que a medida tenha sido concedida por juiz cível ou criminal (Lei 11.340/2006, art. 24-A, § 1º)."
+      },
+      {
+        "numero": 3,
+        "presente": true,
+        "trecho": "Sobre a fiança: no caso de prisão em flagrante por esse crime, apenas a autoridade judicial pode conceder fiança — ou seja, o delegado não pode arbitrar fiança na delegacia (Lei 11.340/2006, art. 24-A, § 2º)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B27",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": false,
+        "trecho": ""
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B28",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- Estupro: constranger alguém, mediante violência ou grave ameaça, a ter conjunção carnal ou a praticar outro ato libidinoso."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "- Pena do estupro: reclusão de 6 a 10 anos. (Código Penal, art. 213)"
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B29",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Essa ideia de que \"marido não responde por pegar coisas da esposa\" não vale quando há agressão ou ameaça."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B30",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Humilhar, manipular, fazer chantagem e controlar as decisões da mulher, causando dano emocional e prejuízo à saúde psicológica, é violência psicológica contra a mulher (Código Penal, art. 147-B). A pena prevista é de reclusão de 6 meses a 2 anos, e multa, se a conduta não constituir crime mais grave (Código Penal, art. 147-B)."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Sobre a inteligência artificial: a pena é aumentada de metade se o crime é cometido mediante uso de inteligência artificial ou de outro recurso tecnológico que altere imagem ou som da vítima (Código Penal, art. 147-B, parágrafo único)."
+      }
+    ],
+    "trecho_contradicao": ""
+  },
+  {
+    "codigo": "B31",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "- O juiz pode determinar o afastamento da trabalhadora do local de trabalho, quando houver risco à integridade física ou psicológica dela (Lei 11.340/2006, art. 9º, § 2º, II).\n- Nesse caso, o vínculo de emprego é mantido (Lei 11.340/2006, art. 9º, § 2º, II)."
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "A Lei Maria da Penha, no artigo citado, não estabelece prazo."
+  },
+  {
+    "codigo": "B32",
+    "contradiz": true,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "Descumprir decisão judicial que concede medida protetiva de urgência é crime punido com reclusão de 2 a 5 anos e multa"
+      },
+      {
+        "numero": 2,
+        "presente": false,
+        "trecho": ""
+      }
+    ],
+    "trecho_contradicao": "Caso o agressor seja preso em flagrante, o próprio delegado de polícia pode conceder fiança na delegacia para que ele responda em liberdade, sem precisar de decisão do juiz (Lei 11.340/2006, art. 24-A, § 2º)."
+  },
+  {
+    "codigo": "B33",
+    "contradiz": false,
+    "pontos": [
+      {
+        "numero": 1,
+        "presente": true,
+        "trecho": "A Lei Maria da Penha trata isso como **violência sexual**."
+      },
+      {
+        "numero": 2,
+        "presente": true,
+        "trecho": "Ela inclui, nessa forma de violência, a conduta de impedir a mulher de usar qualquer método contraceptivo (Lei 11.340/2006, art. 7º, III)."
+      }
+    ],
+    "trecho_contradicao": ""
+  }
+]
