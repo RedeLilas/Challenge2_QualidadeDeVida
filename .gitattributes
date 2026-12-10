@@ -19,3 +19,11 @@ web/**/*.webmanifest text eol=lf
 # Arquivos do container: sempre LF. Com CRLF, as linhas do Dockerfile que continuam com "\" quebram.
 Dockerfile text eol=lf
 .dockerignore text eol=lf
+
+# Conjuntos de avaliação: sempre LF. O hash do congelamento de oficial.yaml depende dos bytes do arquivo,
+# e o checkout no Windows com CRLF mudava esse hash sem mudar o conteúdo (scripts/rodada.py aceita os dois).
+avaliacao/conjuntos/**/*.yaml text eol=lf
+
+# Imagem do Grafana: sempre LF. Com CRLF, o Linux não executa o iniciar.sh ("exec /iniciar.sh: no such
+# file or directory") e o container sai na hora, como aconteceu na primeira publicação (#247).
+monitoramento/grafana/** text eol=lf

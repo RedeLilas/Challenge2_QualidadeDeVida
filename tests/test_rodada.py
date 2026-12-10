@@ -165,3 +165,58 @@ def test_congelar_exige_conjunto_oficial_valido(pastas):
     with pytest.raises(ErroRodada, match="conferencia"):
         congelar(pastas[0], agora=lambda: AGORA)
     assert not (pastas[0] / rodada.ARQUIVO_CONGELAMENTO).exists()
+
+
+# --- Fim de linha (LF ou CRLF) não conta como mudança no conjunto oficial ---
+# O congelamento da S3 foi gravado num checkout do Windows (CRLF); no Mac e no Linux, o arquivo tem LF.
+
+
+def _com_crlf(arquivo):
+    arquivo.write_bytes(arquivo.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+
+
+def test_congelamento_em_crlf_aceita_o_mesmo_conteudo_em_lf(pastas):
+    arquivo = pastas[0] / "oficial.yaml"
+    crlf = hashlib.sha256(arquivo.read_bytes().replace(b"\n", b"\r\n")).hexdigest()
+    (pastas[0] / rodada.ARQUIVO_CONGELAMENTO).write_text(
+        yaml.safe_dump({"arquivo": "oficial.yaml", "sha256": crlf, "data": AGORA.isoformat()}), encoding="utf-8"
+    )
+    registro = ler(executar(pastas, "oficial") / "registro.yaml")
+    assert registro["congelamento"]["sha256"] == crlf
+    assert registro["sha256"] == registro["sha256_lf"] == hashlib.sha256(arquivo.read_bytes()).hexdigest()
+
+
+def test_congelamento_em_lf_aceita_o_mesmo_conteudo_em_crlf(pastas):
+    congelar(pastas[0], agora=lambda: AGORA)
+    arquivo = pastas[0] / "oficial.yaml"
+    _com_crlf(arquivo)
+    registro = ler(executar(pastas, "oficial") / "registro.yaml")
+    assert registro["sha256"] == hashlib.sha256(arquivo.read_bytes()).hexdigest()
+    assert registro["sha256_lf"] == registro["congelamento"]["sha256"]
+
+
+def test_congelar_grava_o_hash_com_lf_mesmo_num_arquivo_crlf(pastas):
+    arquivo = pastas[0] / "oficial.yaml"
+    lf = hashlib.sha256(arquivo.read_bytes()).hexdigest()
+    _com_crlf(arquivo)
+    assert ler(congelar(pastas[0], agora=lambda: AGORA))["sha256"] == lf
+
+
+def test_mudanca_de_conteudo_em_crlf_continua_divergindo(pastas):
+    congelar(pastas[0], agora=lambda: AGORA)
+    arquivo = pastas[0] / "oficial.yaml"
+    arquivo.write_text(arquivo.read_text(encoding="utf-8").replace("fictícia 1 ", "fictícia 1, ajustada, "),
+                       encoding="utf-8")  # fmt: skip
+    _com_crlf(arquivo)
+    llm = LLMFalso()
+    with pytest.raises(ErroRodada, match="diverge"):
+        executar(pastas, "oficial", cliente=llm)
+    assert llm.chamadas == []
+
+
+def test_congelamento_do_repositorio_bate_com_o_oficial_atual():
+    # O 57abec… do relatório da S3 continua valendo para o oficial.yaml versionado (só o hash é lido).
+    from scripts.validar_conjuntos import PASTA_CONJUNTOS
+
+    congelamento = ler(PASTA_CONJUNTOS / rodada.ARQUIVO_CONGELAMENTO)
+    assert congelamento["sha256"] in rodada._hashes_do_conteudo(PASTA_CONJUNTOS / "oficial.yaml")

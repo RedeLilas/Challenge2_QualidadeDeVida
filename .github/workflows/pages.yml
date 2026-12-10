@@ -22,12 +22,13 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Build e deploy em jobs separados, como no modelo oficial do GitHub. Com os dois
+# passos no mesmo job, o deploy-pages chegou a buscar o artifact antes de a API
+# registrá-lo ("No artifacts named github-pages were found"); o job de deploy
+# só começa depois que o de build termina e o artifact está visível.
 jobs:
-  publicar:
+  montar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -47,6 +48,13 @@ jobs:
         with:
           path: _site
 
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Publicar no GitHub Pages
         id: deploy
         uses: actions/deploy-pages@v4
