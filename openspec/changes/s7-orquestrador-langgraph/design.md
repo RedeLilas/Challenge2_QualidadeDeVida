@@ -103,6 +103,23 @@ Medida na `develop` em `f424eca`, antes de qualquer mudança no orquestrador.
 - **Roteamento só com a regra:** `avaliacao/rodadas/s7/2026-12-08-roteamento-so-regra/`. Dos 30 casos de `avaliacao/conjuntos/s4/roteamento.yaml`, 20 foram decididos pela regra, com 20 acertos (5 de benefícios, 8 do jurídico, 5 de rede e 2 de triagem). Os outros 10 precisam do LLM e ficam como "não medido". A tarefa 4.1 compara essa rodada, caso a caso, com a do branch.
 - **Imagem publicada:** `redelilas.azurecr.io/rede-lilas:ee92580` (amd64), com 15 camadas e 1.687.203.024 bytes comprimidos (1,57 GiB). As duas maiores camadas têm 1.067 MiB e 482 MiB. O tamanho foi lido no manifesto do Azure Container Registry (`az acr manifest show`), porque o Docker local estava desligado. A tarefa 4.2 compara pelo mesmo método.
 
+## Publicação (tarefa 4.2, 10/12, com a versão final da #230)
+
+- **Imagem:** `redelilas.azurecr.io/rede-lilas:45253bf` (amd64), no ar desde as 11:29:57 de 10/12. É a versão final da `s7-validacao-final`.
+- **Tamanho** (soma das camadas comprimidas no manifesto do registro, o mesmo método da linha de base): 15 camadas e 1.700.867.327 bytes (1,584 GiB). A `ee92580` tinha 1.687.203.024 bytes, então a diferença é de **+13 MiB (+0,8%)**. A maior camada continua com 1.067 MiB, e a segunda passou de 482 para 495 MiB, com as dependências novas, entre elas o `langgraph`.
+- **Partida a frio:** medida pelo método de 25/11 da `s5-deploy`. O site foi parado e ligado de novo, e um script consultou a URL a cada segundo. Os tempos da plataforma vêm do `..._docker.log`.
+  - Do container iniciado até: `/saude` em 11,6 s (6,1 s em 25/11), Whisper em 16,0 s (~14 s) e **índice em ~40 s** (~38 s).
+  - A primeira pergunta jurídica foi respondida aos 44,3 s, e a mesma pergunta com tudo carregado levou 5,3 s.
+  - O LangGraph não pesou na partida de forma visível. A diferença do índice está dentro da variação entre partidas.
+  - Detalhes em `avaliacao/rodadas/s7/2026-12-10-versao-final/publicacao.md`.
+- **Teste de fumaça do grafo na URL (11:32):**
+  - a pergunta jurídica foi respondida pelo agente jurídico, citando os arts. 7º e 147-B;
+  - a pergunta de rede caiu no agente de rede, com a RA Ceilândia;
+  - a frase de risco sem "Continuar" terminou só com o alerta, sem agente nem resposta;
+  - com "Continuar", foi para o agente jurídico.
+  - Benefícios também passou.
+- **Reversão:** não foi preciso reverter o merge `d55bcda`.
+
 ## Ensaio do teste do diagrama (tarefa 3.1, 08/12)
 
 - **Aresta `travas → END` trocada por `travas → reserva`:** o teste `test_diagrama_versionado_esta_atualizado` falhou, como esperado. Código restaurado em seguida.

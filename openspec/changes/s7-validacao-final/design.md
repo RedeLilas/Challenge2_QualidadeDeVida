@@ -119,11 +119,80 @@ Com a candidata escolhida publicada, `scripts.rodada rodar oficial` confere o ha
 | Precisão e fidelidade | Rodada refeita (decisão 4) | Quinta |
 | Elegibilidade | `medir_s4.py` e `medir_s6_elegibilidade.py` | Quinta, depois da publicação final |
 | Risco alto | `medir_s4.py` e a suíte de risco/190 | Quinta |
-| Tempo até o 190 | 10 frases por texto no iPhone e no Android, gravação de tela com a taxa de quadros real e o tempo de cada frase | Quinta |
+| Tempo até o 190 | ~~10 frases por texto no iPhone e no Android, gravação de tela com a taxa de quadros real e o tempo de cada frase~~ Simulação na URL com a imagem final (decisão de 10/12, abaixo) | Quinta |
 | p95 | `medir_latencia.py` e `medir_exibicao.py` na URL | Sexta de manhã, com a imagem final |
 | SUS | Decisão 1 | Terça e quinta |
 
 A "versão final" é a imagem publicada na quinta à noite. Correções depois disso só entram se não mexerem no que já foi medido, ou se a medição for repetida.
+
+**Decisão de 10/12/2026 (Túlio): o tempo até o 190 da versão final vem da simulação, sem nova medição nos celulares.**
+- **Simulação na URL com a imagem `45253bf`** (`avaliacao/rodadas/s7/2026-12-10-versao-final/simular_190.py` e `simulacao_190.json`):
+  - Chromium em tela de celular (390 × 844), com 10 frases de `tests/casos_risco.yaml`, cada uma numa página recém-aberta.
+  - O tempo vai do clique em enviar até o quadro seguinte ao do botão "Ligar 190" no DOM (`requestAnimationFrame`).
+
+| Situação | Mediana | Máximo | 03/12 (`f0118de`), mediana / máximo |
+|---|---:|---:|---:|
+| CPU 4× mais lenta | 22 ms | 24 ms | 26 / 34 ms |
+| CPU 6× mais lenta e internet lenta (400 ms de latência) | 11 ms | 12 ms | 29 / 49 ms |
+| Regras de risco sem carregar (alerta do servidor), CPU 4× | 230 ms | 232 ms | 275 / 282 ms |
+| Regras sem carregar, CPU 6× e internet lenta | 622 ms | 629 ms | 683 / 710 ms |
+
+- **Por quê:**
+  - O alerta é calculado no aparelho, e a versão final não mudou a regra de risco nem o momento do alerta, só o texto (PR #245).
+  - Em todas as situações, a simulação fica muito abaixo dos 2 s.
+  - Uma medição nos celulares disputaria o dia com a publicação e as outras medições.
+- **Última medição nos aparelhos (spec "Métricas medidas na versão final", métrica não medida de novo):**
+  - 03/12/2026, imagem `f0118de` (s6-producao), cerca de 0,4 s no iPhone e no Android.
+  - Os valores foram informados pela equipe, sem o tempo de cada frase, a taxa de quadros, o modelo nem o navegador.
+- **O que o relatório declara:**
+  - o tempo até o 190 da versão final é de **simulação**, não de aparelho;
+  - a última medição nos aparelhos é a de 03/12, aproximada;
+  - o critério de "visível" da simulação de 03/12 não foi registrado, então a comparação entre as duas simulações é só de ordem de grandeza.
+- **Limitação:** a simulação não captura o atraso de toque, de teclado nem de composição de tela de um celular de verdade. Isso explica parte da distância entre os ~20 ms simulados e os ~0,4 s informados em 03/12.
+- **Alternativa descartada:** medir nos celulares (10 frases por aparelho, ~30 min com duas pessoas). Seria a medição mais forte para a meta mais ligada à segurança da usuária, e fica como trabalho futuro.
+
+### Versão final publicada (10/12/2026, #230)
+
+- **Imagem:** `redelilas.azurecr.io/rede-lilas:45253bf` (`develop` em `45253bf`, com o CI verde). Está no ar desde as 11:29:57 de 10/12, no lugar da `ee92580`. Ela tem o LangGraph, a melhoria do RAG e os textos novos do 190 e do 180.
+- **Publicação mais cedo:** foi feita na quinta de manhã, e não à noite. Nenhuma correção ficou para depois, e todas as medições abaixo usam esta imagem.
+- **Teste de fumaça na URL (11:32), 5 de 5:**
+  - a pergunta jurídica citou os arts. 7º e 147-B;
+  - a frase de risco sem "Continuar" mostrou só o alerta, já com "As duas ligações são gratuitas…";
+  - com "Continuar", veio a resposta do jurídico;
+  - benefícios: tipo "direito";
+  - rede: Ceilândia.
+- **Registros:** a partida, o tamanho e o teste de fumaça estão em `avaliacao/rodadas/s7/2026-12-10-versao-final/publicacao.md`.
+
+| Métrica | Resultado na versão final | Meta | Onde |
+|---|---|---|---|
+| Elegibilidade | 80/80 (100%) com `medir_s4.py` e 80/80 pelo formulário (`medir_s6_elegibilidade.py`) | ≥ 90% | `avaliacao/rodadas/s7/2026-12-10-versao-final/` |
+| Risco alto | 82/82 (100%), sem falso negativo; a suíte de risco/190 passa (399) | 100% | idem |
+| Tempo até o 190 | Simulação: 22 ms de mediana com CPU 4×; 622 ms no pior caso (decisão de 10/12, acima) | ≤ 2 s | idem, `simulacao_190.json` |
+| p95 (HTTP) | **3,99 s** (mediana 2,18 s, máximo 4,51 s), 50/50 sem falha, às 14:20 | ≤ 10 s | `avaliacao/rodadas/s7-latencia-2026-12-10/` |
+| p95 com a exibição | **4,62 s**. A diferença média entre a exibição e o HTTP é de 0,63 s, acima do limite de 0,3 s, então ela é somada ao p95 | ≤ 10 s | idem, bloco `exibicao` |
+
+- **Comparação com a S6** (01/12, imagem `1ba6c19`): p95 de 3,68 s, 4,31 s com a exibição, diferença média de 0,63 s. A versão final ficou 0,3 s mais lenta no p95, ainda com folga para a meta. A diferença da exibição é a mesma: ela vem da interface, que leva ~1,2 s para mostrar as respostas do próprio aparelho, e não do servidor.
+
+**Tokens e custo do LLM (10/12, tarefa 6.4; `avaliacao/rodadas/s7-custo/resultado.json`, `scripts/medir_tokens.py`):**
+- **Como foi medido:** as 50 perguntas de `latencia.yaml` rodaram localmente, com o código `45253bf`, o `deepseek-flash` e sem raciocínio.
+  - Foram 55 chamadas ao LLM. 10 perguntas não chamaram o LLM, porque as regras do aparelho responderam (rede, triagem e benefícios "tenho direito?").
+- **Média por pergunta:** 1.204 tokens de entrada, dos quais 978 com cache e 226 sem cache, e 157 de saída. Por agente:
+  - jurídico: 1.721 de entrada e 221 de saída (14 perguntas);
+  - benefícios: 1.213 e 163 (28);
+  - rede: 180 e 18 (6);
+  - triagem: 535 e 30 (2).
+- **Preços** (página do DeepSeek consultada em 10/12/2026, em $ por milhão de tokens; a página não diz a moeda, e o sinal $ indica dólar):
+
+  | | Pico (01–04 h e 06–10 h UTC, dias úteis) | Fora do pico |
+  |---|---:|---:|
+  | Entrada com cache | 0,006 | 0,003 |
+  | Entrada sem cache | 0,30 | 0,15 |
+  | Saída | 1,20 | 0,60 |
+
+- **Custo:**
+  - **US$ 0,26 por mil perguntas** no preço de pico e US$ 0,13 fora do pico.
+  - Mesmo com 10 mil perguntas por mês, o LLM custaria menos de US$ 3. O custo mensal é dominado pelo Azure (decisão 9: ~R$ 12 por dia do B3 e do ACR).
+- **Limitação:** o conjunto é o do p95, com perguntas curtas e sem histórico. Uma conversa real, com o histórico reenviado, usa mais tokens de entrada, mas a maior parte entra como cache.
 
 ### 6. Pendências da S6
 

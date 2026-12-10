@@ -1,0 +1,78 @@
+{
+  "data": "2026-12-10T14:22:39-03:00",
+  "url": "https://rede-lilas.azurewebsites.net",
+  "tela": {
+    "width": 390,
+    "height": 844
+  },
+  "perguntas": 10,
+  "validas": 10,
+  "exibicao_mediana_s": 2.256,
+  "http_mediana_s": 1.893,
+  "diferenca_media_s": 0.628,
+  "diferenca_maxima_s": 1.245,
+  "limite_da_diferenca_s": 0.3,
+  "soma_ao_p95": true,
+  "medidas": [
+    {
+      "id": "lat-001",
+      "classe": "assistente",
+      "exibicao_s": 2.666,
+      "http_s": 2.297
+    },
+    {
+      "id": "lat-002",
+      "classe": "assistente",
+      "exibicao_s": 3.008,
+      "http_s": 2.644
+    },
+    {
+      "id": "lat-003",
+      "classe": "assistente",
+      "exibicao_s": 1.283,
+      "http_s": 0.043
+    },
+    {
+      "id": "lat-004",
+      "classe": "assistente",
+      "exibicao_s": 2.946,
+      "http_s": 2.581
+    },
+    {
+      "id": "lat-005",
+      "classe": "assistente",
+      "exibicao_s": 3.425,
+      "http_s": 3.054
+    },
+    {
+      "id": "lat-006",
+      "classe": "assistente",
+      "exibicao_s": 2.302,
+      "http_s": 1.938
+    },
+    {
+      "id": "lat-007",
+      "classe": "assistente",
+      "exibicao_s": 1.283,
+      "http_s": 0.038
+    },
+    {
+      "id": "lat-008",
+      "classe": "assistente",
+      "exibicao_s": 1.917,
+      "http_s": 1.554
+    },
+    {
+      "id": "lat-009",
+      "classe": "assistente",
+      "exibicao_s": 2.211,
+      "http_s": 1.847
+    },
+    {
+      "id": "lat-010",
+      "classe": "assistente",
+      "exibicao_s": 1.284,
+      "http_s": 0.048
+    }
+  ]
+}
