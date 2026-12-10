@@ -8,7 +8,8 @@ Rodar (a chave do DeepSeek fica só no .env local; use apenas perguntas fictíci
     uv run --env-file .env python -m scripts.rodada rodar desenvolvimento --changelog "<versão>"
     uv run --env-file .env python -m scripts.rodada rodar oficial --changelog "<versão>"
 
-A rodada oficial só executa se oficial.yaml tiver o mesmo hash do congelamento. Cada rodada
+A rodada oficial só executa se oficial.yaml tiver o mesmo hash do congelamento, sem contar o fim de
+linha (LF ou CRLF): o congelamento de 15/11 foi gravado num checkout do Windows. Cada rodada
 grava avaliacao/rodadas/<data>-<conjunto>/registro.yaml e respostas.yaml, sem sobrescrever
 rodadas anteriores.
 """
@@ -40,7 +41,27 @@ def _agora() -> datetime:
 
 
 def _sha256(caminho: Path) -> str:
+    """Hash dos bytes como estão no disco (o que `scripts.envios` confere na mesma máquina)."""
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
+
+
+def _sha256_lf(caminho: Path) -> str:
+    """Hash do conteúdo com fim de linha LF, o mesmo em qualquer sistema."""
+    return hashlib.sha256(caminho.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _hashes_do_conteudo(caminho: Path) -> set[str]:
+    """Hashes que representam o mesmo conteúdo: bytes do disco, com LF e com CRLF.
+
+    O congelamento da S3 (`57abec…`, citado no relatório) é o hash de oficial.yaml num checkout do Windows,
+    com CRLF. O conteúdo não mudou desde então; só o fim de linha muda entre sistemas.
+    """
+    lf = caminho.read_bytes().replace(b"\r\n", b"\n")
+    return {
+        _sha256(caminho),
+        hashlib.sha256(lf).hexdigest(),
+        hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest(),
+    }
 
 
 def _ler(caminho: Path):
@@ -59,20 +80,20 @@ def _validar(caminho: Path, tipo: str) -> None:
 
 
 def congelar(pasta_conjuntos: Path = PASTA_CONJUNTOS, agora: Callable[[], datetime] = _agora) -> Path:
-    """Valida oficial.yaml e grava o hash dele. Um novo congelamento substitui o anterior."""
+    """Valida oficial.yaml e grava o hash dele, com LF. Um novo congelamento substitui o anterior."""
     arquivo = pasta_conjuntos / "oficial.yaml"
     _validar(arquivo, "oficial")
     destino = pasta_conjuntos / ARQUIVO_CONGELAMENTO
-    _gravar(destino, {"arquivo": arquivo.name, "sha256": _sha256(arquivo), "data": agora().isoformat()})
+    _gravar(destino, {"arquivo": arquivo.name, "sha256": _sha256_lf(arquivo), "data": agora().isoformat()})
     return destino
 
 
-def _conferir_congelamento(pasta_conjuntos: Path, sha256: str) -> dict:
+def _conferir_congelamento(pasta_conjuntos: Path, arquivo: Path) -> dict:
     registro = pasta_conjuntos / ARQUIVO_CONGELAMENTO
     if not registro.is_file():
         raise ErroRodada("O conjunto oficial ainda não foi congelado: rode `python -m scripts.rodada congelar`.")
     congelamento = _ler(registro)
-    if congelamento.get("sha256") != sha256:
+    if congelamento.get("sha256") not in _hashes_do_conteudo(arquivo):
         raise ErroRodada(
             "oficial.yaml diverge do congelamento. A rodada oficial não executa até um novo congelamento, "
             "e a nova rodada precisa ser declarada no relatório."
@@ -125,7 +146,7 @@ def rodar(
     arquivo = pasta_conjuntos / f"{tipo}.yaml"
     _validar(arquivo, tipo)
     sha256 = _sha256(arquivo)
-    congelamento = _conferir_congelamento(pasta_conjuntos, sha256) if tipo == "oficial" else None
+    congelamento = _conferir_congelamento(pasta_conjuntos, arquivo) if tipo == "oficial" else None
     conjunto = _ler(arquivo)
 
     inicio = agora()
@@ -139,6 +160,7 @@ def rodar(
         "conjunto": tipo,
         "arquivo": arquivo.name,
         "sha256": sha256,
+        "sha256_lf": _sha256_lf(arquivo),
         **({"congelamento": congelamento} if congelamento else {}),
         "modelo": cliente.modelo,
         "raciocinio": raciocinio,

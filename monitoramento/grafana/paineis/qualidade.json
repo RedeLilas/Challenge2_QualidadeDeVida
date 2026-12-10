@@ -1,0 +1,375 @@
+{
+  "uid": "rede-lilas-qualidade",
+  "title": "Qualidade ao longo do tempo",
+  "description": "Métricas das rodadas versionadas no GitHub (avaliacao/rodadas/serie_qualidade.json, gerado por scripts/serie_qualidade.py). Sem texto de pergunta nem de resposta.",
+  "tags": [
+    "rede-lilas",
+    "s7"
+  ],
+  "timezone": "utc",
+  "editable": false,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "time": {
+    "from": "now-60d",
+    "to": "now"
+  },
+  "refresh": "",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Precisão, fidelidade e roteamento",
+      "description": "Percentuais por rodada: precisão com e sem RAG, afirmações sem suporte com RAG e acerto do roteamento.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "rodadas-github"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "rodadas-github"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/develop/avaliacao/rodadas/serie_qualidade.json",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "pontos",
+          "columns": [
+            {
+              "selector": "data",
+              "text": "Data",
+              "type": "timestamp"
+            },
+            {
+              "selector": "metrica",
+              "text": "Métrica",
+              "type": "string"
+            },
+            {
+              "selector": "unidade",
+              "text": "Unidade",
+              "type": "string"
+            },
+            {
+              "selector": "valor",
+              "text": "Valor",
+              "type": "number"
+            },
+            {
+              "selector": "rodada",
+              "text": "Rodada",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 7
+          },
+          "max": 100,
+          "displayName": "${__field.labels.Métrica}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "Unidade",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "%"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Unidade": true,
+              "Rodada": true
+            }
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "Métrica"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latência p95",
+      "description": "p95 do POST /orquestrar na URL publicada, com a exibição na tela somada quando a medição no navegador pede (o mesmo valor do ROADMAP e do relatório). Meta: até 10 s. \"Só o servidor\" marca uma rodada sem a medição na tela.",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "rodadas-github"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "rodadas-github"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/develop/avaliacao/rodadas/serie_qualidade.json",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "pontos",
+          "columns": [
+            {
+              "selector": "data",
+              "text": "Data",
+              "type": "timestamp"
+            },
+            {
+              "selector": "metrica",
+              "text": "Métrica",
+              "type": "string"
+            },
+            {
+              "selector": "unidade",
+              "text": "Unidade",
+              "type": "string"
+            },
+            {
+              "selector": "valor",
+              "text": "Valor",
+              "type": "number"
+            },
+            {
+              "selector": "rodada",
+              "text": "Rodada",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 7
+          },
+          "displayName": "${__field.labels.Métrica}"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "type": "include",
+            "match": "all",
+            "filters": [
+              {
+                "fieldName": "Unidade",
+                "config": {
+                  "id": "equal",
+                  "options": {
+                    "value": "s"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Unidade": true,
+              "Rodada": true
+            }
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "Métrica"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "table",
+      "title": "Todas as medições",
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "rodadas-github"
+      },
+      "description": "Um ponto por métrica e rodada, com a pasta da rodada em avaliacao/rodadas/.",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "rodadas-github"
+          },
+          "type": "json",
+          "source": "url",
+          "parser": "backend",
+          "format": "table",
+          "url": "https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/develop/avaliacao/rodadas/serie_qualidade.json",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "pontos",
+          "columns": [
+            {
+              "selector": "data",
+              "text": "Data",
+              "type": "timestamp"
+            },
+            {
+              "selector": "metrica",
+              "text": "Métrica",
+              "type": "string"
+            },
+            {
+              "selector": "unidade",
+              "text": "Unidade",
+              "type": "string"
+            },
+            {
+              "selector": "valor",
+              "text": "Valor",
+              "type": "number"
+            },
+            {
+              "selector": "rodada",
+              "text": "Rodada",
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Data"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Data",
+            "desc": true
+          }
+        ]
+      }
+    }
+  ]
+}

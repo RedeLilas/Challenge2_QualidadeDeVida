@@ -12,4 +12,4 @@
 
 ## 3. Registro
 
-- [ ] 3.1 Registrar no `ROADMAP.md` o status da mudança e, nas limitações do relatório final (tarefa 6.2 da `s7-validacao-final`), o histórico do Maps e da área de transferência, e em qual rodada do SUS os botões já existiam. Verificação: `openspec validate s7-rede-mapa` passa, e a seção de limitações do relatório cita os dois riscos.
+- [x] 3.1 Registrar no `ROADMAP.md` o status da mudança e passar para a tarefa 6.2 da `s7-validacao-final` as limitações do relatório final: o histórico do Maps, a área de transferência e em qual rodada do SUS os botões já existiam. O relatório ainda não existe, e a 6.2 é quem o escreve. Verificação: `openspec validate s7-rede-mapa` passa, o ROADMAP tem o status da mudança, e a verificação da 6.2 cita os dois riscos e a rodada do SUS.

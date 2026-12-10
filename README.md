@@ -59,7 +59,7 @@ curl localhost:8000/saude            # {"status":"ok"}
 
 A plataforma é o Azure App Service Linux, plano B3, na região brazilsouth, pago pelo crédito do Azure for Students do Túlio (decisão e medições em `openspec/changes/archive/2026-11-27-s5-deploy/design.md`). Só quem tem acesso a essa assinatura consegue rodar os comandos abaixo.
 
-**Situação em 03/12:** o site está no ar em https://rede-lilas.azurewebsites.net, com a imagem `f0118de`, a versão final da S6. Ele foi recriado em 30/11 para as medições da S6 e a apresentação. Ele ficou apagado de 27/11 a 30/11 para poupar crédito. A ideia é apagar de novo depois da S7 (11/12), conforme a seção [Apagar o site](#apagar-o-site-para-não-gastar-crédito). Enquanto o plano existir, o B3 custa ~US$ 1,60 por dia, e o registro de imagens `redelilas.azurecr.io` (Basic) custa ~US$ 5 por mês.
+**Situação em 09/12:** o site está no ar em https://rede-lilas.azurewebsites.net, com a imagem `ee92580` (publicada em 07/12). No mesmo plano está o Grafana do monitoramento, em https://rede-lilas-grafana.azurewebsites.net, com login. O teste de saúde, os alertas e o orçamento também estão ativos (veja [Monitoramento](#monitoramento)). O site foi recriado em 30/11 para as medições da S6 e a apresentação. Ele ficou apagado de 27/11 a 30/11 para poupar crédito. A ideia é apagar de novo depois da S7 (11/12), conforme a seção [Apagar o site](#apagar-o-site-para-não-gastar-crédito). Enquanto o plano existir, o B3 custa ~US$ 1,60 por dia, e o registro de imagens `redelilas.azurecr.io` (Basic) custa ~US$ 5 por mês.
 
 **Regras que valem sempre:**
 
@@ -86,7 +86,7 @@ az appservice plan create -g rede-lilas -n rede-lilas-plano --is-linux --sku B3 
 
 # 3. Site com a imagem
 az webapp create -g rede-lilas -p rede-lilas-plano -n rede-lilas \
-  --deployment-container-image-name redelilas.azurecr.io/rede-lilas:$TAG
+  --container-image-name redelilas.azurecr.io/rede-lilas:$TAG
 
 # 4. O site puxa a imagem com identidade gerenciada, sem senha do registro
 PRINCIPAL=$(az webapp identity assign -g rede-lilas -n rede-lilas --query principalId -o tsv)
@@ -133,6 +133,12 @@ az webapp delete -g rede-lilas -n rede-lilas   # apaga também o plano, se for o
 ```
 
 A atribuição AcrPull da identidade apagada fica sobrando no registro; remova-a com `az role assignment list --scope "$ACR"` e `az role assignment delete --ids <id>`. O registro e as imagens continuam.
+
+Se o Grafana do monitoramento estiver no mesmo plano, apagar só o `rede-lilas` não apaga o plano, e a cobrança continua. Apague o Grafana antes e limpe os alertas e as atribuições, como no passo 10 de [`monitoramento/README.md`](monitoramento/README.md#10-apagar-depois-da-s7).
+
+### Monitoramento
+
+Os alertas por e-mail, o teste de saúde em `/saude`, o orçamento e o Grafana no mesmo plano são criados pelo roteiro de [`monitoramento/README.md`](monitoramento/README.md), uma mudança por vez, como as regras acima. Ao recriar o site, rode o passo 1 do roteiro (teste de saúde) de novo: ele é uma configuração do site e some com ele.
 
 ## Orquestrador (LangGraph)
 
@@ -239,3 +245,20 @@ uv run pytest
 ```
 
 A coleta não altera os trechos: revise `dados/fontes/relatorios/<data>.md` antes de rodar a ingestão. Para incluir uma norma, adicione-a a `fontes.yaml` (com `eixo`) e rode a coleta e a ingestão.
+
+## Site do projeto (GitHub Pages)
+
+O site estático de apresentação do projeto (sem scripts de terceiros, cookies ou formulários) é publicado em https://redelilas.github.io/Challenge2_QualidadeDeVida/ pelo workflow `.github/workflows/pages.yml` a cada push na `develop` que altera `site/`, `docs/` ou `scripts/montar_site.py`.
+
+Para montar e visualizar localmente (só precisa do Python 3.12+, sem dependências extras):
+
+```bash
+python scripts/montar_site.py
+python -m http.server -d _site
+```
+
+O script copia os arquivos de `site/` e uma lista explícita de artefatos de `docs/` para `_site/` (fora do git) e roda as checagens de links relativos, ausência de recursos de terceiros, ausência de coleta e métricas do `ROADMAP.md`. Se `docs/orquestrador.mmd` for atualizado na S7, exporte o SVG versionado com:
+
+```bash
+npx @mermaid-js/mermaid-cli -i docs/orquestrador.mmd -o docs/orquestrador.svg
+```

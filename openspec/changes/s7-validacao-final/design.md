@@ -6,7 +6,7 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 
 - **Rodadas da S3:** `scripts/rodada.py` (congelar, rodar desenvolvimento e oficial), `scripts/envios.py` e `scripts/conferir.py` (envios às cegas e conferência do retorno), rubricas em `avaliacao/rubricas/` e o congelamento em `avaliacao/conjuntos/oficial.congelamento.yaml`.
 - **Medições da S4 e da S6:** `scripts/medir_s4.py` (elegibilidade e risco alto em QuickJS), `scripts/medir_s6_elegibilidade.py` (elegibilidade passando pelo formulário), `scripts/medir_latencia.py` com `avaliacao/conjuntos/latencia.yaml` e `scripts/medir_exibicao.py`.
-- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11).
+- **RAG jurídico:** `multilingual-e5-base`, passagem com `citacao`, `capitulo` e `texto` (`app/rag/indice.py`), top 5 e limite de similaridade de 0,81 (mantido em 15/11). Desde 10/12/2026, os trechos do Código Penal trazem o nome do crime na primeira linha (decisão 3).
 - **Conjunto de desenvolvimento:** 25 perguntas, só 4 delas de "crime". O conjunto oficial tem 30, e o diagnóstico da S3 aponta of-005, of-024, of-025, of-027 e of-028 sem o artigo aceito no top 5.
 - **Calendário:** terça 08, quinta 10 e sexta 11/12. A `s7-orquestrador-langgraph` publica até quinta à tarde ou é cortada.
 
@@ -16,8 +16,11 @@ Veja `proposal.md` (Why). O que já existe e é reaproveitado:
 - SUS medido com pelo menos 5 colegas, em duas rodadas (terça e quinta), com cálculo por script.
 - Uma melhoria de recuperação escolhida por medição no desenvolvimento, e a rodada oficial refeita.
 - Todas as métricas com data e versão da imagem final no relatório.
+- Apresentação conferida com a rubrica do curso, com alertas, painel de monitoramento, custo e o ciclo de retreino mostrados (decisões 7 a 10).
 
 **Non-Goals:**
+- Logs HTTP, logs da aplicação na plataforma ou Application Insights (decisão da S5).
+- Canário, teste A/B ou sombra em produção, e Airflow publicado.
 - Novo conjunto oficial ou mudança nas 30 perguntas (fere "Separação e congelamento").
 - Trocar o modelo de produção, o modelo de embeddings ou o corretor.
 - Revisão humana das notas do corretor (decisão de 09/11).
@@ -58,6 +61,10 @@ Antes da T2, quem conduz avisa que a frase é fictícia. O roteiro não tem perg
 
 Primeiro, a equipe escreve, sem o Claude (spec "Autoria das perguntas e gabaritos"), pelo menos 8 perguntas novas de desenvolvimento da categoria "crime", com o artigo aceito e a conferência de uma segunda pessoa. As 30 oficiais não são lidas para escrever essas perguntas.
 
+As perguntas novas ficam em `avaliacao/conjuntos/desenvolvimento_crime.yaml` (decisão de 08/12/2026), como já acontece com as de benefícios. O `desenvolvimento.yaml` continua com 15 perguntas e 10 extras, como pede a spec, e a medição da #213 continua comparável. `scripts/validar_conjuntos.py crime` exige pelo menos 8 perguntas de "crime", o gabarito com artigo em cada norma aceita, o autor e a conferência por outra pessoa, ids que não repetem os do desenvolvimento e nenhum texto igual ao de uma pergunta oficial. O validador só compara os textos: ninguém precisa abrir o `oficial.yaml`. O `medir_recuperacao.py` lê os dois arquivos de desenvolvimento.
+
+**Autoria das perguntas de "crime" (08/12/2026):** as 8 perguntas e os gabaritos foram escritos por Vítor Gonçalves, sem o Claude, e revisados com a Jus IA (assistente jurídico do Jusbrasil). A revisão mudou as respostas esperadas, os pontos obrigatórios, as normas aceitas e as fontes, e reescreveu a pergunta da dc-002. As marcações de citação da Jus IA (`<mention-inline …/>`) foram retiradas das fontes, sem mudar o texto. A Jus IA não conta como conferência: cada pergunta é conferida por outra pessoa da equipe, no texto da lei, incluindo o que a própria ferramenta disse não ter conferido (as penas da Lei 15.280/2025). O relatório final declara o uso da Jus IA, porque um terceiro modelo, além do avaliado e do corretor, entrou no gabarito.
+
 Depois, `scripts/medir_recuperacao.py` (sem LLM) mede, no conjunto de desenvolvimento, quantas perguntas têm um artigo aceito no top 5 (recall@5), no total e por categoria. São três candidatas, comparadas com a versão atual:
 
 - **A. Top 8 em vez de top 5:** é a mais simples. Envia mais trechos ao LLM (tokens e latência) e amplia o que a conferência de citação aceita.
@@ -68,9 +75,32 @@ Depois, `scripts/medir_recuperacao.py` (sem LLM) mede, no conjunto de desenvolvi
 
 Alternativa descartada: reescrever a pergunta com o LLM antes da busca. Seria uma chamada a mais, com o mesmo texto indo de novo ao provedor, e um custo de latência no p95.
 
+**Medição (10/12/2026, `scripts/medir_recuperacao.py`, resultado em `avaliacao/rodadas/s7-recuperacao-2026-12-10-2/resultado.json`):** 23 perguntas do tema (15 de `desenvolvimento.yaml` e 8 de `desenvolvimento_crime.yaml`), busca só no eixo jurídico, sem LLM. Uma pergunta acerta quando algum trecho recuperado é de um artigo aceito no gabarito (a mesma lei e o mesmo artigo; o inciso e o parágrafo não contam). Cada busca é medida no top 5, que é o critério, e no top 8, que é o que a A mandaria ao LLM. A A é a busca atual no top 8: no top 5, ela é igual à atual.
+
+| Categoria | Atual, top 5 | B, top 5 | C, top 5 | A (atual, top 8) | B, top 8 | C, top 8 |
+|---|---|---|---|---|---|---|
+| crime | 10/12 | **11/12** | 11/12 | 11/12 | 12/12 | 11/12 |
+| violencia_e_protecao | 2/3 | 2/3 | 2/3 | 2/3 | 2/3 | 2/3 |
+| medidas_protetivas | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| policia_processo_defensoria | 2/2 | 2/2 | **1/2** | 2/2 | 2/2 | 2/2 |
+| auxilio_fonar_trabalho | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| guarda | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| **Total** | **20/23** | **21/23** | **20/23** | **21/23** | **22/23** | **21/23** |
+| Extras recusadas pelo limite | 3/10 | 3/10 | 3/10 | 3/10 | 3/10 | 3/10 |
+
+- **Linha de base:** sem acerto em dv-004 (violência e proteção), dv-012 (importunação sexual) e dc-004 (perseguição).
+- **B** acerta a dc-004: a rubrica "Perseguição" leva o art. 147-A ao top 5. **C** acerta a dv-012, mas perde a dv-009 (`policia_processo_defensoria`): o BM25 puxa incisos do art. 12 que repetem as palavras da pergunta e tira o art. 12-C do top 5. **A** acerta a dv-012 só porque o art. 215-A aparece entre a 6ª e a 8ª posição. A dv-004 fica sem acerto em todas.
+- Na C, o BM25 usa um radical grosseiro (as 5 primeiras letras: "ameaçou" e "ameaça" viram "ameac"), k1 = 1,5 e b = 0,75, e o RRF usa k = 60. Não houve ajuste desses valores no desenvolvimento.
+- A menor similaridade de uma pergunta do tema continua sendo 0,8261 (dv-002) em todas as versões, acima do limite de 0,81. A recusa pelo limite das extras não muda (3/10, as mesmas).
+- **Escolha (pelo recall@5, o critério):** a C piora `policia_processo_defensoria` e sai. A A, no top 5, é igual à atual. Vence a **B**. No top 8, a B também é a melhor (12/12 em "crime"), e a A não vence em nenhuma das duas leituras. A equipe mantém o top 5 (decisão de 10/12/2026): é o que o critério mede, sem tokens nem latência a mais. A soma de A e B (B no top 8) fica registrada, mas não entra: seria uma combinação fora do critério.
+- **Primeira medição, substituída:** a primeira rodada do dia (`avaliacao/rodadas/s7-recuperacao-2026-12-10/`) comparava a A no top 8 com a B e a C no top 5 e escolhia a A. A comparação não era igual (revisão do PR #258), e a escolha mudou para a B.
+- **Implementação:** as rubricas dos 13 artigos do Código Penal que ainda não tinham uma entraram em `dados/fontes/fontes.yaml`, ao lado das de 216-A, 216-B e 217-A, e `app.rag.ingestao` gerou de novo `dados/leis/decreto-lei-2848-1940.jsonl`. O nome do crime fica na primeira linha do texto do trecho, que vira vetor e também vai ao LLM e ao trecho mostrado com a citação. Os arts. 181 a 183 não têm rubrica própria. O arquivo de vetores do build muda sozinho, porque o resumo dos trechos muda. O `K` continua 5. O script reconstrói a linha de base tirando essas rubricas.
+- **Extras com o LLM:** as 7 extras acima do limite só são recusadas pela conferência de citação. Com o `deepseek-flash` (raciocínio desligado, como em produção), as 10 extras foram recusadas na atual e na B, no top 5 (mesmo `resultado.json`). Na URL publicada (`develop`, a atual), as 10 também foram recusadas no mesmo dia.
+- **Custo da B:** nenhum token a mais por pergunta, além do nome do crime nos trechos do Código Penal. Os vetores são gerados de novo no build, como em toda mudança de trechos.
+
 ### 4. Rodada oficial refeita
 
-Com a candidata escolhida publicada, `scripts.rodada congelar` confere que o hash de `oficial.yaml` é o mesmo da S3, sem novo congelamento do conteúdo. As duas versões (LLM sem RAG e com RAG) rodam no mesmo dia, com o `deepseek-flash` e o changelog registrados, em `avaliacao/rodadas/<data>-oficial/`, sem sobrescrever a rodada da S3. Os 4 envios ao Gemini 4 Argon seguem a S3: códigos neutros, ordem sorteada, 3 respostas erradas de propósito por arquivo e conferência pelo `scripts/conferir.py`.
+Com a candidata escolhida publicada, `scripts.rodada rodar oficial` confere o hash do congelamento de 15/11. O `scripts.rodada congelar` não é rodado de novo: ele grava um congelamento novo, que substituiria o de 15/11 e deixaria de bater com o hash citado no relatório da S3. O hash registrado na S3 (`57abec…`) é o do arquivo com fim de linha CRLF, gravado num checkout do Windows; no Mac e no Linux, o mesmo conteúdo tem LF e outro hash. Desde 08/12/2026, `scripts/rodada.py` compara o conteúdo sem contar o fim de linha, e o `.gitattributes` fixa LF nos conjuntos. O conteúdo não mudou desde 12/11, e o hash do relatório da S3 continua valendo. As duas versões (LLM sem RAG e com RAG) rodam no mesmo dia, com o `deepseek-flash` e o changelog registrados, em `avaliacao/rodadas/<data>-oficial/`, sem sobrescrever a rodada da S3. Os 4 envios ao Gemini 4 Argon seguem a S3: códigos neutros, ordem sorteada, 3 respostas erradas de propósito por arquivo e conferência pelo `scripts/conferir.py`.
 
 ### 5. Métricas da versão final
 
@@ -113,6 +143,92 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 
 `docs/semana 7/Relatório final.md`, exportado em PDF como a documentação técnica da S6. As seções seguem a spec ("Conteúdo do relatório final"), mais uma seção curta sobre o aprendizado com o LangGraph, se publicado. Os slides da apresentação ficam em `docs/semana 7/`, e o site da `s7-github-pages` leva aos dois.
 
+A apresentação é conferida com a rubrica do curso, guardada em `docs/semana 7/Rubrica da apresentação final.jpeg` (decisão de 08/12/2026). São 8 critérios, de 0 a 3, e o plano para cada um é:
+
+| Critério | O que leva ao 3 |
+|---|---|
+| Problema e proposta | Problema, usuária e meta, e por que ML e LLM: o RAG responde perguntas em linguagem livre sobre 16 normas. Mostrar também onde **não** usamos ML de propósito: o alerta de 190 é por regra, para ter 100% de sensibilidade, e os benefícios são regras versionadas. |
+| Arquitetura | Um diagrama com cores para **ML** (e5 na busca, Whisper no áudio), **LLM** (DeepSeek na classificação de reserva e na redação) e **regras** (190, triagem, benefícios), mais a tabela de alternativas: LLM x RAG (S3), Chroma → memória (S2), Ollama x DeepSeek, Azure x Hugging Face Spaces (S5), função x LangGraph (S7) |
+| Demonstração | O fluxo principal na URL publicada, o alerta de 190 com "Continuar", a recusa de pergunta fora do tema e o modo degradado numa instância local sem a chave (nunca derrubando a versão publicada). Vídeo de reserva. |
+| Serving, automação e custo | Container, CI, escolha batch × online (vetores gerados no build e consulta online), decisão 10 e custo da decisão 9 com construir × comprar |
+| Monitoramento, drift e retreino | **Meta 2, não 3** (decisão 8). O 3 pede teste em produção (A/B, canário ou sombra) **e** retreino demonstrado. Sem slots no B3 e sem dados da usuária, não há teste em produção. O slide mostra os alertas, o drift e o ciclo de retreino, e declara essa ausência |
+| Avaliação e resultados | Cada métrica ao lado da linha de base (LLM sem RAG, 16/30 da S3, roteamento só por regra) e a análise de erro ligada à meta |
+| Respostas às perguntas | Lista de perguntas prováveis por área, cada uma com uma pessoa responsável, e as limitações ditas com franqueza |
+| Comunicação e tempo | Até 15 minutos no ensaio cronometrado de quinta, cerca de 3 minutos por pessoa, narrativa do problema ao resultado |
+
+### 8. Monitoramento e drift sem dados da usuária
+
+A decisão da S5 continua: nenhum log HTTP, nenhum log da aplicação na plataforma e nenhum Application Insights, porque os logs HTTP trazem IP. O monitoramento usa só as **métricas agregadas** da plataforma:
+
+- **Alertas do Azure Monitor** com um grupo de ações por e-mail para a equipe. Limites iniciais: mais de 5 respostas 5xx em 5 minutos, tempo médio de resposta acima de 10 s em 15 minutos e o teste de saúde abaixo de 100% em 5 minutos. O alerta de tempo tem dois problemas, que a 7.1 confere antes de fixar o limite e a janela:
+  - **Tráfego baixo:** uma única requisição lenta domina a média. A primeira transcrição depois de cada publicação leva ~25 s (README), e pode disparar o alerta a cada publicação e no teste de fumaça da 7.4.
+  - **Teste de saúde:** se as chamadas a `/saude`, uma por minuto, entrarem na métrica de tempo de resposta, elas diluem a média e escondem respostas lentas.
+
+  A 7.1 manda uma requisição lenta conhecida (uma transcrição) e confere na métrica se as chamadas de saúde entram. Com esse resultado, escolhe o limite, a janela e a agregação e os registra neste design. Se o disparo depois de publicar não puder ser evitado, ele fica registrado aqui como esperado. O teste de saúde do App Service aponta para `/saude`. Ligar o teste é uma mudança de configuração, então segue a regra do README de uma mudança por vez.
+  - **Execução no Azure (09/12/2026, issue #247):**
+    - **Teste de saúde:** ligado em `/saude` às 20:03 UTC, com "Site started" às 20:04, sem queda.
+    - **Métrica de tempo:** com o site parado por 10 minutos, a métrica teve só 1 requisição a cada 5 minutos (o "sempre ligado"). **As chamadas do teste de saúde, uma por minuto, não entram na métrica**, então não diluem a média. A transcrição do caso A1 levou 9,2 s no cliente e 8,8 s no servidor. Com ela, a média foi de 8,8 s no minuto, 4,4 s na janela de 5 minutos (2 requisições) e 1,1 s na de 15 minutos (9 requisições).
+    - **Alerta de tempo:** fica o ponto de partida, **média** de `HttpResponseTime` **acima de 10 s em 15 minutos**, avaliada a cada 5 minutos. Com as chamadas do "sempre ligado" na mesma janela, uma transcrição sozinha precisaria passar de ~40 s para disparar o alerta. Por isso o disparo do alerta de tempo depois de publicar **não é esperado**. Os alertas de 5xx e de saúde podem disparar durante uma publicação, se o container novo demorar a responder. Nesse caso, o disparo é esperado e resolve sozinho quando o site volta.
+    - **Regras criadas:** `rede-lilas-5xx` (total de `Http5xx` > 5 em 5 min, severidade 2), `rede-lilas-saude` (média de `HealthCheckStatus` < 100 em 5 min, severidade 1) e `rede-lilas-tempo` (severidade 3). `az monitor metrics alert list` mostra as três ativas, e nenhuma disparou durante a execução.
+    - **Grupo de ações:** `rede-lilas-equipe`, só com o e-mail do Túlio. Na Azure for Students, o e-mail de teste do grupo é recusado ("Free subscription not supported"). No lugar dele, o Azure manda ao endereço um e-mail de verificação com um código que vale 30 minutos. O primeiro venceu, o e-mail foi removido do grupo e incluído de novo, e o segundo foi confirmado. Essa confirmação é a prova de que o endereço recebe.
+    - **Privacidade:** `az webapp log show` mostra os logs HTTP e da aplicação desligados nos dois sites, e não há Application Insights no grupo de recursos.
+- **Grafana** como segundo web app no mesmo plano B3, que já é pago, com a imagem oficial `grafana/grafana`. Ele lê o Azure Monitor com a identidade gerenciada do próprio web app (papel "Monitoring Reader" só no grupo de recursos), sem senha. Fontes e painéis ficam versionados em `monitoramento/grafana/` (provisioning), e não precisam de disco persistente. O acesso anônimo fica desligado, e a senha de admin vem de uma configuração do site, como a chave do LLM. Tem dois painéis: as métricas do site e a qualidade ao longo do tempo, lendo os `resultado.json` das rodadas versionadas no GitHub (plugin Infinity). A memória do plano é conferida depois de ligar o Grafana.
+  - **Preparação (08/12/2026, issue #247):** sem disco persistente, os arquivos de provisioning só chegam ao container dentro da imagem. Por isso `monitoramento/grafana/Dockerfile` parte da imagem oficial (`grafana/grafana:13.3.3`) e copia as fontes, os painéis e o plugin Infinity (4.1.8). A imagem vai para o mesmo ACR, como a da aplicação. Ela também desliga o basic auth da API, os painéis públicos e os snapshots externos, que mostrariam gráficos sem login. O `iniciar.sh` recusa subir sem a senha de admin, porque sem ela o Grafana criaria o usuário `admin` com a senha `admin`. As rodadas estão em YAML, que o Infinity não lê, e em pastas diferentes. Então `scripts/serie_qualidade.py` junta precisão, fidelidade, roteamento e p95 em `avaliacao/rodadas/serie_qualidade.json`, só com data, métrica, valor e pasta da rodada, e o painel lê esse arquivo. O ID da assinatura não fica no repositório: as consultas usam a assinatura padrão da fonte, que vem da configuração do site. Os comandos `az`, em ordem, estão em `monitoramento/README.md`. Testado num container local em 08/12: sem login, o painel leva ao login e a API responde 401, e `admin`/`admin` é recusado. A consulta ao Azure Monitor monta a URL do `rede-lilas` com a assinatura padrão e só falha por não haver identidade gerenciada fora do App Service.
+  - **Ajustes da revisão do PR #253:**
+    - O Grafana 13 pré-instala 19 plugins do grafana.com a cada início. Sem disco, isso se repetiria a cada reinício, com memória a mais no B3. A imagem desliga essa pré-instalação (`GF_PLUGINS_PREINSTALL_DISABLED`) e a busca da chave de assinatura dos plugins (`GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED`). No log de depuração local, as únicas chamadas para fora passaram a ser as das fontes.
+    - O Infinity só aceita endereços que começam por `https://raw.githubusercontent.com/RedeLilas/Challenge2_QualidadeDeVida/`.
+    - O p95 da série é o oficial, o mesmo do ROADMAP e do relatório: soma a exibição na tela quando a medição no navegador manda somar (4,31 s em 01/12, e não 3,68 s). Uma rodada sem a medição na tela vira a série "Latência p95 (só o servidor)".
+    - A série desatualizada não trava os PRs. A conferência (`--conferir`) entra na verificação da 6.3.
+  - **Execução no Azure (09/12/2026, issue #247):**
+    - **Onde está:** https://rede-lilas-grafana.azurewebsites.net, imagem `grafana-rede-lilas:c974399` (o merge do PR #253), no plano `rede-lilas-plano`.
+    - **Problema de CRLF:** a primeira imagem, montada a partir do checkout no Windows, saía em 0,4 s com "exec /iniciar.sh: no such file or directory", porque o `core.autocrlf` tinha trocado o fim de linha do script por CRLF. O `.gitattributes` passou a forçar LF em `monitoramento/grafana/**`. A imagem refeita, com o mesmo conteúdo do commit, subiu.
+    - **Identidade gerenciada:** só com AcrPull no `redelilas` e Monitoring Reader no grupo `rede-lilas`.
+    - **Configuração do site:** sempre ligado, só HTTPS, FTPS desligado e TLS 1.2. A senha de admin foi gerada aleatória, não foi impressa no terminal e não está no repositório.
+    - **Acesso sem login:** o painel leva a `/login`, a API do painel responde 401 e `admin`/`admin` também.
+    - **Dados:** os dois painéis da pasta "Rede Lilás" mostram dados. A consulta pela API retornou os 13 pontos da série em cada gráfico de qualidade e as últimas 24 h em todos os gráficos do site. Os painéis só têm métricas agregadas, sem texto de pergunta, IP ou query string, e o Túlio conferiu no navegador.
+    - **Fonte Azure Monitor:** o teste de saúde dela acusa só "No Log Analytics workspaces found". Isso é esperado, porque o projeto não usa Log Analytics, e as métricas funcionam.
+    - **Memória do plano:** era de 47% antes do Grafana. Com o Grafana ligado, das 20:30 às 21:30 UTC, ficou em **54,2% de média e 55% de máxima**, abaixo do limite de 85%. O Whisper do `rede-lilas` já estava carregado, pela transcrição das 20:17. A medição foi com tráfego baixo, e não sob carga.
+- **Drift do modelo:** um workflow agendado (`.github/workflows/changelog-deepseek.yml`, uma vez por dia) lê a página pública de changelog da API do DeepSeek, compara com a versão registrada em `avaliacao/modelo_producao.txt` (hoje `DeepSeek-V4.1-Flash-1017`) e abre uma issue quando ela muda. Regra de extração (revisão do PR #249):
+  - O script procura no texto da página todas as ocorrências de `DeepSeek-V<números e pontos>-Flash-<4 dígitos>`, a expressão `DeepSeek-V[0-9]+(\.[0-9]+)*-Flash-[0-9]{4}`.
+  - A versão atual é a primeira ocorrência, porque o changelog lista a mais recente primeiro.
+  - Se a página não abrir, o workflow falha, e o GitHub avisa a pessoa que criou o agendamento.
+  - Se a página abrir mas não tiver nenhuma ocorrência, o workflow abre uma issue dizendo que não conseguiu ler a versão. O caso nunca é tratado como "versão igual", para a verificação não ficar em silêncio para sempre se a página mudar de formato. Não usa a chave nem envia perguntas. A issue pede rodar o conjunto de desenvolvimento e comparar com a última rodada.
+  - **Implementação (08/12/2026, issue #247):** `scripts/changelog_deepseek.py`, só com a biblioteca padrão, para o workflow não instalar as dependências da aplicação. O texto da página é lido sem `<script>` e `<style>`. Uma issue aberta com o mesmo título não é repetida a cada dia. Se a lista de issues não puder ser lida, o workflow falha e não cria a issue.
+  - **Ajuste da revisão do PR #253:** a primeira ocorrência da página não basta. Uma entrada nova como "passa de DeepSeek-V4.1-Flash-1017 para DeepSeek-V4.2-Flash-1209" começa pela versão registrada e sairia "igual". Por isso o script separa as entradas pelos títulos "Date: ...". Vale a primeira entrada, da mais recente para a mais antiga, que cita alguma versão do Flash: se ela traz alguma versão diferente da registrada, abre a issue. As entradas mais novas que não falam do Flash, como a de 13/11, são puladas. Na segunda revisão, o recurso à primeira versão da página inteira foi retirado: uma entrada sobre outro assunto, publicada depois da troca, escondia a troca para sempre. Sem nenhum título "Date:" ou sem versão em nenhuma entrada, o caso é "ilegível". O padrão ganhou `(?![0-9])` no fim, e os blocos de texto (parágrafos, células e títulos) são separados, para uma data na célula ao lado não virar parte da versão. Rodado de novo contra a página em 08/12: `DeepSeek-V4.1-Flash-1017`, igual à registrada, sem issue.
+  - **Ajuste da revisão do PR #253 (09/12):** depois de a equipe registrar a versão nova, a mesma entrada ("passa de V4.1 para V4.2") abria todo dia a issue "mudou para V4.1". A regra passou a usar o histórico: a entrada mais antiga que cita a versão registrada é a que a introduziu; uma versão citada nela ou antes dela é anterior e não conta (inclusive em notas de desligamento); uma versão que só aparece nas entradas mais novas é mudança, mesmo que entradas sobre outro assunto venham antes. A ordem não usa os 4 dígitos do fim, que são mês e dia e não ordenam entre anos. A leitura para no fim do `<article>`, porque o índice lateral da página real repete os títulos `<h3>` com as versões. Sem a versão registrada na página, vale a primeira entrada que cita o Flash. Limites: uma volta para uma versão anterior não é detectada, e uma versão nova citada só na entrada que introduziu a registrada (página sem o histórico dela) também não. Rodado contra a página em 09/12: igual à registrada, sem issue.
+  - **Primeira execução no GitHub (09/12/2026, depois do merge do PR #253):** disparada à mão na `develop`. O runner abriu a página sem bloqueio (sem 403). O resultado foi `registrada: DeepSeek-V4.1-Flash-1017`, `no changelog: DeepSeek-V4.1-Flash-1017`, `situação: igual`. O workflow terminou com sucesso, sem abrir issue. O agendamento diário (09:17 UTC) vale porque a `develop` é a branch padrão do repositório, a única em que o GitHub roda workflows agendados.
+- **Drift de conhecimento:** uma norma nova ou alterada segue o fluxo "Atualizar as normas" do README (validar, reindexar e medir o desenvolvimento).
+- **"Retreino":** o projeto não treina modelos. O equivalente é reindexar e recalibrar no conjunto de desenvolvimento e depois conferir no oficial congelado. A decisão 3 (candidatas A, B e C pelo recall@5, rodada oficial refeita) é esse ciclo, feito à mão, e é assim que a apresentação o mostra. A decisão 10 o automatiza como demonstração.
+- **Teste em produção:** não há. O plano B3 (Basic) não tem slots de implantação, que começam no Standard, então não há canário. A equivalência do LangGraph (30 casos iguais só com a regra, 30/30 com o DeepSeek) é uma comparação em sombra **fora** da produção e é apresentada com esse nome. Por isso a meta neste critério da rubrica é 2, e não 3 (revisão do PR #249).
+
+Alternativas consideradas:
+- **Application Insights ou Log Analytics:** trariam IP e, conforme a configuração, a query string. Descartados pela decisão da S5 e pela spec `privacidade-seguranca`.
+- **Contar os rótulos de roteamento por dia em produção** (drift de uso): os rótulos não têm texto, mas contá-los exige ligar o log do container na plataforma, contra a decisão da S5. Não adotado. Vai para os trabalhos futuros.
+- **Azure Managed Grafana:** tem custo por instância, e não confirmamos que a assinatura de estudante permite. **Grafana Cloud:** exigiria entregar uma credencial do Azure a um terceiro. **Grafana local:** não monitora de verdade. Os três foram descartados.
+- **Só alertas, sem o Grafana:** é a versão mínima e fica se o Grafana for cortado.
+- **Sombra dentro do container** (sugestão da revisão do PR #249): o orquestrador rodaria em paralelo só com a regra, sem LLM, e o app guardaria em memória só a contagem de rótulos iguais e diferentes, exposta como número agregado para o Grafana. Não liga log nem guarda texto, mas pede um endpoint novo, com requisito de privacidade próprio, e código depois da versão final. Não cabe com segurança até sexta. Vai para os trabalhos futuros como o caminho para o 3.
+
+### 9. Custo
+
+- **LLM:** os tokens por pergunta (`usage` da resposta: entrada, saída e cache) são medidos localmente, com o código da versão final e as perguntas de `avaliacao/conjuntos/latencia.yaml`, em `avaliacao/rodadas/s7-custo/`. O log de produção não muda, porque a spec limita o que ele pode ter. O custo em US$ usa a página de preços do DeepSeek, com a data da consulta.
+- **Azure:** B3 (~US$ 1,60 por dia, README), ACR Basic e banda, pela análise de custo do Cost Management. Um orçamento com alerta por e-mail completa o monitoramento.
+  - **Execução (09/12/2026, issue #247):**
+    - **Custo até agora:** no Cost Management, dezembro até 09/12 somava R$ 107,37 (R$ 98,90 do plano B3 e R$ 8,48 do ACR), cerca de R$ 12 por dia. O Grafana não soma custo, porque usa o mesmo plano.
+    - **Orçamento:** a Azure for Students deixou criar o `rede-lilas-dezembro`, no escopo da assinatura, mensal, de **R$ 270** (a moeda da assinatura é o real). O valor cobre a apresentação no dia 11 e também um adiamento para 18/12. O alerta de 80% (R$ 216) deve chegar por volta de 18/12, e o de 100% (R$ 270) por volta de 22/12, com o plano ainda ligado: esse é o lembrete de apagar (passo 10 do roteiro). Os dois alertas são de custo real e avisam o grupo de ações e o e-mail do Túlio.
+    - **Sem alerta de previsão:** a previsão do mês, que supõe o plano ligado até 31/12, já era de R$ 317 e dispararia na hora.
+    - **Atraso:** o gasto do orçamento é atualizado com atraso de até um dia. Na criação, ele mostrava R$ 0.
+- **Construir × comprar:** tudo que recebe o texto da usuária roda no nosso container (e5, Whisper, regras), exceto o LLM, que é comprado, com o risco declarado (decisão de 09/11). O relatório compara com APIs equivalentes de embeddings e de transcrição pelo preço e pela privacidade.
+
+### 10. Automação: publicação com aprovação e DAG de retreino
+
+- **CD:** `.github/workflows/publicar.yml`, disparado só à mão (`workflow_dispatch`), na branch padrão, a `develop`. A `main` está parada desde a S2, e um gatilho de push nela nunca dispararia (revisão do PR #249). Ele monta a imagem no runner do GitHub, porque a assinatura de estudante bloqueia o `az acr build`, e a envia ao ACR com a tag do commit. Depois espera a aprovação no environment `producao` e troca a imagem com o mesmo comando do README. Por fim, roda o teste de fumaça (`/saude` e uma pergunta jurídica fictícia), que reaproveita o "Conferir" do README. O login no Azure é por OIDC, com credencial federada numa identidade gerenciada atribuída pelo usuário (o tenant pode bloquear app registration), com AcrPush no registro e Website Contributor no site. Entra só **depois** da versão final de quinta, para não arriscar a publicação medida.
+- **DAG de retreino no Airflow**, só local (docker compose, em `monitoramento/airflow/`): validar os dados, reindexar, medir o recall@5 no desenvolvimento, comparar com a linha de base e marcar para publicar se melhorou. É uma demonstração para aprender a ferramenta, como o LangGraph. Em produção, o agendamento do GitHub Actions basta para as poucas tarefas em lote do projeto.
+
+Alternativas consideradas:
+- **CD sem aprovação:** fere a regra da equipe de confirmar antes de publicar. Descartado.
+- **Webhook do ACR no App Service** (publica a cada envio de uma tag fixa): não tem aprovação nem teste de fumaça. Descartado.
+- **Airflow publicado no Azure:** agendador, servidor web e Postgres não cabem bem no B3 e aumentariam o custo. Descartado.
+
 ## Risks / Trade-offs
 
 - [Menos de 5 colegas disponíveis] → Duas rodadas (terça e quinta). Com menos de 5, o relatório declara o número e a limitação.
@@ -121,6 +237,11 @@ A "versão final" é a imagem publicada na quinta à noite. Correções depois d
 - [Pouco tempo para os 4 envios ao corretor na quinta] → O material é preparado assim que a rodada termina. Se a conferência rejeitar um arquivo, o relatório registra, como na S3.
 - [Mudança tardia invalida uma medição] → A regra da decisão 5 ("versão final" na quinta à noite) e a suíte de risco/190 em todo PR.
 - [O LangGraph publicado na quinta muda o p95] → O p95 é medido na sexta, já com a versão final.
+- [O Grafana exposto na internet] → Login obrigatório, sem acesso anônimo, senha só na configuração do site, e o leitor do Azure Monitor limitado ao grupo de recursos. Os painéis não têm texto nem IP, porque as métricas não têm.
+- [O Grafana tira memória da aplicação no B3] → A memória do plano é conferida depois de ligar o Grafana. Se passar de 85%, o Grafana é apagado e ficam só os alertas.
+- [O CD quebra a versão final] → Ele entra só depois das medições da versão final, com aprovação e teste de fumaça. A reversão volta a tag anterior com o comando do README.
+- [Não dá para criar a credencial federada no tenant] → O CD vai para os trabalhos futuros, e a apresentação mostra o desenho do pipeline.
+- [Pouco tempo para o Airflow] → É o primeiro corte da S7. O slide mostra o DAG desenhado e o ciclo feito à mão na decisão 3.
 
 ## Migration Plan
 

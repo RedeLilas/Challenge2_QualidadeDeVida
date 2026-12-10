@@ -2,6 +2,29 @@
 
 ## ADDED Requirements
 
+### Requirement: Perguntas de desenvolvimento de crime
+As perguntas novas de desenvolvimento da categoria "crime", escritas na S7 para calibrar a recuperação, SHALL ficar em `avaliacao/conjuntos/desenvolvimento_crime.yaml`, separadas de `avaliacao/conjuntos/desenvolvimento.yaml`, que continua com 15 perguntas e 10 extras. O arquivo MUST ter pelo menos 8 perguntas, todas da categoria `crime`, com o mesmo gabarito das perguntas do tema (resposta esperada, pontos obrigatórios, normas aceitas e fonte), `autor` e conferência por outra pessoa (`revisor` e `fonte_conferida`). Cada entrada de `normas_aceitas` MUST citar um artigo: lei ou código sem o artigo aceitaria qualquer trecho dele na medição da recuperação. Os ids MUST NOT repetir os do conjunto de desenvolvimento, e nenhuma pergunta MUST repetir o texto de uma pergunta do conjunto oficial.
+
+#### Scenario: Arquivo válido
+- **WHEN** o arquivo tem 8 perguntas de "crime" com gabarito, autor e conferência por outra pessoa
+- **THEN** `scripts/validar_conjuntos.py crime` passa, e `avaliacao/conjuntos/desenvolvimento.yaml` fica sem alteração
+
+#### Scenario: Menos de 8 perguntas
+- **WHEN** o arquivo tem 7 perguntas
+- **THEN** a validação falha e informa que são esperadas pelo menos 8
+
+#### Scenario: Sem conferência
+- **WHEN** uma pergunta não tem revisor, ou o revisor é o próprio autor
+- **THEN** a validação falha e aponta a pergunta
+
+#### Scenario: Norma aceita sem artigo
+- **WHEN** uma pergunta aceita "Decreto-Lei nº 2.848/1940", sem artigo
+- **THEN** a validação falha e aponta a entrada
+
+#### Scenario: Pergunta igual à do conjunto oficial
+- **WHEN** o texto de uma pergunta é igual ao de uma pergunta de `oficial.yaml`, sem contar maiúsculas, acentos e espaços
+- **THEN** a validação falha e aponta a pergunta, sem mostrar o texto da oficial
+
 ### Requirement: Roteiro do teste de usabilidade
 O teste de usabilidade SHALL seguir um roteiro escrito e versionado, com tarefas na PWA publicada e um cartão com os dados de uma persona fictícia para o formulário. Pelo menos 5 colegas MUST participar. As observações da equipe MUST ser registradas só com o código da sessão.
 
@@ -51,7 +74,7 @@ Cada métrica da tabela "Metas de qualidade" SHALL ser medida na versão final p
 - **THEN** o relatório registra o último valor, a data, a versão e o motivo, como "componente sem mudança desde a medição"
 
 ### Requirement: Conteúdo do relatório final
-O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a versão de cada métrica, o resultado do SUS, o método de cada medição, as decisões que mudaram o plano e a seção de limitações. Cada métrica abaixo da meta MUST trazer a causa provável e a ação.
+O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a versão de cada métrica, o resultado do SUS, o método de cada medição, as decisões que mudaram o plano, o custo mensal do serviço, a comparação entre construir e comprar, o monitoramento (alertas, drift e retreino) e a seção de limitações. Cada métrica abaixo da meta MUST trazer a causa provável e a ação.
 
 #### Scenario: Seção de limitações
 - **WHEN** o relatório final é entregue
@@ -60,3 +83,26 @@ O relatório final SHALL trazer a tabela de metas com o valor obtido, a data e a
 #### Scenario: Métrica abaixo da meta no relatório final
 - **WHEN** uma métrica fica abaixo da meta na versão final
 - **THEN** o relatório registra o valor, a causa provável e a ação tomada ou o motivo para não agir
+
+#### Scenario: Custo mensal
+- **WHEN** o relatório final é entregue
+- **THEN** o custo mensal soma a hospedagem, o registro de imagens e o LLM, este calculado com os tokens medidos por pergunta na versão final, e cada preço traz a data em que foi consultado
+
+#### Scenario: Monitoramento, drift e retreino
+- **WHEN** o relatório final é entregue
+- **THEN** ele diz quais alertas existem, como a equipe percebe mudanças no modelo do provedor e nas normas, e que o "retreino" do projeto é reindexar e recalibrar no conjunto de desenvolvimento, e declara que não houve teste em produção (canário, A/B ou sombra)
+
+### Requirement: Apresentação final conferida com a rubrica
+A apresentação final SHALL cobrir os 8 critérios da rubrica da apresentação (`docs/semana 7/Rubrica da apresentação final.jpeg`), MUST terminar em até 15 minutos no ensaio cronometrado e MUST ter fala de todas as pessoas da equipe. A demonstração MUST mostrar o fluxo principal na URL publicada e pelo menos um caso de erro ou modo degradado, sem derrubar a versão publicada.
+
+#### Scenario: Conferência com a rubrica
+- **WHEN** a apresentação fica pronta
+- **THEN** existe em `docs/semana 7/` uma lista que liga cada um dos 8 critérios da rubrica a um slide ou a um momento da demonstração
+
+#### Scenario: Ensaio cronometrado
+- **WHEN** a equipe ensaia a apresentação completa
+- **THEN** o tempo do ensaio fica registrado e é de no máximo 15 minutos
+
+#### Scenario: Modo degradado na demonstração
+- **WHEN** a demonstração mostra o LLM indisponível
+- **THEN** o caso é mostrado numa instância local sem a chave do LLM ou num vídeo, e a versão publicada não é alterada

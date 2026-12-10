@@ -8,6 +8,7 @@ import yaml
 from conjuntos_ficticios import dados_ficticios as _dados
 from scripts.validar_conjuntos import (
     validar_conjunto,
+    validar_desenvolvimento_crime,
     validar_elegibilidade_s4,
     validar_roteamento_s4,
     validar_triagem_s4,
@@ -188,3 +189,106 @@ def test_elegibilidade_detecta_cada_limite_ausente(tmp_path: Path):
             caso["perfil"]["renda_total"] = "prefiro_informar"
     erros = validar_elegibilidade_s4(_s4(tmp_path, "valor-oposto", dados))
     assert any("prefiro não informar" in erro for erro in erros)
+
+
+# --- s7-validacao-final, decisão 3: perguntas novas de "crime" em arquivo próprio ---
+# Tudo fictício: as perguntas de verdade são escritas pela equipe, sem o Claude.
+
+
+def _crime(total: int = 8) -> dict:
+    perguntas = []
+    for numero in range(1, total + 1):
+        item = deepcopy(_dados("desenvolvimento")["perguntas"][0])
+        item.update(
+            id=f"dc-{numero:03d}",
+            categoria="crime",
+            pergunta=f"Pergunta fictícia de crime número {numero}, sobre um caso hipotético?",
+            conferencia={"revisor": "Pessoa B", "fonte_conferida": "Referência fictícia conferida"},
+            normas_aceitas=["Art. 1º da Lei fictícia 1/2000", "Arts. 2º e 3º da Lei fictícia 1/2000"],
+        )
+        perguntas.append(item)
+    return {"versao": 1, "perguntas": perguntas}
+
+
+def _validar_crime(tmp_path: Path, dados: dict) -> list[str]:
+    for tipo in ("desenvolvimento", "oficial"):
+        (tmp_path / f"{tipo}.yaml").write_text(yaml.safe_dump(_dados(tipo), allow_unicode=True), encoding="utf-8")
+    arquivo = tmp_path / "desenvolvimento_crime.yaml"
+    arquivo.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+    return validar_desenvolvimento_crime(arquivo, tmp_path / "desenvolvimento.yaml", tmp_path / "oficial.yaml")
+
+
+def test_crime_com_8_perguntas_conferidas_e_valido_e_nao_muda_o_desenvolvimento(tmp_path: Path):
+    assert _validar_crime(tmp_path, _crime()) == []
+    # O desenvolvimento.yaml continua com 15 perguntas e 10 extras.
+    assert validar_conjunto(tmp_path / "desenvolvimento.yaml", "desenvolvimento") == []
+
+
+def test_crime_com_menos_de_8_falha(tmp_path: Path):
+    erros = _validar_crime(tmp_path, _crime(7))
+    assert any("pelo menos 8 perguntas; encontradas 7" in erro for erro in erros)
+
+
+def test_crime_exige_conferencia_por_outra_pessoa(tmp_path: Path):
+    dados = _crime()
+    del dados["perguntas"][0]["conferencia"]
+    dados["perguntas"][1]["conferencia"]["revisor"] = dados["perguntas"][1]["autor"]
+    erros = _validar_crime(tmp_path, dados)
+    assert any("perguntas[1]: campo 'conferencia' obrigatório" in erro for erro in erros)
+    assert any("perguntas[2]: revisor deve ser diferente do autor" in erro for erro in erros)
+
+
+def test_crime_exige_categoria_crime_e_gabarito(tmp_path: Path):
+    dados = _crime()
+    dados["perguntas"][0]["categoria"] = "guarda"
+    dados["perguntas"][1]["normas_aceitas"] = []
+    erros = _validar_crime(tmp_path, dados)
+    assert any("perguntas[1]: categoria deve ser 'crime'" in erro for erro in erros)
+    assert any("perguntas[2]: campo 'normas_aceitas'" in erro for erro in erros)
+
+
+def test_crime_exige_artigo_em_cada_norma_aceita(tmp_path: Path):
+    # Lei ou código sem o artigo aceitaria qualquer trecho no top 5 e inflaria o recall@5.
+    dados = _crime()
+    dados["perguntas"][0]["normas_aceitas"] = ["Art. 1º da Lei fictícia 1/2000", "Lei fictícia 1/2000"]
+    erros = _validar_crime(tmp_path, dados)
+    assert any("perguntas[1]: normas_aceitas[2] sem artigo" in erro for erro in erros)
+    assert not any("normas_aceitas[1]" in erro for erro in erros)
+
+
+def test_crime_nao_repete_id_do_desenvolvimento(tmp_path: Path):
+    dados = _crime()
+    dados["perguntas"][0]["id"] = _dados("desenvolvimento")["perguntas"][0]["id"]
+    erros = _validar_crime(tmp_path, dados)
+    assert any("já existe em desenvolvimento.yaml" in erro for erro in erros)
+
+
+def test_crime_igual_a_oficial_falha_sem_mostrar_a_oficial(tmp_path: Path):
+    oficial = _dados("oficial")["perguntas"][4]["pergunta"]
+    dados = _crime()
+    dados["perguntas"][2]["pergunta"] = "  " + oficial.upper() + " "
+    erros = _validar_crime(tmp_path, dados)
+    assert any("perguntas[3]: pergunta igual a uma do conjunto oficial" in erro for erro in erros)
+    assert not any(oficial in erro or oficial.upper() in erro for erro in erros)
+
+
+def test_crime_pela_linha_de_comando(tmp_path: Path):
+    import subprocess
+    import sys
+
+    _validar_crime(tmp_path, _crime())
+    raiz = Path(__file__).resolve().parents[1]
+    comando = [sys.executable, "-m", "scripts.validar_conjuntos", "crime", "--diretorio", str(tmp_path)]
+    resultado = subprocess.run(comando, cwd=raiz, capture_output=True, text=True)
+    assert resultado.returncode == 0, resultado.stdout + resultado.stderr
+    assert "Conjunto válido: perguntas de desenvolvimento de crime" in resultado.stdout
+
+
+def test_arquivo_de_crime_do_repositorio_e_valido_quando_existe():
+    import pytest
+
+    from scripts.validar_conjuntos import ARQUIVO_DESENVOLVIMENTO_CRIME
+
+    if not ARQUIVO_DESENVOLVIMENTO_CRIME.is_file():
+        pytest.skip("avaliacao/conjuntos/desenvolvimento_crime.yaml ainda não foi escrito pela equipe (#226)")
+    assert validar_desenvolvimento_crime() == []
