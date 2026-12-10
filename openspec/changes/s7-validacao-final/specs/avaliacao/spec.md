@@ -26,7 +26,7 @@ As perguntas novas de desenvolvimento da categoria "crime", escritas na S7 para 
 - **THEN** a validação falha e aponta a pergunta, sem mostrar o texto da oficial
 
 ### Requirement: Roteiro do teste de usabilidade
-O teste de usabilidade SHALL seguir um roteiro escrito e versionado, com tarefas na PWA publicada e um cartão com os dados de uma persona fictícia para o formulário. Pelo menos 5 colegas MUST participar. As observações da equipe MUST ser registradas só com o código da sessão.
+O teste de usabilidade SHALL seguir um roteiro escrito e versionado, com tarefas na PWA publicada e um cartão com os dados de uma persona fictícia para o formulário. A meta é de pelo menos 5 colegas. Se a coleta terminar com menos, o resultado e o relatório final MUST declarar o número real de sessões e de respostas válidas, as rodadas feitas e a limitação da amostra. As observações da equipe MUST ser registradas só com o código da sessão.
 
 #### Scenario: Preenchimento do perfil no teste
 - **WHEN** a tarefa do roteiro pede para preencher o formulário
@@ -35,6 +35,10 @@ O teste de usabilidade SHALL seguir um roteiro escrito e versionado, com tarefas
 #### Scenario: Registro de uma sessão
 - **WHEN** uma sessão termina
 - **THEN** o registro tem o código da sessão, a data, o aparelho, o resultado de cada tarefa e as observações, sem nome nem contato
+
+#### Scenario: Amostra abaixo da meta
+- **WHEN** a coleta termina com menos de 5 respostas válidas
+- **THEN** o design registra a decisão de parar com a data, e o relatório final declara o número de sessões e de respostas válidas, as rodadas feitas e que a média do SUS vem de uma amostra pequena
 
 ### Requirement: Cálculo do SUS
 O SUS SHALL usar os 10 itens do questionário padrão em português, com escala de 1 a 5. A nota de cada participante é a soma de (item ímpar − 1) e (5 − item par), vezes 2,5. A meta MUST ser comparada com a média das notas.

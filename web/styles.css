@@ -2515,3 +2515,13 @@ footer {
     font-size: 16px !important;
   }
 }
+
+/* Resultado da avaliação de risco: os rótulos do 190 e do 180 são longos e quebram linha em tela
+   estreita, em vez de passar da borda do cartão (revisão do PR #245, medido em 320 px). */
+#fonar-result-box .fonar-ligar .quick-exit,
+#fonar-result-box .fonar-ligar .emergency-call {
+  white-space: normal;
+  flex-shrink: 1;
+  max-width: 100%;
+  text-align: center;
+}

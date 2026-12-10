@@ -45,3 +45,31 @@ def test_triagem_chega_ao_resultado_com_aviso_de_limite(navegador, endereco, res
         expect(pagina.locator("#fonar-result-box a[href='tel:190']")).to_be_visible()
     finally:
         contexto.close()
+
+
+def test_botoes_de_ligar_do_resultado_cabem_num_celular_de_320_px(navegador, endereco):
+    # Revisão do PR #245: com o nowrap das telas estreitas, "Ligar 190: polícia, se houver perigo
+    # agora" passava da borda do cartão e criava rolagem lateral em 320 px.
+    contexto = navegador.new_context(viewport={"width": 320, "height": 700}, service_workers="block")
+    try:
+        pagina = contexto.new_page()
+        pagina.goto(endereco)
+        pagina.evaluate("""document.querySelector('[data-nav="fonar"]').click()""")
+        caixa = pagina.locator("#fonar-result-box")
+        selo = pagina.locator("#fonar-questions .badge")
+        for _ in range(20):
+            if "Aviso de limite" in caixa.inner_text():
+                break
+            anterior = selo.inner_text()
+            pagina.locator("#fonar-questions button.option").filter(has_text="Não sei").first.click()
+            pagina.wait_for_function(AVANCOU, arg=anterior)
+        medidas = pagina.evaluate("""() => {
+          const caixa = document.getElementById("fonar-result-box").getBoundingClientRect();
+          return {pagina: document.documentElement.scrollWidth, janela: innerWidth,
+                  fora: [...document.querySelectorAll("#fonar-result-box a[href^='tel:']")]
+                    .filter((a) => a.getBoundingClientRect().right > caixa.right + 0.5).map((a) => a.innerText)};
+        }""")
+        assert medidas["fora"] == []
+        assert medidas["pagina"] <= medidas["janela"]
+    finally:
+        contexto.close()

@@ -30,7 +30,7 @@
       "orientacao": "Sua segurança vem em primeiro lugar. Se você estiver em perigo agora, ligue 190 imediatamente. Você pode solicitar medida protetiva de urgência na Delegacia Especial de Atendimento à Mulher (DEAM), na Casa da Mulher Brasileira, na Defensoria Pública ou no Juizado de Violência Doméstica apenas com o seu depoimento, sem precisar de boletim de ocorrência ou provas prévias (Lei 14.550/2023).",
       "como_pedir_medida_protetiva": "Procure uma DEAM (24h), a Casa da Mulher Brasileira de Ceilândia, a Defensoria Pública do DF (NUDEM) ou o Juizado de Violência Doméstica e peça a concessão de medida protetiva de urgência com base no seu relato.",
       "telefone_emergencia": "190",
-      "telefone_orientacao": "Ligue 180 (gratuito, 24 horas)",
+      "telefone_orientacao": "Ligar 180: orientação e denúncia",
       "aviso_limite": "Esta classificação não substitui a avaliação de um profissional da rede de atendimento. Procure os serviços de proteção do DF ou o Ligue 180 para acompanhamento profissional."
     },
     "alto_nao_descartado": {
@@ -40,27 +40,27 @@
       "orientacao": "Como uma ou mais perguntas sobre fatores graves foram puladas ou respondidas com 'não sei', adotamos a orientação mais segura do nível alto: se estiver em perigo agora, ligue 190. Você pode solicitar medida protetiva de urgência na DEAM, na Casa da Mulher Brasileira, na Defensoria Pública ou no Juizado de Violência Doméstica apenas com o seu depoimento (Lei 14.550/2023).",
       "como_pedir_medida_protetiva": "Procure uma DEAM (24h), a Casa da Mulher Brasileira de Ceilândia, a Defensoria Pública do DF (NUDEM) ou o Juizado de Violência Doméstica e peça a concessão de medida protetiva de urgência com base no seu relato.",
       "telefone_emergencia": "190",
-      "telefone_orientacao": "Ligue 180 (gratuito, 24 horas)",
+      "telefone_orientacao": "Ligar 180: orientação e denúncia",
       "aviso_limite": "Esta classificação não substitui a avaliação de um profissional da rede de atendimento. Procure os serviços de proteção do DF ou o Ligue 180 para acompanhamento profissional."
     },
     "atencao": {
       "nivel": "atencao",
       "rotulo": "Atenção",
       "titulo": "Sinais de atenção identificados",
-      "orientacao": "Suas respostas indicam fatores de vulnerabilidade ou escalada que merecem acolhimento e proteção preventiva. Recomendamos procurar os serviços especializados do DF (CEAM, Casa da Mulher Brasileira ou Defensoria Pública) para orientação sobre medidas protetivas e apoio psicossocial, ou ligar para o Ligue 180 (gratuito, 24 horas).",
+      "orientacao": "Suas respostas indicam fatores de vulnerabilidade ou escalada que merecem acolhimento e proteção preventiva. Recomendamos procurar os serviços especializados do DF (CEAM, Casa da Mulher Brasileira ou Defensoria Pública) para orientação sobre medidas protetivas e apoio psicossocial, ou ligar para o Ligue 180.",
       "como_pedir_medida_protetiva": "Você pode solicitar medida protetiva de urgência na DEAM, na Defensoria Pública ou no Juizado de Violência Doméstica a partir do seu depoimento (Lei 14.550/2023).",
       "telefone_emergencia": "190",
-      "telefone_orientacao": "Ligue 180 (gratuito, 24 horas)",
+      "telefone_orientacao": "Ligar 180: orientação e denúncia",
       "aviso_limite": "Esta classificação não substitui a avaliação de um profissional da rede de atendimento. Procure os serviços do DF ou o Ligue 180 para avaliação profissional."
     },
     "sem_sinais_graves": {
       "nivel": "sem_sinais_graves",
       "rotulo": "Sem sinais graves",
       "titulo": "Sem sinais graves identificados nesta triagem",
-      "orientacao": "Não foram identificados os sinais de urgência consultados nesta triagem, mas qualquer forma de violência psicológica, moral, patrimonial, física ou sexual merece acolhimento. Procure os serviços do DF para avaliação profissional ou ligue para o Ligue 180 (gratuito, 24 horas).",
+      "orientacao": "Não foram identificados os sinais de urgência consultados nesta triagem, mas qualquer forma de violência psicológica, moral, patrimonial, física ou sexual merece acolhimento. Procure os serviços do DF para avaliação profissional ou ligue para o Ligue 180.",
       "como_pedir_medida_protetiva": "Caso precise de proteção, você pode solicitar medida protetiva na DEAM ou na Defensoria Pública com base no seu relato (Lei 14.550/2023).",
       "telefone_emergencia": "190",
-      "telefone_orientacao": "Ligue 180 (gratuito, 24 horas)",
+      "telefone_orientacao": "Ligar 180: orientação e denúncia",
       "aviso_limite": "Esta classificação não substitui a avaliação de um profissional da rede de atendimento. Procure os serviços do DF ou o Ligue 180 para avaliação profissional."
     }
   },
