@@ -8,7 +8,7 @@
 ## 2. Navegador e celular
 
 - [x] 2.1 Criar um teste com a marca `navegador` para a tela "Onde buscar ajuda" no Chromium, em 375 px: nenhuma requisição a outro domínio ao abrir a tela, a cópia com a permissão concedida, a mensagem de falha com `navigator.clipboard` removido e nenhum cartão mais largo que a tela. Verificação: `uv run pytest -m navegador -k mapa` passa, e a suíte padrão (`uv run pytest`) e a de risco/190 continuam passando.
-- [ ] 2.2 Depois da publicação no Azure (tarefa 4.4 da `s7-validacao-final`), conferir no iPhone e no Android que "Ver no mapa" abre o Maps e que "Copiar endereço" cola o texto certo. Abrir 10 endereços, entre eles o CRAS Fercal, o CEPAV Girassol e o CRAS Paranoá. Verificação: o design registra a data, os aparelhos, os navegadores e quantos dos 10 endereços caíram no lugar certo.
+- [x] 2.2 Depois da publicação no Azure (tarefa 4.4 da `s7-validacao-final`), conferir no iPhone e no Android que "Ver no mapa" abre o Maps e que "Copiar endereço" cola o texto certo. Abrir 10 endereços, entre eles o CRAS Fercal, o CEPAV Girassol e o CRAS Paranoá. Verificação: o design registra a data, os aparelhos, os navegadores e quantos dos 10 endereços caíram no lugar certo.
 
 ## 3. Registro
 
