@@ -4,7 +4,8 @@
 Lê `avaliacao/rodadas/s7-sus/respostas.csv` (`codigo,data,i1..i10`, de 1 a 5) e grava o
 `resultado.json` na mesma pasta. A nota de cada resposta é a soma de (item ímpar − 1) e
 (5 − item par), vezes 2,5 (spec avaliacao, "Cálculo do SUS"). Uma resposta com item em branco ou
-fora de 1 a 5, sem código ou com código repetido, é separada como inválida e não entra na média.
+fora de 1 a 5 ou sem código é separada como inválida e não entra na média. Um código repetido torna
+inválidas todas as linhas dele, até a equipe corrigir o CSV.
 
     uv run python -m scripts.calcular_sus
     uv run python -m scripts.calcular_sus caminho/respostas.csv
@@ -21,6 +22,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 RESPOSTAS = RAIZ / "avaliacao" / "rodadas" / "s7-sus" / "respostas.csv"
 ITENS = [f"i{n}" for n in range(1, 11)]
+ESCALA = {"1", "2", "3", "4", "5"}  # só os algarismos: isdigit() aceitaria "²" e "٣"
 META = 70.0
 
 
@@ -39,7 +41,7 @@ def _itens(linha: dict) -> tuple[list[int] | None, str | None]:
         bruto = (linha.get(item) or "").strip()
         if not bruto:
             return None, f"{item} em branco"
-        if not bruto.isdigit() or not 1 <= int(bruto) <= 5:
+        if bruto not in ESCALA:
             return None, f"{item} fora de 1 a 5 ({bruto})"
         valores.append(int(bruto))
     return valores, None
@@ -48,13 +50,22 @@ def _itens(linha: dict) -> tuple[list[int] | None, str | None]:
 def calcular(linhas: list[dict]) -> dict:
     notas: dict[str, float] = {}
     invalidas = []
+    # Linhas de cada código, contando também as inválidas. Com o código repetido, nenhuma das linhas
+    # entra: o script não escolhe qual delas vale, e a equipe corrige o CSV (revisão do PR #245).
+    linhas_do_codigo: dict[str, list[int]] = {}
     for numero, linha in enumerate(linhas, start=2):  # linha 1 do CSV é o cabeçalho
+        codigo = (linha.get("codigo") or "").strip()
+        if codigo:
+            linhas_do_codigo.setdefault(codigo, []).append(numero)
+    for numero, linha in enumerate(linhas, start=2):
         codigo = (linha.get("codigo") or "").strip()
         itens, motivo = _itens(linha)
         if not codigo:
             motivo = "sem código"
-        elif codigo in notas:
-            motivo = "código repetido"
+        elif len(linhas_do_codigo[codigo]) > 1:
+            numeros = linhas_do_codigo[codigo]
+            repetido = f"código repetido (linhas {', '.join(map(str, numeros[:-1]))} e {numeros[-1]})"
+            motivo = f"{repetido}; {motivo}" if motivo else repetido
         if motivo:
             invalidas.append({"codigo": codigo or f"(linha {numero})", "motivo": motivo})
             continue
@@ -77,7 +88,8 @@ def calcular(linhas: list[dict]) -> dict:
 
 
 def ler(caminho: Path) -> list[dict]:
-    with caminho.open(encoding="utf-8", newline="") as arquivo:
+    # utf-8-sig: o "CSV UTF-8" do Excel e do Numbers começa com o BOM (revisão do PR #245).
+    with caminho.open(encoding="utf-8-sig", newline="") as arquivo:
         leitor = csv.DictReader(arquivo)
         faltando = [c for c in ["codigo", *ITENS] if c not in (leitor.fieldnames or [])]
         if faltando:

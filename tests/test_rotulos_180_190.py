@@ -57,3 +57,34 @@ def test_resultado_da_avaliacao_de_risco():
     assert 'Ligar ${r.telefone_emergencia || "190"}: polícia, se houver perigo agora</a>' in APP
     assert '<p class="fonar-ambas"' in APP and AMBAS in APP
     assert "Emergência Policial" not in APP and "Ligue 180 (gratuito, 24 horas)" not in APP
+
+
+# Revisão do PR #245 ---------------------------------------------------------------------------
+
+CONVERSA = (RAIZ / "web" / "conversa.js").read_text(encoding="utf-8")
+
+
+def test_frase_das_duas_ligacoes_fica_logo_abaixo_dos_botoes_de_ligar():
+    corpo = _funcao("renderizarFonar")
+    ligar, ambas, outros = corpo.index('href="tel:180"'), corpo.index('class="fonar-ambas"'), corpo.index('id="fonar-ir-locais"')
+    assert ligar < ambas < outros
+
+
+def test_linha_do_190_sem_o_texto_do_servidor_ainda_diz_que_as_ligacoes_sao_gratuitas():
+    corpo = _funcao("mostrarLinha190")
+    assert f'ambas.textContent = "{AMBAS}";' in corpo
+
+
+def test_orientacao_do_resultado_nao_diz_gratuito_so_para_o_180():
+    # O parágrafo fica logo acima dos botões e contradiria a frase das duas ligações.
+    regras = json.loads((RAIZ / "regras" / "triagem_fonar.json").read_text(encoding="utf-8"))
+    resultados = regras["resultados"].values() if isinstance(regras["resultados"], dict) else regras["resultados"]
+    for resultado in resultados:
+        assert "(gratuito, 24 horas)" not in resultado["orientacao"]
+
+
+@pytest.mark.parametrize("chave", ["ofertaTriagem", "ofertaTriagemAjudando"])
+def test_oferta_da_avaliacao_na_conversa_nao_diz_gratuito_so_para_o_180(chave):
+    texto = re.search(chave + r':\s*"([^"]+)"', CONVERSA)[1]
+    assert "190" in texto and "180" in texto
+    assert "(gratuito, 24 horas)" not in texto and AMBAS in texto

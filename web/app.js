@@ -1208,13 +1208,15 @@ function renderizarFonar() {
         <p style="margin-top:10px; font-size:13px; color:#554a68;">
           <strong>Aviso de limite:</strong> ${r.aviso_limite}
         </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <div class="fonar-ligar" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
           <a href="tel:190" class="quick-exit">Ligar ${r.telefone_emergencia || "190"}: polícia, se houver perigo agora</a>
           <a href="tel:180" class="emergency-call">${r.telefone_orientacao || "Ligar 180: orientação e denúncia"}</a>
+        </div>
+        <p class="fonar-ambas" style="margin-top:8px; font-size:13px; color:#554a68;">As duas ligações são gratuitas e funcionam 24 horas.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:12px;">
           <button type="button" class="secondary-button" id="fonar-ir-locais">Ver DEAMs 24h e Casa da Mulher Brasileira</button>
           <button type="button" class="ghost-button" id="fonar-reiniciar">Refazer avaliação de risco</button>
         </div>
-        <p class="fonar-ambas" style="margin-top:10px; font-size:13px; color:#554a68;">As duas ligações são gratuitas e funcionam 24 horas.</p>
       `;
 
       document.getElementById("fonar-ir-locais")?.addEventListener("click", () => irParaSecao("places"));
@@ -1532,6 +1534,14 @@ function mostrarLinha190(textoAlerta) {
   ligar180.textContent = "Ligar 180 para conversar com alguém";
 
   aviso.append(titulo, ligar190, ligar180);
+  // O texto do servidor já diz que as duas ligações são gratuitas; o título de reserva não diz
+  // (revisão do PR #245).
+  if (!titulo.textContent.includes("gratuitas")) {
+    const ambas = document.createElement("p");
+    ambas.className = "alerta__ambas";
+    ambas.textContent = "As duas ligações são gratuitas e funcionam 24 horas.";
+    aviso.append(ambas);
+  }
   item.append(aviso);
   lista.append(item);
   irParaOFim();

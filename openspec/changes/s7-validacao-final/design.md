@@ -36,8 +36,8 @@ Alternativas consideradas:
 - **Formulário dentro da PWA:** exigiria uma rota nova para guardar respostas, e o servidor hoje não guarda nada. Descartado.
 
 **Andamento (08/12/2026, #225):**
-- **S02** (Léo, MacBook Air, Safari): nota 90. Usou o cartão de Ceilândia, registrado em "Mudanças no roteiro". O resultado de cada tarefa aguarda confirmação.
-- **S01** (Rafaella): sessão feita, mas os dados ainda não foram digitados.
+- **S02** (conduzida por Léo, MacBook Air, Safari): nota 90. Usou o cartão de Ceilândia, registrado em "Mudanças no roteiro". O resultado de cada tarefa aguarda confirmação.
+- **S01** (conduzida por Rafaella): sessão feita, mas os dados ainda não foram digitados.
 - **Parcial:** `avaliacao/rodadas/s7-sus/resultado.json` tem 1 resposta válida, com média 90.
 - **Pendente:** o Léo propôs encerrar a coleta com essas duas participantes. A spec "Roteiro do teste de usabilidade" exige pelo menos 5 colegas, e a tarefa 4.3 aceita "o número real declarado". A equipe precisa decidir. Se a coleta parar abaixo de 5, o relatório declara a amostra, as rodadas feitas e a limitação.
 

@@ -27,7 +27,9 @@ def test_nota_nos_outros_extremos(itens, esperado):
 
 @pytest.mark.parametrize(
     ("valor", "motivo"),
-    [("", "i4 em branco"), ("0", "i4 fora de 1 a 5 (0)"), ("6", "i4 fora de 1 a 5 (6)"), ("x", "i4 fora de 1 a 5 (x)")],
+    [("", "i4 em branco"), ("0", "i4 fora de 1 a 5 (0)"), ("6", "i4 fora de 1 a 5 (6)"), ("x", "i4 fora de 1 a 5 (x)"),
+     # isdigit() aceita "²" e "٣", e int("²") derrubaria o cálculo inteiro (revisão do PR #245).
+     ("²", "i4 fora de 1 a 5 (²)"), ("٣", "i4 fora de 1 a 5 (٣)"), ("4.0", "i4 fora de 1 a 5 (4.0)")],
 )
 def test_item_em_branco_ou_fora_da_escala_e_separado(valor, motivo):
     invalida = linha("S02", 5, 1, 5, 1, 5, 1, 5, 1, 5, 1)
@@ -39,10 +41,29 @@ def test_item_em_branco_ou_fora_da_escala_e_separado(valor, motivo):
 
 
 def test_sem_codigo_e_codigo_repetido_sao_invalidos():
-    r = calcular([linha("S01", *[3] * 10), linha("S01", *[5] * 10), linha("", *[3] * 10)])
-    assert r["validas"] == 1
-    assert r["codigos_invalidos"] == [{"codigo": "S01", "motivo": "código repetido"},
+    # Com o código repetido, nenhuma das linhas entra: o script não escolhe qual delas vale
+    # (revisão do PR #245). A equipe corrige o CSV e roda de novo.
+    r = calcular([linha("S01", *[3] * 10), linha("S01", *[5] * 10), linha("", *[3] * 10), linha("S02", *[3] * 10)])
+    assert r["validas"] == 1 and list(r["notas"]) == ["S02"]
+    assert r["codigos_invalidos"] == [{"codigo": "S01", "motivo": "código repetido (linhas 2 e 3)"},
+                                      {"codigo": "S01", "motivo": "código repetido (linhas 2 e 3)"},
                                       {"codigo": "(linha 4)", "motivo": "sem código"}]
+
+
+def test_codigo_repetido_mantem_o_erro_do_item():
+    errada = linha("S01", *[3] * 10)
+    errada["i4"] = ""
+    r = calcular([errada, linha("S01", *[3] * 10)])
+    assert r["validas"] == 0
+    assert r["codigos_invalidos"][0] == {"codigo": "S01", "motivo": "código repetido (linhas 2 e 3); i4 em branco"}
+
+
+def test_csv_salvo_pelo_excel_com_bom_e_lido(tmp_path):
+    # "CSV UTF-8" do Excel e do Numbers começa com o BOM, que ficaria colado em "codigo".
+    csv = tmp_path / "respostas.csv"
+    csv.write_text(CABECALHO + "S01,2026-12-08,5,1,5,1,5,1,5,1,5,1\n", encoding="utf-8-sig")
+    assert calcular_sus.main([str(csv)]) == 0
+    assert json.loads((tmp_path / "resultado.json").read_text(encoding="utf-8"))["validas"] == 1
 
 
 def test_campos_do_resultado_e_meta():

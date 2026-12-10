@@ -27,9 +27,9 @@ var Conversa = (function () {
     beneficioOutroAjudando:
       "Esta ferramenta avalia automaticamente apenas quatro benefícios: Bolsa Família, BPC/LOAS, Auxílio-aluguel da Lei Maria da Penha e Aluguel Social do DF. Para consultar outros programas para a pessoa que você está ajudando (como Cartão Prato Cheio, Cartão Gás ou Benefícios Eventuais), oriente-a a procurar o CRAS mais próximo da Região Administrativa dela no DF ou ligue 180 (gratuito, 24 horas).",
     ofertaTriagem:
-      "Você pode fazer agora a avaliação de risco adaptada do Formulário Nacional de Avaliação de Risco (Fonar). As respostas ficam somente na memória temporária desta página e nunca são enviadas ao servidor. Se estiver em perigo imediato, ligue 190 ou 180 (gratuito, 24 horas).",
+      "Você pode fazer agora a avaliação de risco adaptada do Formulário Nacional de Avaliação de Risco (Fonar). As respostas ficam somente na memória temporária desta página e nunca são enviadas ao servidor. Se estiver em perigo imediato, ligue 190. Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.",
     ofertaTriagemAjudando:
-      "Você pode responder à avaliação de risco adaptada do Formulário Nacional de Avaliação de Risco (Fonar) pensando na situação da pessoa que está ajudando, ou fazer junto com ela em um momento seguro. As respostas ficam somente na memória temporária desta página e nunca são enviadas ao servidor. Se ela estiver em perigo imediato, ligue 190 e informe o endereço dela, ou ligue 180 (gratuito, 24 horas).",
+      "Você pode responder à avaliação de risco adaptada do Formulário Nacional de Avaliação de Risco (Fonar) pensando na situação da pessoa que está ajudando, ou fazer junto com ela em um momento seguro. As respostas ficam somente na memória temporária desta página e nunca são enviadas ao servidor. Se ela estiver em perigo imediato, ligue 190 e informe o endereço dela. Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.",
     introBeneficios:
       "Veja abaixo a análise indicativa com base no perfil preenchido neste aparelho:",
     introBeneficiosAjudando:
