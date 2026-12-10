@@ -93,7 +93,7 @@ Feita na URL publicada, depois da versão final (#230), em dois aparelhos:
 
 Nos dois aparelhos, "Ver no mapa" abriu o Maps, e "Copiar endereço" colou o texto certo.
 
-**6 dos 10 endereços caíram no lugar certo.**
+**7 dos 11 endereços caíram no lugar certo.** A tarefa pedia 10. O CEPAV Girassol, que a tarefa exigia, ficou de fora da primeira lista e foi conferido depois, nos mesmos aparelhos.
 
 | Serviço | Resultado |
 | :--- | :--- |
@@ -102,6 +102,7 @@ Nos dois aparelhos, "Ver no mapa" abriu o Maps, e "Copiar endereço" colou o tex
 | DEAM I | Lugar certo |
 | CRAS Samambaia Expansão | Lugar certo |
 | CRAS Samambaia Sul | Lugar certo |
+| CEPAV Girassol | Lugar certo: o pino fica no Hospital da Região Leste (HRL), onde o CEPAV funciona. O texto copiado também está certo |
 | CEAM 102 Sul | Lugar certo: o pino fica na Estação do Metrô 102 Sul, onde o CEAM funciona. O Maps mostra a estação, não o CEAM, porque a busca não leva o nome da unidade (decisão 2) |
 | CRAS Paranoá | Sem pino: o Maps só aproxima o mapa do Paranoá |
 | CRAS Fercal | Sem pino: o Maps só aproxima o mapa da região |
@@ -109,8 +110,6 @@ Nos dois aparelhos, "Ver no mapa" abriu o Maps, e "Copiar endereço" colou o tex
 | CRAS Estrutural | Lugar errado: o Maps aproxima o mapa do Gama, outra RA. O endereço ("Quadra 05 A/E 02 – Setor Oeste – Estrutural") tem "Setor Oeste", que também é nome de setor do Gama |
 
 Os endereços que falharam são os mesmos que a SEDES publica, então o problema está nos dados da fonte, e não na montagem da busca. A equipe decidiu tratar as quatro falhas como limitação e não corrigir a base nesta mudança (Non-Goals). O CRAS Estrutural é o caso mais grave, porque leva a usuária a outra RA sem nenhum sinal de erro. O cartão já diz "Confirme por telefone antes de ir", e o "Copiar endereço" continua funcionando.
-
-O CEPAV Girassol, pedido pela tarefa 2.2, não entrou nos 10 endereços abertos.
 
 ## Migration Plan
 
