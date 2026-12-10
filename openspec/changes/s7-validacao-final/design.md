@@ -37,12 +37,12 @@ Alternativas consideradas:
 
 **Andamento (08/12/2026, #225):**
 - **S02** (conduzida por Léo, MacBook Air, Safari): nota 90. Usou o cartão de Ceilândia, registrado em "Mudanças no roteiro". O resultado de cada tarefa aguarda confirmação.
-- **S01** (conduzida por Rafaella): sessão feita, mas os dados ainda não foram digitados.
+- **S01** (conduzida por Rafaella): sessão feita, mas os dados não estão disponíveis (10/12): não há a folha do SUS, o aparelho, o navegador nem o resultado por tarefa. A S01 fica em `sessoes.csv` só com a data e o achado do 190/180, e não entra em `respostas.csv` nem no cálculo. Os dados não foram reconstruídos de memória.
 - **Parcial:** `avaliacao/rodadas/s7-sus/resultado.json` tem 1 resposta válida, com média 90.
 - **Pendente em 08/12:** o Léo propôs encerrar a coleta com essas duas participantes. A spec exigia pelo menos 5 colegas.
 
 **Decisões de 10/12/2026 (Túlio, responsável pela #225):**
-- **Amostra:** a coleta para com as sessões feitas na primeira rodada (S01 e S02, em 08/12). Não houve segunda rodada. O requisito "Roteiro do teste de usabilidade" passou a pedir o número real declarado quando a coleta termina abaixo de 5. O relatório final declara o número de sessões e de respostas válidas, que só houve a rodada de 08/12 e que a média vem de uma amostra pequena, de colegas que conhecem o projeto.
+- **Amostra:** a coleta para com as sessões feitas na primeira rodada (S01 e S02, em 08/12). Não houve segunda rodada. O requisito "Roteiro do teste de usabilidade" passou a pedir o número real declarado quando a coleta termina abaixo de 5. O relatório final declara o número de sessões e de respostas válidas, que só houve a rodada de 08/12 e que a média vem de uma amostra pequena, de colegas que conhecem o projeto. Com a S01 sem dados, o SUS fica com **uma** resposta válida (S02, nota 90). O relatório apresenta esse valor como indicação, não como medida da usabilidade, e declara que o registro por sessão ficou incompleto (spec, cenário "Registro de uma sessão").
   - Alternativa descartada: fazer mais 3 sessões na quinta. Ela disputaria o dia com a publicação e as medições da versão final (#230).
 - **Texto do 190 e do 180 (PR #245):** aprovado como exceção à regra da tarefa 4.3, que pedia para não mexer no alerta de 190. A mudança é só de texto e veio da S01: com "(gratuito, 24 horas)" só no 180, a participante entendeu que o 190 não era gratuito.
   - O alerta passa a dizer "Para conversar com alguém, ligue 180. As duas ligações são gratuitas e funcionam 24 horas.". O botão do 180 vira "Ligar 180 para conversar com alguém".
