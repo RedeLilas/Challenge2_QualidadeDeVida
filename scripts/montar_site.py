@@ -27,6 +27,8 @@ ROADMAP_PADRAO = RAIZ / "ROADMAP.md"
 # Lista explícita de arquivos de docs/ publicados no site (origem relativa à raiz -> destino em _site/).
 # Todos os destinos ficam sem espaço e sem acento para URLs estáveis no GitHub Pages.
 ARQUIVOS_DOCS: list[tuple[str, str]] = [
+    ("docs/semana 7/Relatório final.pdf", "documentos/relatorio-final.pdf"),
+    ("docs/semana 7/Rede-Lilas-Slides-Atualizados.pdf", "documentos/apresentacao-final.pdf"),
     ("docs/semana 6/Documentação técnica.pdf", "documentos/documentacao-tecnica.pdf"),
     ("docs/semana 6/arquitetura.svg", "arquitetura/arquitetura.svg"),
     ("docs/semana 6/mapa-arquitetura.html", "arquitetura/mapa.html"),

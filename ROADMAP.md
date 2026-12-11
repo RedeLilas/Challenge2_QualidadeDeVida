@@ -154,7 +154,7 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 
 | Mudança (proposta na terça, 08/12) | Status |
 | :--- | :--- |
-| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), monitoramento (alertas, Grafana e aviso de mudança do DeepSeek), custo, publicação com aprovação e DAG de retreino no Airflow (demonstração), relatório final e apresentação conferida com a rubrica (sexta) | Em andamento (7/22) |
+| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), monitoramento (alertas, Grafana e aviso de mudança do DeepSeek), custo, publicação com aprovação e DAG de retreino no Airflow (demonstração), relatório final e apresentação conferida com a rubrica (sexta) | Em andamento (19/24) |
 | `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Implementada e mesclada (PR #239, 8/9); publicação na #230, com a versão final |
 | `s7-github-pages`: site estático de documentação do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros | Em andamento (5/8; PR #241) |
 | `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Implementada (5/5): botões e testes no PR #238; conferência no iPhone e no Android em 10/12 (#236), com 7 de 11 endereços no lugar certo. As limitações entram no relatório final (tarefa 6.2 da `s7-validacao-final`) |
@@ -177,15 +177,15 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 
 ## Métricas
 
-| Métrica | Meta | Medida em |
-| :--- | :--- | :--- |
-| Precisão jurídica | ≥ 90% corretas | S3 |
-| Fidelidade às fontes | 100% citadas; ≤ 5% sem suporte | S3 |
-| Acurácia de elegibilidade | ≥ 90% | S4 |
-| Sensibilidade para risco alto | 100% (nenhum falso negativo) | S2 (190), S4 (triagem) |
-| Tempo até o 190 | ≤ 2 s | S6: cerca de 0,4 s (03/12) |
-| Tempo de resposta | p95 ≤ 10 s | S6: 4,31 s (01/12) |
-| Usabilidade (SUS com colegas) | ≥ 70 | S7 |
+| Métrica | Meta | Medida em | Versão final (`45253bf`, 10/12) |
+| :--- | :--- | :--- | :--- |
+| Precisão jurídica | ≥ 90% corretas | S3 | 90,0% (27/30), com recusa como acerto (decisão de 11/12); sem RAG, 50,0% (15/30). Atingida, sem folga |
+| Fidelidade às fontes | 100% citadas; ≤ 5% sem suporte | S3 | 86,7% citadas (26/30) e 13,3% sem suporte (18/135), com outro corretor. Abaixo da meta |
+| Acurácia de elegibilidade | ≥ 90% | S4 | 100% (80/80). Atingida |
+| Sensibilidade para risco alto | 100% (nenhum falso negativo) | S2 (190), S4 (triagem) | 100% (82/82). Atingida |
+| Tempo até o 190 | ≤ 2 s | S6: cerca de 0,4 s (03/12) | 22 ms de mediana em simulação; ~0,4 s nos celulares (03/12). Atingida |
+| Tempo de resposta | p95 ≤ 10 s | S6: 4,31 s (01/12) | 4,62 s com a exibição na tela. Atingida |
+| Usabilidade (SUS com colegas) | ≥ 70 | S7 | 90, com 1 resposta válida (08/12): indicação, não medida |
 
 ## Ordem de corte se atrasar
 
@@ -264,3 +264,5 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 10/12 | Tempo até o 190 da versão final (`45253bf`) por simulação na URL (22 ms de mediana com CPU 4×; 622 ms no pior caso, com as regras sem carregar, CPU 6× e internet lenta), sem nova medição nos celulares. O relatório declara a simulação e mostra a medição aproximada nos aparelhos de 03/12 (~0,4 s) |
 | 10/12 | Recuperação do RAG jurídico: o nome do crime (rubrica) na primeira linha dos trechos do Código Penal (candidata B da decisão 3 da `s7-validacao-final`), com o top 5 mantido. No desenvolvimento, o recall@5 de "crime" foi de 10/12 para 11/12, sem piorar outra categoria, e as 10 extras continuam recusadas com o `deepseek-flash`. A busca híbrida (C) piorou uma categoria, e o top 8 (A) é igual à base no top 5 |
 | 10/12 | Conferência de "Ver no mapa" e "Copiar endereço" no iPhone 11 (Safari) e no Moto G75 (Chrome), na versão final (#236): os dois botões funcionam, e 7 de 11 endereços caíram no lugar certo. CRAS Paranoá, Fercal e Guará ficam sem pino, e o CRAS Estrutural cai no Gama, com os mesmos endereços que a SEDES publica. A equipe trata isso como limitação do relatório e não corrige a base agora |
+| 11/12 | Na precisão jurídica, a recusa do sistema e a do modelo contam como acerto, porque encaminhar para a Defensoria e o Ligue 180 quando não há base na lei é o comportamento desejado. Decisão final, tomada depois da rodada oficial: `scripts/conferir.py` e a spec de avaliação passam a usar a regra, os `resultado.yaml` foram recalculados das correções gravadas (com a regra original guardada à parte) e o relatório declara a mudança. Versão final: 27/30 (90,0%; pela regra original, 19/30) |
+| 11/12 | A apresentação final conta 6 metas, sem a usabilidade, porque o SUS teve uma única resposta válida; 5 das 6 foram atingidas, e a usabilidade aparece nas limitações |
