@@ -206,3 +206,90 @@ def test_formulario_de_perfil_inteiro_na_tela(navegador, endereco, largura, altu
                 assert dentro_da_tela(caixa, largura), f"{nome} passa da borda em {largura}px ({campo}): {caixa}"
     finally:
         contexto.close()
+
+
+# Tela tremendo com o chat aberto no celular: a página por trás continuava rolando, o Safari do
+# iPhone deslocava a parte visível e o acompanharTeclado reposicionava o chat um quadro depois,
+# num vai e volta a cada quadro. Com o chat aberto no celular, a página fica parada: só as
+# mensagens, a fileira de sugestões e a caixa de texto rolam.
+TOQUE = """(seletor) => {
+  const alvo = document.querySelector(seletor);
+  const b = alvo.getBoundingClientRect();
+  const toque = new Touch({ identifier: 1, target: alvo, clientX: b.left + 5, clientY: b.top + 5 });
+  const evento = new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [toque] });
+  alvo.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}"""
+
+
+@pytest.mark.parametrize("largura, altura", [(320, 568), (390, 844)], ids=["320px", "390px"])
+def test_pagina_parada_com_o_chat_aberto_no_celular(navegador, endereco, largura, altura):
+    contexto, pagina = abrir(navegador, endereco, largura, altura)
+    try:
+        assert pagina.evaluate("document.scrollingElement.scrollHeight > innerHeight + 300"), "página curta demais"
+        pagina.click("#chat-trigger")
+        pagina.wait_for_timeout(400)
+        # Rolagem com o chat aberto: no cabeçalho, nas mensagens e na faixa abaixo da janela.
+        for y in (30, altura // 2, altura - 30):
+            pagina.mouse.move(largura // 2, y)
+            pagina.mouse.wheel(0, 600)
+            pagina.wait_for_timeout(150)
+        assert pagina.evaluate("scrollY") == 0, "a página por trás do chat rolou"
+        # Toque arrastando: só as partes que rolam dentro do chat aceitam o gesto.
+        assert pagina.evaluate(TOQUE, ".chat-head"), "arrastar no cabeçalho do chat rola a página"
+        assert pagina.evaluate(TOQUE, "main"), "arrastar fora do chat rola a página"
+        for seletor in ("#mensagens .msg", ".quick-replies button", "#texto"):
+            assert not pagina.evaluate(TOQUE, seletor), f"{seletor} não rola mais"
+        # Chat fechado: a página volta a rolar.
+        pagina.click("#chat-close")
+        pagina.wait_for_timeout(200)
+        assert not pagina.evaluate(TOQUE, "main"), "a página continua travada depois de fechar o chat"
+        pagina.mouse.move(largura // 2, altura // 2)
+        pagina.mouse.wheel(0, 600)
+        pagina.wait_for_timeout(300)
+        assert pagina.evaluate("scrollY") > 0, "a página continua travada depois de fechar o chat"
+    finally:
+        contexto.close()
+
+
+@pytest.mark.parametrize("largura, altura", TELAS, ids=[f"{l}px" for l, _ in TELAS])
+def test_sugestoes_numa_linha_com_o_teclado_do_iphone(navegador, endereco, largura, altura):
+    """Com o teclado aberto, as sugestões ficavam escondidas; agora viram uma fileira que rola para o lado."""
+    contexto = navegador.new_context(
+        viewport={"width": largura, "height": altura}, is_mobile=True, has_touch=True, service_workers="block"
+    )
+    contexto.add_init_script(TECLADO_FALSO)
+    pagina = contexto.new_page()
+    try:
+        pagina.goto(endereco)
+        pagina.wait_for_load_state("networkidle")
+        pagina.click("#chat-trigger")
+        pagina.wait_for_timeout(400)
+        pagina.evaluate(f"window.__abrirTeclado({int(altura * 0.45)}, 200)")
+        pagina.wait_for_timeout(100)
+        m = pagina.evaluate(
+            """() => {
+              const caixa = (e) => { const b = e.getBoundingClientRect();
+                return { esquerda: b.left, direita: b.right, topo: b.top, base: b.bottom, altura: b.height }; };
+              const fileira = document.querySelector(".quick-replies");
+              return {
+                janela: caixa(document.getElementById("chat-window")),
+                fileira: caixa(fileira),
+                botoes: [...fileira.querySelectorAll("button")].map(caixa),
+                mensagens: caixa(document.getElementById("mensagens")),
+                digitar: caixa(document.getElementById("envio")),
+              };
+            }"""
+        )
+    finally:
+        contexto.close()
+    janela, fileira, botoes = m["janela"], m["fileira"], m["botoes"]
+    assert m["mensagens"]["altura"] >= 60, f"sobra pouco espaço para as mensagens: {m['mensagens']}"
+    if altura < 667:
+        # Só no iPhone SE de 1ª geração a janela fica baixa demais: as sugestões esperam o teclado fechar.
+        assert janela["altura"] <= 260 and all(b["altura"] == 0 for b in botoes), m
+        return
+    assert len(botoes) == 3 and all(b["altura"] >= 24 for b in botoes), f"sugestões escondidas: {botoes}"
+    assert len({round(b["topo"]) for b in botoes}) == 1, f"as sugestões quebram em várias linhas: {botoes}"
+    assert janela["esquerda"] <= fileira["esquerda"] and fileira["direita"] <= janela["direita"]
+    assert m["mensagens"]["base"] <= fileira["topo"] and fileira["base"] <= m["digitar"]["topo"]

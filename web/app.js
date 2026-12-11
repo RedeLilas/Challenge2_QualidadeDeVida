@@ -1231,6 +1231,8 @@ function alternarChat(forcarEstado) {
   // Com o chat aberto, o botão flutuante some: o único botão de fechar é o X do cabeçalho do chat.
   chatTrigger.hidden = abrir;
   chatTrigger.setAttribute("aria-expanded", String(abrir));
+  // No celular, a página por trás fica parada enquanto o chat está aberto (CSS em styles.css).
+  document.documentElement.classList.toggle("chat-aberto", abrir);
   if (abrir && campo) {
     campo.focus();
   } else if (!abrir && focoNoChat) {
@@ -1254,6 +1256,22 @@ function acompanharTeclado() {
 }
 window.visualViewport?.addEventListener("resize", acompanharTeclado);
 window.visualViewport?.addEventListener("scroll", acompanharTeclado);
+
+// Tela tremendo no celular: com o teclado aberto, arrastar o dedo rolava a página por trás do
+// chat, o Safari deslocava a parte visível e o chat voltava ao lugar um quadro depois. O
+// overflow: hidden não basta no iPhone, que ainda desloca a parte visível com o teclado aberto.
+// Com o chat aberto no celular, o arrasto só vale nas partes que rolam dentro dele.
+const telaDeCelular = window.matchMedia("(max-width: 720px)");
+document.addEventListener(
+  "touchmove",
+  (evento) => {
+    if (!chatWindow || chatWindow.hidden || !telaDeCelular.matches) return;
+    const alvo = evento.target instanceof Element ? evento.target : null;
+    if (alvo?.closest(".chat-messages, .quick-replies, .chat-input textarea")) return;
+    evento.preventDefault();
+  },
+  { passive: false },
+);
 
 chatTrigger?.addEventListener("click", () => alternarChat());
 document.getElementById("chat-close")?.addEventListener("click", () => alternarChat(false));
