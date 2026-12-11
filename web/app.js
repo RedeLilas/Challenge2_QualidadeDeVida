@@ -96,7 +96,6 @@ const botaoEnviar = document.getElementById("enviar");
 const aviso = document.getElementById("aviso");
 const chatWindow = document.getElementById("chat-window");
 const chatTrigger = document.getElementById("chat-trigger");
-const chatTriggerIcon = document.getElementById("chat-trigger-icon");
 const botaoModoAjudando = document.getElementById("modo-ajudando");
 const botaoMicrofone = document.getElementById("microfone");
 const iconeMicrofone = document.getElementById("microfone-icone");
@@ -550,14 +549,6 @@ document.getElementById("wizard-prev-btn")?.addEventListener("click", () => {
     direcaoWizard = "slide-back";
     etapaAtualWizard--;
     renderizarWizard();
-  }
-});
-
-document.getElementById("wizard-skip-btn")?.addEventListener("click", () => {
-  const etapa = DadosRedeLilas.ETAPAS_PERFIL[etapaAtualWizard];
-  if (etapa) {
-    selecionarOpcaoPerfil(etapa.campo, "Prefiro não informar");
-    avancarWizard();
   }
 });
 
@@ -1235,13 +1226,16 @@ function renderizarFonar() {
 function alternarChat(forcarEstado) {
   if (!chatWindow || !chatTrigger) return;
   const abrir = typeof forcarEstado === "boolean" ? forcarEstado : chatWindow.hidden;
+  const focoNoChat = chatWindow.contains(document.activeElement);
   chatWindow.hidden = !abrir;
+  // Com o chat aberto, o botão flutuante some: o único botão de fechar é o X do cabeçalho do chat.
+  chatTrigger.hidden = abrir;
   chatTrigger.setAttribute("aria-expanded", String(abrir));
-  if (chatTriggerIcon) {
-    chatTriggerIcon.innerHTML = abrir ? ICONES.close : ICONES.chat;
-  }
   if (abrir && campo) {
     campo.focus();
+  } else if (!abrir && focoNoChat) {
+    // O foco estava no chat (no X ou na caixa de texto, com Esc): volta ao botão que abre o chat.
+    chatTrigger.focus();
   }
 }
 

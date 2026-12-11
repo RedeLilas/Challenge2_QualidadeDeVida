@@ -68,7 +68,8 @@ def test_chat_aberto_dentro_da_tela_sem_o_botao_por_cima(navegador, endereco, la
     assert janela is not None
     assert dentro_da_tela(janela, largura), janela
     assert janela["topo"] >= ALTURA_DO_CABECALHO, "a janela do chat cobre o cabeçalho (e a saída rápida)"
-    assert janela["base"] <= m["gatilho"]["topo"], "o botão flutuante fica por cima do chat aberto"
+    # Com o chat aberto, o botão flutuante some (o X do cabeçalho fecha o chat), então não fica por cima.
+    assert m["gatilho"]["altura"] == 0, "o botão flutuante continua na tela com o chat aberto"
     assert m["titulo"]["altura"] <= 24, "o título do chat quebra em várias linhas"
     assert janela["topo"] <= m["digitar"]["topo"] and m["digitar"]["base"] <= janela["base"]
     assert dentro_da_tela(m["digitar"], largura)
@@ -197,7 +198,7 @@ def test_formulario_de_perfil_inteiro_na_tela(navegador, endereco, largura, altu
         for campo in ("ra", "renda", "acompanhamento_psicossocial"):
             pagina.evaluate("(campo) => abrirEtapaFormulario(campo)", campo)
             medidas = pagina.evaluate("""() => Object.fromEntries(
-              [".wizard-card", "#wizard-question-panel", "#wizard-prev-btn", "#wizard-skip-btn", "#wizard-next-btn"].map((s) => {
+              [".wizard-card", "#wizard-question-panel", "#wizard-prev-btn", "#wizard-next-btn"].map((s) => {
                 const b = document.querySelector(s).getBoundingClientRect();
                 return [s, { esquerda: b.left, direita: b.right }];
               }))""")
