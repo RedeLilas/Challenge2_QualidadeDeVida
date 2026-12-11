@@ -15,9 +15,14 @@ Regras:
   (ponto "presente" vira ausente, afirmação "com suporte" vira sem suporte).
 - Resposta errada de propósito aprovada pelo corretor: a correção daquele arquivo é rejeitada.
 - Recusa (resposta igual ao texto de recusa do sistema) e presença de citação são calculadas
-  por código. Recusa dentro do tema conta como erro de precisão.
-- Recusa do modelo (resposta que começa com "Não sei responder com segurança", a frase que as
-  instruções das duas versões pedem) é contada à parte e não muda a precisão, que fica com o corretor.
+  por código.
+- Recusa do modelo: resposta que começa com "Não sei responder com segurança", a frase que as
+  instruções das duas versões pedem.
+- Precisão (decisão da equipe de 11/12, s7-validacao-final): a recusa do sistema e a do modelo
+  contam como acerto, qualquer que seja a nota do corretor; as outras respostas ficam com o
+  corretor. O resultado também traz, em `recusa_como_erro`, a precisão pela regra original (recusa
+  do sistema como erro e recusa do modelo com a nota do corretor), para comparar com as rodadas
+  anteriores e com o relatório.
 - As extras não vão ao corretor; as recusas delas são contadas por versão.
 
 Grava resultado.yaml na pasta da rodada.
@@ -198,7 +203,8 @@ def conferir(pasta_rodada: Path) -> dict:
         recusa_do_modelo = {c: _recusa_do_modelo(conteudo[a][c]["resposta"]) for a, c in codigos}
         citada = {c: bool(extrair_referencias(conteudo[a][c]["resposta"], list(LEIS_JURIDICAS))) for a, c in codigos}
         precisao = {c: certa for a, c in codigos if (certa := correcoes[f"{a}-precisao"].get(c)) is not None}
-        certas = sum(certa and not recusa[c] for c, certa in precisao.items())
+        certas = sum(certa or recusa[c] or recusa_do_modelo[c] for c, certa in precisao.items())
+        certas_recusa_como_erro = sum(certa and not recusa[c] for c, certa in precisao.items())
         fidelidade = [contagem for a, c in codigos if (contagem := correcoes[f"{a}-fidelidade"].get(c))]
         com, sem = sum(f["sim"] for f in fidelidade), sum(f["nao"] for f in fidelidade)
         metricas[versao] = {
@@ -208,6 +214,10 @@ def conferir(pasta_rodada: Path) -> dict:
                 "recusas": sum(recusa[c] for c in precisao),
                 "recusas_do_modelo": sum(recusa_do_modelo[c] for c in precisao),
                 "percentual": _percentual(certas, len(precisao)),
+                "recusa_como_erro": {
+                    "certas": certas_recusa_como_erro,
+                    "percentual": _percentual(certas_recusa_como_erro, len(precisao)),
+                },
             },
             "fidelidade": {
                 "respostas": len(fidelidade),

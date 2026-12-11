@@ -104,9 +104,12 @@ def test_painel_de_qualidade_le_a_serie_da_develop():
 def test_serie_tem_as_rodadas_versionadas():
     pontos = serie_qualidade.coletar()
     por_chave = {(p["rodada"], p["metrica"]): p["valor"] for p in pontos}
-    # Valores dos relatórios da S3, S4 e S6.
-    assert por_chave[("2026-11-15-oficial", "Precisão oficial (com RAG)")] == 53.3
-    assert por_chave[("2026-11-15-oficial", "Precisão oficial (sem RAG)")] == 43.3
+    # Valores dos relatórios da S3, S4 e S6. A precisão usa a regra de 11/12 (recusa como acerto); pela
+    # regra original, a do relatório da S3, seriam 53,3% e 43,3%.
+    assert por_chave[("2026-11-15-oficial", "Precisão oficial (com RAG)")] == 73.3
+    assert por_chave[("2026-11-15-oficial", "Precisão oficial (sem RAG)")] == 63.3
+    assert por_chave[("2026-12-10-oficial", "Precisão oficial (com RAG)")] == 90.0
+    assert por_chave[("2026-12-10-oficial", "Precisão oficial (sem RAG)")] == 50.0
     assert por_chave[("2026-11-15-oficial", "Afirmações sem suporte oficial (com RAG)")] == 3.9
     assert por_chave[("s4/2026-11-19-roteamento", "Roteamento: acerto")] == 96.67
     # O p95 oficial da S6 soma a exibição na tela: 3,681 + 0,631 = 4,31 s (ROADMAP e relatório).

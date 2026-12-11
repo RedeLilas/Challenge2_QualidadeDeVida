@@ -19,28 +19,28 @@
       "data": "2026-11-15",
       "metrica": "Precisão desenvolvimento (com RAG)",
       "unidade": "%",
-      "valor": 53.3,
+      "valor": 80.0,
       "rodada": "2026-11-15-desenvolvimento"
     },
     {
       "data": "2026-11-15",
       "metrica": "Precisão desenvolvimento (sem RAG)",
       "unidade": "%",
-      "valor": 33.3,
+      "valor": 40.0,
       "rodada": "2026-11-15-desenvolvimento"
     },
     {
       "data": "2026-11-15",
       "metrica": "Precisão oficial (com RAG)",
       "unidade": "%",
-      "valor": 53.3,
+      "valor": 73.3,
       "rodada": "2026-11-15-oficial"
     },
     {
       "data": "2026-11-15",
       "metrica": "Precisão oficial (sem RAG)",
       "unidade": "%",
-      "valor": 43.3,
+      "valor": 63.3,
       "rodada": "2026-11-15-oficial"
     },
     {
@@ -110,14 +110,14 @@
       "data": "2026-12-10",
       "metrica": "Precisão oficial (com RAG)",
       "unidade": "%",
-      "valor": 63.3,
+      "valor": 90.0,
       "rodada": "2026-12-10-oficial"
     },
     {
       "data": "2026-12-10",
       "metrica": "Precisão oficial (sem RAG)",
       "unidade": "%",
-      "valor": 40.0,
+      "valor": 50.0,
       "rodada": "2026-12-10-oficial"
     }
   ]

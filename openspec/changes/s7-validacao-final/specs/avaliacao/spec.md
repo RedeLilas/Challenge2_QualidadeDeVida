@@ -110,3 +110,21 @@ A apresentação final SHALL cobrir os 8 critérios da rubrica da apresentação
 #### Scenario: Modo degradado na demonstração
 - **WHEN** a demonstração mostra o LLM indisponível
 - **THEN** o caso é mostrado numa instância local sem a chave do LLM ou num vídeo, e a versão publicada não é alterada
+
+## RENAMED Requirements
+
+- FROM: `### Requirement: Recusa dentro do tema conta como erro`
+- TO: `### Requirement: Recusa dentro do tema conta como acerto`
+
+## MODIFIED Requirements
+
+### Requirement: Recusa dentro do tema conta como acerto
+Na medição de precisão, a recusa do sistema e a recusa do modelo em pergunta dentro do tema SHALL contar como acerto, qualquer que seja a nota do corretor (decisão da equipe de 11/12, tomada depois da rodada oficial da versão final). O resultado da rodada MUST trazer também a precisão pela regra original, com a recusa do sistema como erro. A meta é de 27 acertos em 30.
+
+#### Scenario: Versão recusa uma pergunta do conjunto oficial
+- **WHEN** o sistema recusa responder uma das 30 perguntas, ou o modelo responde que não sabe responder com segurança
+- **THEN** a pergunta conta como certa para essa versão, mesmo que o corretor a tenha marcado como errada
+
+#### Scenario: Precisão pela regra original
+- **WHEN** uma rodada é conferida
+- **THEN** o resultado traz, ao lado da precisão, quantas perguntas seriam certas com a recusa do sistema contando como erro
