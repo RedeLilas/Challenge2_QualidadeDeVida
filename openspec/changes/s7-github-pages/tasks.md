@@ -18,7 +18,7 @@
 
 ## 4. Versão final (sexta, 11/12)
 
-- [ ] 4.1 Atualizar a tabela de métricas com os valores finais da `s7-validacao-final` e incluir o relatório final e a apresentação nos documentos; verificação: o workflow publica a nova versão, `tests/test_site.py` passa, e cada valor do site é igual ao do ROADMAP
+- [x] 4.1 Atualizar a tabela de métricas com os valores finais da `s7-validacao-final` e incluir o relatório final e a apresentação nos documentos; verificação: o workflow publica a nova versão, `tests/test_site.py` passa, e cada valor do site é igual ao do ROADMAP **(11/12, PR #268: o workflow GitHub Pages publicou o `develop` `2a0f814`, o site mostra "90,0% (27/30)" e os PDFs do relatório e da apresentação respondem 200; `tests/test_site.py` passa)**
 
 ## Workflow follow-up
 

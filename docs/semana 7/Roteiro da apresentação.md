@@ -7,10 +7,10 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 | Integrante | Slides | Tempo |
 |---|---|---|
 | 1. Ana | 1 a 4: abertura, problema, proposta e por que regras, ML e LLM | 2:40 |
-| 2. Tulio | 5: arquitetura no mapa interativo, decisões e alternativas | 2:45 |
+| 2. Túlio | 5: arquitetura no mapa interativo, decisões e alternativas | 2:45 |
 | 3. Rafaella | 6: demonstração | 2:50 |
-| 4. Leo | 7 e 8: produção, CI/CD, custos, monitoramento, drift e retreino | 2:50 |
-| 5. Vitor | 9 a 12: resultados, comparação com a linha de base, limitações e fechamento | 2:55 |
+| 4. Léo | 7 e 8: produção, CI/CD, custos, monitoramento, drift e retreino | 2:50 |
+| 5. Vítor | 9 a 12: resultados, comparação com a linha de base, limitações e fechamento | 2:55 |
 
 ---
 
@@ -64,11 +64,11 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 
 ---
 
-## Slide 5: Celular × servidor *(2:45, Tulio)*
+## Slide 5: Celular × servidor *(2:45, Túlio)*
 
 **Na tela:** à esquerda, o celular (perfil de 13 etapas, saída rápida, retirada do CEP, regra do 190 e 3 agentes no aparelho); no meio, a fronteira (texto ou áudio, sem CEP no envio de texto); à direita, o servidor FastAPI com `/transcrever`, `/orquestrar` e o agente jurídico com RAG. Embaixo, as decisões de arquitetura e o botão **Abrir mapa interativo ↗**.
 
-**Ação:** abrir o mapa (`redelilas.github.io/Challenge2_QualidadeDeVida/arquitetura/mapa.html`, versão final de 11/12) e percorrer as faixas de 02 a 05 (interface, aparelho, servidor e agentes com RAG). O fluxo guiado "Componentes obrigatórios" passa pelos mesmos cartões, um por vez. As faixas 08 e 09 (publicação, monitoramento e retreino) ficam para o Leo, nos slides 7 e 8, se houver tempo. Se o link não abrir, explicar pelo próprio slide.
+**Ação:** abrir o mapa (`redelilas.github.io/Challenge2_QualidadeDeVida/arquitetura/mapa.html`, versão final de 11/12) e percorrer as faixas de 02 a 05 (interface, aparelho, servidor e agentes com RAG). O fluxo guiado "Componentes obrigatórios" passa pelos mesmos cartões, um por vez. As faixas 08 e 09 (publicação, monitoramento e retreino) ficam para o Léo, nos slides 7 e 8, se houver tempo. Se o link não abrir, explicar pelo próprio slide.
 
 > "Nossa arquitetura tem uma fronteira rígida de privacidade entre o **celular** e o **servidor**.
 > **No celular**, numa PWA em HTML, CSS e JavaScript puros, ficam:
@@ -105,7 +105,11 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 **Antes da apresentação:**
 - Fazer **uma transcrição de aquecimento**. A primeira depois de cada publicação leva ~25 s.
 - Deixar aberta uma **instância local sem a chave do LLM**, para o modo degradado. **Nunca** derrubar a versão publicada.
-- Se a rede oscilar, mostrar os 3 prints do slide.
+- Se a rede oscilar, mostrar os 3 prints do slide ou os prints do ensaio (`ensaio-demonstracao/`).
+- Para o passo de benefícios mostrar um resultado, preencher antes um **perfil fictício** no aparelho da demonstração. Sem perfil, o agente pede o formulário.
+- No modo degradado, dizer em voz alta que a tela mostra a orientação guardada, mas não avisa que a resposta completa falhou (limitação conhecida).
+
+**Ensaio da demonstração (11/12):** todos os passos funcionaram na URL publicada (imagem `0c9bc0e`) e na instância local sem a chave. Resultados, tempos e prints em `Ensaio da demonstração.md`.
 
 > "Vamos ver o app funcionando no Azure, só com casos fictícios.
 > 1. **Tela discreta e pergunta por áudio:** a tela inicial é neutra e tem a saída rápida. Falo a pergunta, o Whisper transcreve no servidor, e o texto volta para a caixa, para eu conferir antes de enviar.
@@ -117,7 +121,7 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 
 ---
 
-## Slide 7: Deploy reprodutível. Custo mensurável. *(1:30, Leo)*
+## Slide 7: Deploy reprodutível. Custo mensurável. *(1:30, Léo)*
 
 **Na tela:** da alteração à publicação (CI em todo PR → build batch → CD com aprovação; online: transcrição, roteamento e RAG), **~R$ 12/dia** de Azure com orçamento de R$ 270 e alertas, e **US$ 0,26** de LLM por mil perguntas.
 
@@ -136,7 +140,7 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 
 ---
 
-## Slide 8: Observabilidade sem dados pessoais *(1:20, Leo)*
+## Slide 8: Observabilidade sem dados pessoais *(1:20, Léo)*
 
 **Na tela:** 0 logs com texto ou IP · 3 alertas Azure · memória do B3 em 54% (2 painéis no Grafana com login) · changelog diário · DAG no Airflow de 10/12 (21/23 de recall@5, "não publicar") · "sem teste em produção".
 
@@ -153,7 +157,7 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 
 ---
 
-## Slide 9: 5 de 6 metas atingidas *(1:05, Vitor)*
+## Slide 9: 5 de 6 metas atingidas *(1:05, Vítor)*
 
 **Na tela:** título "5 de 6 metas atingidas"; em cima, 4 metas atingidas (risco alto, elegibilidade, tempo até o 190 e resposta p95); em "Transparência", a precisão jurídica e o sem suporte.
 
@@ -180,7 +184,7 @@ A usabilidade (SUS) não está entre as 6 metas: teve uma única resposta, entã
 
 ---
 
-## Slide 10: Menos afirmações sem suporte *(0:55, Vitor)*
+## Slide 10: Menos afirmações sem suporte *(0:55, Vítor)*
 
 **Na tela:** barras sem RAG × com RAG, com a precisão (50,0% → 90%, recusa contando como acerto) e o sem suporte (47,9% → 13,3%); contradições 12 → 1; artigo fora da base 10 → 0; "Precisão: McNemar p ≈ 0,004". À direita: 3/30 erros com RAG, só 1 contradiz o gabarito · recall@5 em "isso é crime?" de 10/12 para 11/12 · 10/10 fora do tema recusadas · 30/30 de roteamento correto.
 
@@ -197,7 +201,7 @@ A usabilidade (SUS) não está entre as 6 metas: teve uma única resposta, entã
 
 ---
 
-## Slide 11: O que ainda precisa evoluir *(0:40, Vitor)*
+## Slide 11: O que ainda precisa evoluir *(0:40, Vítor)*
 
 **Na tela:** 4 cards: avaliação · casos fictícios e API externa · segurança da usuária · emergência por texto.
 
@@ -209,7 +213,7 @@ A usabilidade (SUS) não está entre as 6 metas: teve uma única resposta, entã
 
 ---
 
-## Slide 12: Fechamento *(0:15, Vitor)*
+## Slide 12: Fechamento *(0:15, Vítor)*
 
 **Na tela:** *"Tecnologia só protege quando privacidade vem antes do modelo."*, os QR codes e os links do app (`rede-lilas.azurewebsites.net`) e da documentação e mapa (`redelilas.github.io/Challenge2_QualidadeDeVida`).
 
@@ -237,20 +241,20 @@ Cada área tem uma pessoa responsável: por padrão, quem apresenta os slides da
 | Área | Pergunta | Base da resposta | Responde |
 |---|---|---|---|
 | Problema | Por que não deixar tudo com o LLM? | O alerta de 190 e os benefícios precisam ser previsíveis e auditáveis; regra dá 100% de sensibilidade nos casos de teste (seção 1) | Ana |
-| Arquitetura | Por que DeepSeek, se o texto sai do país? | Decisão de 09/11: API oficial com o risco declarado e só casos fictícios. Atender usuárias reais exige rever essa escolha (seção 8) | Tulio |
-| Arquitetura | Para que o LangGraph, se a função já funcionava? | Para a equipe aprender a ferramenta, com a equivalência medida: nenhuma diferença nos 30 casos só com a regra (seção 10) | Tulio |
-| Avaliação | Por que a recusa conta como acerto? | Quando não há base na lei, encaminhar para a Defensoria e o Ligue 180 é o comportamento correto: é melhor que arriscar uma resposta errada sobre direitos (seção 4) | Vitor |
-| Avaliação | O ganho do RAG na precisão é significativo? | Sim: 50,0% → 90,0%, McNemar p ≈ 0,004, e o ganho vem de o RAG recusar onde a versão sem RAG erra. Na fidelidade, a diferença também é grande: 47,9% → 13,3% (seção 4) | Vitor |
-| Avaliação | Quais são os 3 erros com RAG? | of-007, of-010 e of-026; só 1 contradiz o gabarito. Um erro a mais deixaria a precisão em 86,7%, abaixo da meta (seção 4) | Vitor |
-| Avaliação | Por que a fidelidade piorou de 3,9% para 13,3%? | O corretor mudou (Argon → Carbon); 15 das 18 afirmações são frases de encaminhamento e definições; não dá para separar os efeitos (seção 4) | Vitor |
-| Avaliação | Por que não ajustaram o sistema depois da rodada? | O conjunto oficial é congelado; ajustar a ele invalidaria a medição (seção 4) | Vitor |
-| Avaliação | O relatório fala em 7 metas; por que a apresentação mostra 6? | A usabilidade (SUS ≥ 70) também era meta, mas teve uma única resposta válida (nota 90), o que não basta para medir; por isso ficou fora da conta e aparece nas limitações (seção 4) | Vitor |
-| Avaliação | SUS com 1 resposta vale? | Não como medida: é indicação. A coleta parou em 10/12 para não disputar o dia da versão final (seções 4 e 6) | Vitor |
-| Avaliação | O 190 em 22 ms é real? | É simulação; nos celulares, ~0,4 s em 03/12. A simulação não pega o atraso de toque e de tela (seção 11) | Vitor |
-| Produção | Quanto custa por mês? | ~R$ 12 por dia de Azure (~R$ 360 em 30 dias) e US$ 0,26 por mil perguntas de LLM (seção 7) | Leo |
-| Produção | E se a publicação quebrar o site? | Teste de fumaça no CD; a volta é rodar o workflow com a tag anterior (seção 9) | Leo |
-| Monitoramento | Como sabem se o modelo do DeepSeek mudou? | Workflow diário no changelog, que abre issue; a issue pede rodar o desenvolvimento (seção 9) | Leo |
-| Monitoramento | Por que não fizeram canário ou A/B? | O B3 não tem slots, e não guardamos dados da usuária; a sombra dentro do container é trabalho futuro (seções 9 e 12) | Leo |
+| Arquitetura | Por que DeepSeek, se o texto sai do país? | Decisão de 09/11: API oficial com o risco declarado e só casos fictícios. Atender usuárias reais exige rever essa escolha (seção 8) | Túlio |
+| Arquitetura | Para que o LangGraph, se a função já funcionava? | Para a equipe aprender a ferramenta, com a equivalência medida: nenhuma diferença nos 30 casos só com a regra (seção 10) | Túlio |
+| Avaliação | Por que a recusa conta como acerto? | Quando não há base na lei, encaminhar para a Defensoria e o Ligue 180 é o comportamento correto: é melhor que arriscar uma resposta errada sobre direitos (seção 4) | Vítor |
+| Avaliação | O ganho do RAG na precisão é significativo? | Sim: 50,0% → 90,0%, McNemar p ≈ 0,004, e o ganho vem de o RAG recusar onde a versão sem RAG erra. Na fidelidade, a diferença também é grande: 47,9% → 13,3% (seção 4) | Vítor |
+| Avaliação | Quais são os 3 erros com RAG? | of-007, of-010 e of-026; só 1 contradiz o gabarito. Um erro a mais deixaria a precisão em 86,7%, abaixo da meta (seção 4) | Vítor |
+| Avaliação | Por que a fidelidade piorou de 3,9% para 13,3%? | O corretor mudou (Argon → Carbon); 15 das 18 afirmações são frases de encaminhamento e definições; não dá para separar os efeitos (seção 4) | Vítor |
+| Avaliação | Por que não ajustaram o sistema depois da rodada? | O conjunto oficial é congelado; ajustar a ele invalidaria a medição (seção 4) | Vítor |
+| Avaliação | O relatório fala em 7 metas; por que a apresentação mostra 6? | A usabilidade (SUS ≥ 70) também era meta, mas teve uma única resposta válida (nota 90), o que não basta para medir; por isso ficou fora da conta e aparece nas limitações (seção 4) | Vítor |
+| Avaliação | SUS com 1 resposta vale? | Não como medida: é indicação. A coleta parou em 10/12 para não disputar o dia da versão final (seções 4 e 6) | Vítor |
+| Avaliação | O 190 em 22 ms é real? | É simulação; nos celulares, ~0,4 s em 03/12. A simulação não pega o atraso de toque e de tela (seção 11) | Vítor |
+| Produção | Quanto custa por mês? | ~R$ 12 por dia de Azure (~R$ 360 em 30 dias) e US$ 0,26 por mil perguntas de LLM (seção 7) | Léo |
+| Produção | E se a publicação quebrar o site? | Teste de fumaça no CD; a volta é rodar o workflow com a tag anterior (seção 9) | Léo |
+| Monitoramento | Como sabem se o modelo do DeepSeek mudou? | Workflow diário no changelog, que abre issue; a issue pede rodar o desenvolvimento (seção 9) | Léo |
+| Monitoramento | Por que não fizeram canário ou A/B? | O B3 não tem slots, e não guardamos dados da usuária; a sombra dentro do container é trabalho futuro (seções 9 e 12) | Léo |
 | Segurança | E se a pessoa agressora vir o app? | Disfarce, saída rápida e nenhum histórico; limites: disfarce público, histórico do Maps e área de transferência (seção 11) | Rafaella |
 | Segurança | E pessoas surdas? | Ainda falta o canal por texto (achado 6), que exige confirmar um contato oficial (seção 11) | Rafaella |
 
@@ -260,5 +264,6 @@ Cada área tem uma pessoa responsável: por padrão, quem apresenta os slides da
 - [ ] Opcional: nos slides 9 e 10, indicar que a recusa conta como acerto ("27/30 · recusa = acerto · meta ≥ 90%" e "Precisão (recusa = acerto)").
 - [x] Preencher os nomes da divisão e os responsáveis pelas perguntas (11/12; a equipe confirma os responsáveis).
 - [ ] Fazer o ensaio cronometrado (no máximo 15 minutos) e registrar o tempo.
-- [ ] No dia, fazer uma transcrição de aquecimento e deixar a instância local sem a chave aberta.
+- [x] Ensaiar os passos da demonstração na URL publicada e o modo degradado na instância local (11/12, `Ensaio da demonstração.md`).
+- [ ] No dia, fazer uma transcrição de aquecimento, preencher um perfil fictício e deixar a instância local sem a chave aberta.
 - [ ] Testar os QR codes do slide 12 e o botão do mapa no computador da apresentação. O mapa foi atualizado para a versão final em 11/12: conferir que o site publicado já mostra "versão final, 11/12/2026" no topo do menu.
