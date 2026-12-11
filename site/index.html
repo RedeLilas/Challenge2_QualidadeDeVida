@@ -246,7 +246,7 @@
       <section id="metricas" class="secao" aria-labelledby="titulo-metricas">
         <h2 id="titulo-metricas">5. Métricas e resultados</h2>
         <p>
-          Valores consolidados conforme o <code>ROADMAP.md</code> em <strong>08/12/2026</strong>. Métricas ainda pendentes na Semana 7 aparecem explicitamente como <em>"não medido"</em>.
+          Valores da versão final (imagem <code>45253bf</code>), iguais aos do <code>ROADMAP.md</code> e do relatório final, consolidados em <strong>11/12/2026</strong>. Na precisão jurídica, a recusa do sistema ou do modelo conta como acerto (decisão da equipe de 11/12, tomada depois da rodada oficial; pela regra original, que contava a recusa como erro, seriam 63,3%).
         </p>
 
         <div class="tabela-envoltorio" tabindex="0" role="region" aria-label="Tabela de métricas e resultados">
@@ -263,44 +263,44 @@
               <tr>
                 <td><strong>Precisão jurídica</strong></td>
                 <td>≥ 90% corretas</td>
-                <td><span class="selo-status selo-status--alerta">53,3% (16/30)</span> — abaixo da meta; melhoria da recuperação e nova rodada previstas na S7</td>
-                <td>15/11/2026 (S3)</td>
+                <td><span class="selo-status selo-status--ok">90,0% (27/30)</span> com recusa como acerto, sem folga; sem RAG, 50,0% (15/30)</td>
+                <td>10/12/2026 (S7)</td>
               </tr>
               <tr>
                 <td><strong>Fidelidade às fontes</strong></td>
                 <td>100% citadas; ≤ 5% sem suporte</td>
-                <td><span class="selo-status selo-status--aviso">90% citadas (27/30; 3 recusas) · 3,9% sem suporte</span></td>
-                <td>15/11/2026 (S3)</td>
+                <td><span class="selo-status selo-status--alerta">86,7% citadas (26/30) · 13,3% sem suporte (18/135)</span> — abaixo da meta, numa rodada com outro corretor; sem RAG, 47,9% sem suporte</td>
+                <td>10/12/2026 (S7)</td>
               </tr>
               <tr>
                 <td><strong>Acurácia de elegibilidade</strong></td>
                 <td>≥ 90%</td>
-                <td><span class="selo-status selo-status--ok">100% (80/80 casos fictícios)</span> após correção (79/80 antes)</td>
-                <td>19/11/2026 (S4) e 03/12/2026 (S6)</td>
+                <td><span class="selo-status selo-status--ok">100% (80/80 casos fictícios)</span> nos dois scripts de medição</td>
+                <td>10/12/2026 (S7)</td>
               </tr>
               <tr>
                 <td><strong>Sensibilidade para risco alto</strong></td>
                 <td>100% (nenhum falso negativo)</td>
-                <td><span class="selo-status selo-status--ok">100%</span> (38/38 na triagem Fonar e 0 falsos negativos na suíte de risco/190)</td>
-                <td>S2 e 19/11/2026 (S4)</td>
+                <td><span class="selo-status selo-status--ok">100% (82/82)</span>, sem falso negativo; a suíte de risco/190 passa</td>
+                <td>10/12/2026 (S7)</td>
               </tr>
               <tr>
                 <td><strong>Tempo até o 190</strong></td>
                 <td>≤ 2 s</td>
-                <td><span class="selo-status selo-status--ok">cerca de 0,4 s</span> (valor aproximado medido no celular)</td>
-                <td>03/12/2026 (S6)</td>
+                <td><span class="selo-status selo-status--ok">22 ms de mediana</span> em simulação na versão final; cerca de 0,4 s nos celulares (aproximado)</td>
+                <td>10/12/2026 (S7) e 03/12/2026 (S6)</td>
               </tr>
               <tr>
                 <td><strong>Tempo de resposta</strong></td>
                 <td>p95 ≤ 10 s</td>
-                <td><span class="selo-status selo-status--ok">p95 = 4,31 s</span> em 50 perguntas na URL publicada</td>
-                <td>01/12/2026 (S6)</td>
+                <td><span class="selo-status selo-status--ok">p95 = 4,62 s</span> com a exibição na tela, em 50 perguntas na URL publicada, sem falha</td>
+                <td>10/12/2026 (S7)</td>
               </tr>
               <tr>
                 <td><strong>Usabilidade (SUS com colegas)</strong></td>
                 <td>≥ 70</td>
-                <td><span class="selo-status selo-status--aviso">não medido</span> (duas rodadas planejadas na S7)</td>
-                <td>Previsto na S7</td>
+                <td><span class="selo-status selo-status--aviso">90, com 1 resposta válida</span> — indicação, não medida</td>
+                <td>08/12/2026 (S7)</td>
               </tr>
             </tbody>
           </table>
@@ -369,6 +369,16 @@
 
         <ul class="lista-docs">
           <li>
+            <strong>Relatório final — Semana 7 (PDF)</strong>
+            <span>Metas e resultados da versão final, comparação sem RAG × com RAG, produção, custos, monitoramento e limitações.</span>
+            <a href="documentos/relatorio-final.pdf">Abrir PDF</a>
+          </li>
+          <li>
+            <strong>Apresentação final — Semana 7 (PDF)</strong>
+            <span>Os 12 slides da apresentação final.</span>
+            <a href="documentos/apresentacao-final.pdf">Abrir PDF</a>
+          </li>
+          <li>
             <strong>Documentação Técnica — Semana 6 (PDF)</strong>
             <span>Componentes, arquitetura, stack, demonstração e resultados da S6.</span>
             <a href="documentos/documentacao-tecnica.pdf">Abrir PDF (1,3 MB)</a>
@@ -406,7 +416,7 @@
         <h2 id="titulo-limitacoes">8. Limitações declaradas</h2>
         <ul class="lista-passos">
           <li><strong>Sem usuárias reais:</strong> toda a validação usa casos, perfis, áudios e capturas fictícios.</li>
-          <li><strong>Precisão jurídica da S3 (53,3%):</strong> o valor real permanece declarado enquanto a recuperação de artigos (sobretudo do Código Penal) é aprimorada na S7.</li>
+          <li><strong>Avaliação:</strong> a precisão e a fidelidade foram corrigidas por um LLM externo, sem revisão humana das notas; a regra da precisão (recusa como acerto) foi adotada depois da rodada oficial; o SUS teve uma única resposta válida, e o tempo até o 190 da versão final é de simulação.</li>
           <li><strong>Indisponibilidade do LLM:</strong> quando o modelo está fora do ar, o app exibe orientação pronta genérica e indica o Ligue 180.</li>
           <li><strong>Aparência discreta pública:</strong> como o código e este site são públicos para fins acadêmicos, o disfarce ("Anotações") é descrito apenas em texto e constitui um limite conhecido em cenário real.</li>
         </ul>

@@ -150,6 +150,16 @@ Com a candidata escolhida publicada, `scripts.rodada rodar oficial` confere o ha
   - **Precisão:** 8 dos 11 erros com RAG são recusas, do sistema (of-005, of-009, of-019 e of-023, esta última nova) ou do modelo (of-016, of-024, of-025 e of-028). A candidata B melhorou "isso é crime?" (2 → 4 de 9). Não foi conferido, nesta rodada, se o artigo aceito de of-024, of-025 e of-028 estava entre os 5 trechos recuperados; essa conferência (com `scripts/medir_recuperacao.py`) fica pendente.
   - **Fidelidade:** das 18 afirmações sem suporte com RAG, 15 são frases como "Quem decide é o juiz" e definições de termos jurídicos ("coação", "reclusão", "cognição sumária"), que a instrução do sistema pede e que o corretor desta rodada tratou como afirmação jurídica sem apoio no artigo citado. É uma leitura mais rígida do que a da S3 ou uma mudança real do sistema? **Não dá para separar os dois efeitos**, porque o corretor mudou e não houve rodada com os dois corretores.
   - **Ação:** nenhuma mudança no sistema depois do resultado (conjunto congelado). O relatório final declara os valores acima, a troca de corretor e a limitação. A conferência da recuperação de of-024, of-025 e of-028 e as 4 recusas do sistema vão para os trabalhos futuros.
+- **Decisão de 11/12: recusa conta como acerto na precisão.** A equipe decidiu, depois do resultado acima, que a recusa do sistema e a do modelo contam como acerto, porque encaminhar para a Defensoria e o Ligue 180 quando não há base na lei é o comportamento desejado. A decisão é final. Não há nova consulta ao corretor nem nova rodada: `scripts/conferir.py` passou a aplicar a regra e recalculou os `resultado.yaml` versionados a partir das correções gravadas, que também guardam, em `recusa_como_erro`, a precisão pela regra original. A série do painel de qualidade foi regerada.
+
+  | Rodada | Versão | Recusa como acerto | Regra original |
+  |---|---|---|---|
+  | 10/12 (versão final) | com RAG | 27/30 (90,0%) | 19/30 (63,3%) |
+  | 10/12 (versão final) | sem RAG | 15/30 (50,0%) | 12/30 (40,0%) |
+  | 15/11 (S3) | com RAG | 22/30 (73,3%) | 16/30 (53,3%) |
+  | 15/11 (S3) | sem RAG | 19/30 (63,3%) | 13/30 (43,3%) |
+
+  Com a regra nova, a meta de 27/30 é atingida sem folga, e sobram 3 erros com RAG (of-007, of-010 e of-026, esta a única contradição ao gabarito). No McNemar da versão final, 13 perguntas certas nas duas versões, 1 errada nas duas, 14 certas só com RAG e 2 só sem RAG: p ≈ 0,004 (pela regra original, p ≈ 0,12). O ganho vem sobretudo de o RAG recusar onde a versão sem RAG erra. A mudança depois do resultado fica declarada nas limitações do relatório final.
 
 ### 5. Métricas da versão final
 

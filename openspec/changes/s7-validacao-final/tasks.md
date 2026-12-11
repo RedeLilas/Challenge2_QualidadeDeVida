@@ -44,6 +44,11 @@
 - [x] 7.4 (sexta, depois das medições da versão final) Criar `.github/workflows/publicar.yml` só com `workflow_dispatch`, OIDC, aprovação no environment `producao` e teste de fumaça (decisão 10); verificação: uma execução aprovada republica a tag da versão final sem mudar o comportamento, uma execução sem aprovação não muda a imagem, e o teste de fumaça falha quando aponta para uma URL errada **(10/12: run 48612917586 aprovada republicou a `45253bf`, com teste de fumaça 6/6; run 48613895118 rejeitada não executou nenhum passo da publicação, e a imagem não mudou; o teste de fumaça falha numa URL errada; design, decisão 10, "Execução do CD")**
 - [x] 7.5 (sexta, primeiro corte) Montar em `monitoramento/airflow/` o DAG local de retreino (validar, reindexar, recall@5 no desenvolvimento, comparar com a linha de base); verificação: uma execução local completa grava o recall@5 ao lado da linha de base, e o README da pasta diz como subir e que não é publicado **(10/12: Airflow 3.4.0 standalone em Docker; a execução `manual__2026-12-10T18:29:47` completou as quatro tarefas e gravou o recall@5 de 21/23 ao lado da linha de base (21/23), com `publicar` = não; design, decisão 10, "Execução do DAG de retreino")**
 
+## 8. Regra da precisão: recusa como acerto (sexta, 11/12)
+
+- [x] 8.1 Aplicar em `scripts/conferir.py` a decisão de 11/12 (design, decisão 4: recusa do sistema e do modelo contam como acerto, com a precisão pela regra original guardada em `recusa_como_erro`); verificação: os testes de `tests/test_conferir.py` cobrem a recusa do sistema e a do modelo reprovadas pelo corretor e contadas como acerto, e a suíte passa **(11/12: 9 testes passam)**
+- [x] 8.2 Reconferir as rodadas versionadas e regerar a série do painel; verificação: os `resultado.yaml` de `2026-11-15-desenvolvimento`, `2026-11-15-oficial` e `2026-12-10-oficial` mudam só na precisão, os valores batem com a tabela do design (27/30 e 15/30; S3: 22/30 e 19/30), e `uv run python -m scripts.serie_qualidade --conferir` passa **(11/12)**
+
 ## Workflow follow-up
 
 - Atualizar o site (`s7-github-pages`, tarefa 4.1) com as métricas finais e os links do relatório e da apresentação.

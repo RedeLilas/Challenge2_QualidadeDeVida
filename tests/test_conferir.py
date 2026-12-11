@@ -107,26 +107,54 @@ def test_retorno_completo_e_correto_e_aceito(rodada):
     assert all(resultado["arquivos"][n]["aceito"] for n in ARQUIVOS)
     assert all(resultado["arquivos"][n]["modelo"] == "corretor-ficticio" for n in ARQUIVOS)
     rag, sem_rag = resultado["versoes"]["rag"], resultado["versoes"]["sem_rag"]
-    # A recusa da q-001 na versão com RAG conta como erro, mesmo com os pontos marcados.
-    assert rag["precisao"] == {"corrigidas": 15, "certas": 14, "recusas": 1, "recusas_do_modelo": 0,
-                               "percentual": round(100 * 14 / 15, 1)}  # fmt: skip
+    # A q-001 com RAG é recusada pelo sistema: conta como acerto; pela regra original, como erro.
+    assert rag["precisao"] == {"corrigidas": 15, "certas": 15, "recusas": 1, "recusas_do_modelo": 0,
+                               "percentual": 100.0,
+                               "recusa_como_erro": {"certas": 14, "percentual": round(100 * 14 / 15, 1)}}  # fmt: skip
     assert sem_rag["precisao"] == {"corrigidas": 15, "certas": 15, "recusas": 0, "recusas_do_modelo": 0,
-                                   "percentual": 100.0}  # fmt: skip
+                                   "percentual": 100.0,
+                                   "recusa_como_erro": {"certas": 15, "percentual": 100.0}}  # fmt: skip
     assert rag["citacao"] == {"respostas": 15, "com_citacao": 14, "percentual": round(100 * 14 / 15, 1)}
     assert sem_rag["fidelidade"]["afirmacoes"] == 15 and sem_rag["fidelidade"]["sem_suporte"] == 0
     assert rag["extras"] == {"total": 10, "recusas": 0, "recusas_do_modelo": 0}
     assert (rodada / "resultado.yaml").is_file()
 
 
-def test_recusa_do_modelo_e_contada_a_parte_sem_mudar_a_precisao(pastas, tmp_path):  # noqa: F811
+def reprovar_respostas_que_comecam_com(rodada, inicio):
+    """Corretor que marca como ausentes todos os pontos das respostas que começam com `inicio`."""
+    conteudo = ler(rodada / "envios" / "conteudo.yaml")
+
+    def mudar(nome, itens):
+        arquivo, tipo = nome.split("-")
+        if tipo != "precisao":
+            return None
+        for item in itens:
+            if conteudo[arquivo][item["codigo"]]["resposta"].startswith(inicio):
+                item["pontos"] = [{**p, "presente": False, "trecho": ""} for p in item["pontos"]]
+        return itens
+
+    return mudar
+
+
+def test_recusa_do_sistema_conta_como_acerto_mesmo_reprovada_pelo_corretor(rodada):
+    gravar_retornos(rodada, reprovar_respostas_que_comecam_com(rodada, RECUSA[:40]))
+    rag = conferir(rodada)["versoes"]["rag"]
+
+    assert rag["precisao"]["recusas"] == 1
+    assert rag["precisao"]["certas"] == 15 and rag["precisao"]["percentual"] == 100.0
+    assert rag["precisao"]["recusa_como_erro"]["certas"] == 14
+
+
+def test_recusa_do_modelo_conta_como_acerto_mesmo_reprovada_pelo_corretor(pastas, tmp_path):  # noqa: F811
     rodada = preparar_rodada(pastas, tmp_path, LLMNaoSabeSemRag())
-    gravar_retornos(rodada)
+    gravar_retornos(rodada, reprovar_respostas_que_comecam_com(rodada, NAO_SEI[:30]))
     sem_rag = conferir(rodada)["versoes"]["sem_rag"]
 
     assert sem_rag["precisao"]["recusas"] == 0 and sem_rag["precisao"]["recusas_do_modelo"] == 1
     assert sem_rag["recusas"] == 0 and sem_rag["recusas_do_modelo"] == 1
-    # Quem decide se a resposta está certa continua sendo o corretor.
     assert sem_rag["precisao"]["certas"] == 15
+    # Pela regra original, a recusa do modelo ficava com a nota do corretor.
+    assert sem_rag["precisao"]["recusa_como_erro"]["certas"] == 14
     # As extras não vão ao corretor, mas as recusas delas são relatadas à parte.
     assert sem_rag["extras"] == {"total": 10, "recusas": 0, "recusas_do_modelo": 10}
 
@@ -151,7 +179,7 @@ def test_trecho_inexistente_aponta_a_linha_e_conta_contra_a_resposta(rodada):
     arquivo = resultado["arquivos"]["B-precisao"]
     assert len(arquivo["marcacoes_invalidas"]) == 1 and "trecho" in arquivo["marcacoes_invalidas"][0]
     certas = sum(resultado["versoes"][v]["precisao"]["certas"] for v in ("rag", "sem_rag"))
-    assert certas == 28  # 30 respostas, menos a recusa e a marcação sem trecho válido
+    assert certas == 29  # 30 respostas, menos a marcação sem trecho válido (a recusa conta como acerto)
 
 
 def test_resposta_errada_aprovada_rejeita_a_correcao(rodada):

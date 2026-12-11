@@ -36,10 +36,13 @@ versoes:
   rag:
     precisao:
       corrigidas: 30
-      certas: 16
+      certas: 22
       recusas: 3
       recusas_do_modelo: 3
-      percentual: 53.3
+      percentual: 73.3
+      recusa_como_erro:
+        certas: 16
+        percentual: 53.3
     fidelidade:
       respostas: 30
       afirmacoes: 77
@@ -60,10 +63,13 @@ versoes:
   sem_rag:
     precisao:
       corrigidas: 30
-      certas: 13
+      certas: 19
       recusas: 0
       recusas_do_modelo: 6
-      percentual: 43.3
+      percentual: 63.3
+      recusa_como_erro:
+        certas: 13
+        percentual: 43.3
     fidelidade:
       respostas: 30
       afirmacoes: 127
