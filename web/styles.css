@@ -1797,6 +1797,21 @@ a {
   background: #10b981;
 }
 
+/* Único botão de fechar o chat (o flutuante some com a conversa aberta): alvo de toque de 36 px. */
+#chat-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px -6px 0;
+  border-radius: 50%;
+  color: #4a3570;
+}
+#chat-close:hover {
+  background: rgba(111, 72, 179, 0.12);
+}
+
 .helping-toggle {
   padding: 5px 10px;
   border-radius: 99px;
