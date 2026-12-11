@@ -175,7 +175,7 @@ h1,h2,h3,p,ul{margin:0}:focus-visible{outline:3px solid #f59e0b;outline-offset:2
 <nav id="menu" aria-label="Navegação do mapa">
   <div class="marca">
     <svg aria-hidden="true"><use href="#logo"/></svg>
-    <div><h1>Mapa da Rede Lilás</h1><p>Arquitetura da aplicação · estado do código em 07/12/2026</p></div>
+    <div><h1>Mapa da Rede Lilás</h1><p>Arquitetura da aplicação · versão final, 11/12/2026</p></div>
   </div>
   <div><h2>Explorar</h2><div class="acoes-menu">
     <button class="pilula" id="ver-decisoes" type="button" aria-pressed="false">Decisões <span id="n-decisoes"></span></button>
@@ -215,13 +215,14 @@ const REPO = "https://github.com/RedeLilas/Challenge2_QualidadeDeVida/blob/devel
 // t: nome; s: resumo; st: ferramentas usadas na faixa; fora: faixa tracejada.
 const FAIXAS = [
   {t:"Quem usa", s:"Sem cadastro e sem login", st:["Navegador do celular, sem instalar nada","Sem cadastro, sem login e sem CPF","Modo “Estou ajudando outra pessoa”"]},
-  {t:"Interface", s:"Aplicativo web (PWA), no celular", st:["HTML, CSS e JavaScript puros, sem framework e sem build","Service worker com cache da interface (interface-v32)","Gravação de áudio com MediaRecorder","Perfil no localStorage, com nome neutro"]},
+  {t:"Interface", s:"Aplicativo web (PWA), no celular", st:["HTML, CSS e JavaScript puros, sem framework e sem build","Service worker com cache da interface (interface-v38)","Gravação de áudio com MediaRecorder","Perfil no localStorage, com nome neutro"]},
   {t:"No aparelho", s:"Regras e agentes que respondem sem enviar o perfil", st:["web/risco.js, beneficios.js, triagem.js e rede.js","Lê os mesmos arquivos de regras do servidor","Continua funcionando sem internet"]},
-  {t:"Servidor", s:"FastAPI: recebe, confere e encaminha", st:["Python 3.12, FastAPI e Uvicorn, sem log de acesso","faster-whisper com o modelo small, na CPU","Cliente openai, que fala com o DeepSeek e com o Ollama","Configuração por variáveis de ambiente"]},
+  {t:"Servidor", s:"FastAPI: recebe, confere e encaminha", st:["Python 3.12, FastAPI e Uvicorn, sem log de acesso","LangGraph no orquestrador, sem checkpointer e sem LangSmith","faster-whisper com o modelo small, na CPU","Cliente openai, que fala com o DeepSeek e com o Ollama","Configuração por variáveis de ambiente"]},
   {t:"Agentes com RAG", s:"Respondem com a norma citada", st:["sentence-transformers com intfloat/multilingual-e5-base","Índice próprio em memória, com NumPy","5 trechos por pergunta, com limite de similaridade de 0,81","DeepSeek: modelo deepseek-flash, sem raciocínio"]},
   {t:"Dados e regras", s:"Versionados no repositório", st:["requests, BeautifulSoup e lxml na coleta das normas","Normas em CSV e regras em JSON","Cada serviço do DF com fonte oficial e data de verificação"]},
-  {t:"Fora da aplicação", s:"Serviços de terceiros", fora:true, st:["DeepSeek: classifica e escreve as respostas","Hugging Face: só ao montar a imagem","Planalto e SINJ-DF: só na coleta das normas","Ollama: só nos testes da equipe"]},
-  {t:"Publicação e qualidade", s:"Do código ao site no ar", st:["OpenSpec: especificação antes do código","pytest, quickjs e Playwright","GitHub Actions com Python 3.12 e uv","Docker (python:3.12-slim) no Azure App Service"]},
+  {t:"Fora da aplicação", s:"Serviços de terceiros", fora:true, st:["DeepSeek: classifica e escreve as respostas","Hugging Face: só ao montar a imagem","Planalto e SINJ-DF: só na coleta das normas","Google Maps: só quando ela toca em “Ver no mapa”","Ollama: só nos testes da equipe"]},
+  {t:"Publicação e qualidade", s:"Do código ao site no ar", st:["OpenSpec: especificação antes do código","pytest, quickjs e Playwright","GitHub Actions com Python 3.12 e uv: CI em todo PR e CD com aprovação","Login no Azure por OIDC, sem senha guardada","Docker (python:3.12-slim) no Azure App Service B3"]},
+  {t:"Monitoramento e retreino", s:"Sem guardar IP, texto nem áudio", st:["Azure Monitor: só métricas agregadas, sem Application Insights","Grafana com login, no mesmo plano B3","Cost Management: orçamento com alertas por e-mail","Workflow diário que lê o changelog do DeepSeek","Airflow 3 em Docker, só local"]},
 ];
 
 // f: faixa; c: coluna (0 a 5); k: tipo; eb: etiqueta; t: título; far: nome curto, para o mapa afastado; x: resumo; ch: destaques;
@@ -251,9 +252,9 @@ const CARTOES = [
   {id:"offline",f:1,c:5,t:"Abre sem internet",far:"Sem internet",x:"Guarda a interface, as regras e a lista de serviços. Nunca guarda a conversa.",ch:["service worker"],
    faz:"O service worker mantém uma cópia do aplicativo. Sem conexão, o alerta de 190, as regras e a lista de serviços continuam funcionando.",cod:["web/sw.js"]},
 
-  {id:"alerta",f:2,c:0,k:"seguranca",t:"Alerta de 190",far:"Alerta 190",x:"Aparece na hora, com o botão para ligar.",ch:["≈ 0,4 s"],
+  {id:"alerta",f:2,c:0,k:"seguranca",t:"Alerta de 190",far:"Alerta 190",x:"Aparece na hora, com o botão para ligar.",ch:["22 ms","meta 2 s"],
    faz:"O texto só vai ao servidor se ela tocar em “Continuar com minha pergunta”. O 190 continua visível acima da resposta.",
-   num:["Cerca de 0,4 s por texto, para uma meta de 2 s"],cod:["web/app.js"]},
+   num:["22 ms de mediana em simulação na versão final (10/12), para uma meta de 2 s","Cerca de 0,4 s medidos nos celulares (03/12, aproximado)"],cod:["web/app.js"]},
   {id:"risco",f:2,c:1,k:"seguranca",t:"Regra de risco",far:"Regra de risco",x:"Procura sinais de perigo imediato antes de qualquer envio.",ch:["27 regras","sem LLM"],
    faz:"Compara o texto com padrões de ameaça de morte, arma, agressão em andamento, cárcere, ferimento grave e criança em perigo. Não usa LLM nem internet.",
    pq:["Uma regra fixa responde na hora e dá sempre o mesmo resultado.","Na dúvida, a regra dispara: um alerta desnecessário custa pouco."],num:["27 regras em 6 categorias"],cod:["web/risco.js","regras/risco_imediato.json"]},
@@ -261,21 +262,24 @@ const CARTOES = [
    faz:"Mostra um texto mais genérico, guardado no aparelho.",fora:["Quando o LLM cai, a tela não avisa que a resposta completa falhou."],cod:["web/dados.js","web/app.js"]},
   {id:"beneficios",f:2,c:3,k:"agente",eb:"Agente · no aparelho",t:"Agente de benefícios",far:"Benefícios",x:"Responde “tenho direito?” com regras e o perfil.",ch:["80/80 casos"],
    faz:"Avalia Bolsa Família, BPC, auxílio-aluguel e Aluguel Social do DF. O resultado é indicativo, como “Provável” ou “Faltam informações”.",
-   pq:["Quem concede o benefício é o órgão responsável."],num:["80 de 80 casos fictícios corretos, após uma correção (79 antes)"],cod:["web/beneficios.js","regras/beneficios.json"]},
+   pq:["Quem concede o benefício é o órgão responsável."],num:["80 de 80 casos fictícios corretos na versão final (10/12)"],cod:["web/beneficios.js","regras/beneficios.json"]},
   {id:"triagem",f:2,c:4,k:"agente",eb:"Agente · no aparelho",t:"Agente de triagem",far:"Triagem",x:"Avaliação de risco adaptada do Fonar, o formulário nacional.",ch:["13 perguntas"],
    faz:"Faz 13 perguntas e mostra uma orientação conforme as respostas, que ficam só na memória da página.",
-   pq:["Ela nunca vê “risco baixo”: isso poderia passar uma segurança falsa."],num:["38 de 38 casos fictícios de risco alto reconhecidos, somando a triagem e a regra de risco"],cod:["web/triagem.js","regras/triagem_fonar.json"]},
-  {id:"rede",f:2,c:5,k:"agente",eb:"Agente · no aparelho",t:"Agente da rede",far:"Rede",x:"Mostra onde buscar ajuda no DF, com endereço e telefone.",ch:["67 serviços"],
-   faz:"Ordena os serviços pela região citada na pergunta ou salva no perfil e mostra a data em que cada um foi verificado.",cod:["web/rede.js"]},
+   pq:["Ela nunca vê “risco baixo”: isso poderia passar uma segurança falsa."],num:["82 de 82 casos fictícios de risco alto reconhecidos na versão final (10/12), somando a triagem e a regra de risco"],cod:["web/triagem.js","regras/triagem_fonar.json"]},
+  {id:"rede",f:2,c:5,k:"agente",eb:"Agente · no aparelho",t:"Agente da rede",far:"Rede",x:"Mostra onde buscar ajuda no DF, com endereço e telefone.",ch:["67 serviços","Ver no mapa"],
+   faz:"Ordena os serviços pela região citada na pergunta ou salva no perfil e mostra a data em que cada um foi verificado. Cada cartão tem “Ver no mapa”, que abre o Google Maps só com o endereço, sem o nome do serviço, e “Copiar endereço”, que não usa o Maps.",
+   pq:["O cartão avisa, antes do toque, que a busca pode ficar no histórico do Maps."],
+   fora:["Na conferência de 10/12, 7 de 11 endereços caíram no lugar certo: o cartão pede para confirmar por telefone.","A saída rápida não apaga o histórico do Maps nem o que foi copiado."],cod:["web/rede.js","web/app.js"]},
 
   {id:"transcricao",f:3,c:0,t:"Transcrição",x:"O Whisper transforma o áudio em texto no próprio servidor.",ch:["Whisper small","CPU"],
    faz:"O áudio é lido em memória e descartado. Uma transcrição roda por vez.",pq:["Nenhum serviço externo recebe a voz dela."],num:["Modelo small, na CPU"],cod:["app/transcricao.py"]},
-  {id:"entrada",f:3,c:1,eb:"Rota POST /mensagem",t:"Entrada da pergunta",far:"Entrada",x:"Valida o pedido e confere o risco de novo.",
+  {id:"entrada",f:3,c:1,eb:"Rota POST /orquestrar",t:"Entrada da pergunta",far:"Entrada",x:"Valida o pedido e confere o risco de novo.",
    faz:"Aceita só o texto e duas indicações. Se houver sinal de perigo e ela ainda não tiver visto o alerta, devolve só o alerta, sem chamar o LLM.",
    pq:["A segunda conferência protege quem estiver com uma versão antiga da tela."],cod:["app/main.py","app/risco.py"]},
-  {id:"orquestrador",f:3,c:2,t:"Orquestrador",x:"Escolhe qual agente responde.",ch:["regra → LLM"],
-   faz:"Primeiro tenta por palavras-chave. Se a regra não decide, o LLM escolhe numa lista fechada. Se o LLM falhar, a pergunta vai para o agente jurídico.",
-   pq:["A regra é imediata e gratuita; o LLM entra só na dúvida."],num:["28 a 29 acertos em 30 perguntas, em três rodadas"],cod:["app/orquestrador.py","regras/roteamento.json"]},
+  {id:"orquestrador",f:3,c:2,t:"Orquestrador",x:"Escolhe qual agente responde, num grafo do LangGraph.",ch:["LangGraph","regra → LLM"],
+   faz:"Cada etapa é um nó do grafo: primeiro o risco, sem LLM; depois as palavras-chave. Se a regra não decide, o LLM escolhe numa lista fechada. Se o LLM falhar, a pergunta vai para o agente jurídico.",
+   pq:["A regra é imediata e gratuita; o LLM entra só na dúvida.","O grafo não tem checkpointer, porque o servidor não guarda conversa, e o LangSmith fica desligado no código, para o texto não sair para mais um serviço."],
+   num:["30 de 30 perguntas de roteamento com o LangGraph (08/12): 20 pela regra e 10 pelo LLM"],cod:["app/orquestrador.py","regras/roteamento.json","docs/orquestrador.mmd"]},
   {id:"foradotema",f:3,c:3,k:"pronta",t:"Fora do tema",x:"Recusa padrão, com o Ligue 180 e a Defensoria.",
    faz:"Responde com um texto fixo, sem buscar normas. Um relato do que o parceiro ou um familiar faz nunca é recusado aqui: vai para o agente jurídico.",cod:["app/orquestrador.py"]},
   {id:"erros",f:3,c:4,t:"Tratamento de erros",far:"Erros",x:"Cada falha tem uma resposta própria, sem travar a tela.",ch:["503","30 s"],
@@ -283,14 +287,15 @@ const CARTOES = [
   {id:"logs",f:3,c:5,t:"Logs de monitoramento",far:"Logs",x:"Rota, status, duração, tipo de erro e agente escolhido.",ch:["sem texto"],
    faz:"O texto, o áudio e o perfil nunca são registrados.",pq:["Um relato de violência não pode ficar num arquivo de log.","No Azure, o armazenamento dos logs fica desligado pelo mesmo motivo."],cod:["app/logs.py"]},
 
-  {id:"juridico",f:4,c:0,k:"agente",eb:"Agente · no servidor",t:"Agente jurídico",far:"Jurídico",x:"Responde dúvidas sobre direitos com o artigo da lei.",ch:["16/30"],
-   faz:"Usa a Lei Maria da Penha, a lei do Fonar e partes do Código Penal, do Código Civil e do Código de Processo Civil.",
-   num:["Precisão de 16 em 30 (53,3%)"],fora:["A precisão está abaixo da meta de 90%. Nova medição prevista para a Semana 7."],cod:["app/rag/resposta.py"]},
+  {id:"juridico",f:4,c:0,k:"agente",eb:"Agente · no servidor",t:"Agente jurídico",far:"Jurídico",x:"Responde dúvidas sobre direitos com o artigo da lei.",ch:["27/30"],
+   faz:"Usa a Lei Maria da Penha, a lei do Fonar e partes do Código Penal, do Código Civil e do Código de Processo Civil. Nos trechos do Código Penal, o nome do crime vem na primeira linha, o que melhorou a busca em “isso é crime?”.",
+   num:["Precisão de 27 em 30 (90,0%) na versão final (10/12), com a recusa contando como acerto; sem RAG, 15 em 30","Contradições ao gabarito: 1 com RAG, 12 sem RAG"],
+   fora:["13,3% das afirmações sem suporte no artigo citado (meta de até 5%). O corretor mudou desde a S3, e não dá para separar uma leitura mais rígida de uma piora real."],cod:["app/rag/resposta.py"]},
   {id:"explicacao",f:4,c:1,k:"agente",eb:"Agente · no servidor",t:"Explicação de benefícios",far:"Explica benefícios",x:"Conta o que é um benefício e quem pode pedir.",ch:["11 normas"],
    faz:"É a parte do agente de benefícios que roda no servidor. Usa 11 normas federais e do DF e informa a data da consulta.",pq:["Não diz se ela tem direito: isso fica com o aparelho, que tem o perfil."],cod:["app/rag/resposta.py"]},
   {id:"banco",f:4,c:2,k:"dado",eb:"Busca",t:"Banco vetorial",x:"Acha os 5 trechos de norma mais parecidos com a pergunta.",ch:["5 trechos","limite 0,81"],
    faz:"É um índice próprio, em memória, com filtro por tema. Se nenhum trecho for parecido o bastante, o sistema recusa sem chamar o LLM.",
-   pq:["O Chroma foi avaliado e descartado: com 578 trechos, a busca em memória leva milissegundos e dispensa outro serviço."],cod:["app/rag/indice.py","app/rag/resposta.py"]},
+   pq:["O Chroma foi avaliado e descartado: com 581 trechos, a busca em memória leva milissegundos e dispensa outro serviço."],cod:["app/rag/indice.py","app/rag/resposta.py"]},
   {id:"llm",f:4,c:3,k:"llm",t:"Integração com o LLM",far:"LLM",x:"Envia a pergunta e os trechos e recebe o texto.",ch:["DeepSeek","Ollama"],
    faz:"O mesmo código fala com o DeepSeek e com o Ollama. O provedor muda só pela configuração.",cod:["app/llm.py","app/config.py"]},
   {id:"conferencia",f:4,c:4,eb:"Conferência em código",t:"Conferência das citações",far:"Confere citações",x:"Cada artigo citado precisa estar entre os trechos buscados.",
@@ -298,12 +303,12 @@ const CARTOES = [
    pq:["Um artigo inventado pelo LLM não chega a ela."],cod:["app/rag/resposta.py"]},
   {id:"recusa",f:4,c:5,k:"pronta",t:"Recusa segura",far:"Recusa",x:"Sem base na lei, o sistema diz que não sabe.",ch:["antes ou depois do LLM"],
    faz:"No lugar da resposta, indica o Ligue 180 e a Defensoria Pública ou, para benefícios, o CRAS. Acontece em dois momentos: antes do LLM, quando nenhum trecho chega a 0,81 de similaridade, e depois dele, quando a conferência acha uma citação sem base.",
-   pq:["Abaixo do limite, a recusa não gasta uma chamada ao LLM."],cod:["app/rag/resposta.py"]},
+   pq:["Abaixo do limite, a recusa não gasta uma chamada ao LLM.","Na avaliação da precisão, a recusa conta como acerto (decisão de 11/12): encaminhar é melhor que arriscar uma resposta sem base."],cod:["app/rag/resposta.py"]},
 
   {id:"coleta",f:5,c:0,k:"dado",t:"Coleta das normas",far:"Coleta",x:"Baixa o texto oficial e aponta o que mudou.",
    faz:"Guarda cada versão coletada e gera um relatório de mudanças. Uma pessoa revisa antes de a mudança entrar na busca.",cod:["app/rag/coleta.py","dados/fontes/fontes.yaml"]},
-  {id:"trechos",f:5,c:1,k:"dado",t:"Trechos de lei",far:"Trechos",x:"18 normas federais e do DF, divididas por artigo.",ch:["578 trechos"],
-   faz:"Só entram textos em vigor. Cada trecho guarda a norma, o artigo, o link oficial e a data da coleta.",num:["578 trechos"],cod:["app/rag/ingestao.py","dados/normas.csv"]},
+  {id:"trechos",f:5,c:1,k:"dado",t:"Trechos de lei",far:"Trechos",x:"18 normas federais e do DF, divididas por artigo.",ch:["581 trechos"],
+   faz:"Só entram textos em vigor. Cada trecho guarda a norma, o artigo, o link oficial e a data da coleta.",num:["581 trechos"],cod:["app/rag/ingestao.py","dados/normas.csv"]},
   {id:"vetores",f:5,c:2,k:"dado",t:"Vetores",x:"Cada trecho vira números que representam o significado.",ch:["e5-base"],
    faz:"O modelo multilingual-e5-base roda no próprio servidor. Os vetores já vão prontos na imagem publicada.",cod:["app/rag/indice.py"]},
   {id:"regras",f:5,c:3,k:"dado",t:"Regras",x:"Risco, benefícios, triagem e escolha do agente.",ch:["JSON"],
@@ -316,13 +321,34 @@ const CARTOES = [
   {id:"deepseek",f:6,c:3,k:"externo",t:"DeepSeek",x:"O LLM que classifica a pergunta e escreve a resposta.",ch:["deepseek-flash"],
    faz:"Recebe o texto da pergunta e os trechos de lei. Não recebe o perfil nem o áudio.",pq:["Por causa da LGPD, só casos fictícios são enviados nesta fase."],num:["Modelo deepseek-flash, sem raciocínio"],cod:[".env.example"]},
   {id:"ollama",f:6,c:4,k:"externo",t:"Ollama",x:"LLM local, usado só nos testes da equipe.",ch:["qwen2.5:7b"],faz:"Roda o qwen2.5:7b-instruct na máquina de quem desenvolve.",cod:[".env.example"]},
+  {id:"maps",f:6,c:5,k:"externo",t:"Google Maps",far:"Maps",x:"Abre o endereço do serviço, fora do aplicativo.",ch:["só o endereço"],
+   faz:"Só é aberto quando ela toca em “Ver no mapa”. A busca leva o endereço, sem o nome do serviço, e o aplicativo não usa chave de API nem mapa embutido.",
+   fora:["A busca pode ficar no histórico do Maps e da conta Google, fora do alcance da saída rápida."],cod:["web/app.js"]},
 
   {id:"openspec",f:7,c:0,k:"infra",eb:"Método",t:"OpenSpec",x:"Cada mudança começa por uma especificação.",ch:["18 arquivadas"],faz:"Proposta, desenho e tarefas são escritos e revisados antes do código.",num:["18 mudanças arquivadas"],cod:["openspec/specs/conversa/spec.md"]},
-  {id:"testes",f:7,c:1,k:"infra",eb:"Testes",t:"Testes",x:"Servidor, regras, interface e áudio.",ch:["1.686 testes"],faz:"Os testes rápidos usam um LLM falso. Os do Whisper e do navegador rodam na máquina da equipe.",num:["1.686 testes passando na suíte completa"],cod:["tests/test_orquestrar_contrato.py","pyproject.toml"]},
-  {id:"actions",f:7,c:2,k:"infra",eb:"Automação",t:"GitHub Actions",x:"Roda os testes em cada pull request.",cod:[".github/workflows/testes.yml"]},
+  {id:"testes",f:7,c:1,k:"infra",eb:"Testes",t:"Testes",x:"Servidor, regras, interface e áudio.",ch:["1.928 testes"],faz:"Os testes rápidos usam um LLM falso. Os do Whisper e do navegador rodam na máquina da equipe. A suíte de risco/190 roda em todo PR.",num:["1.928 testes na suíte completa (11/12)"],cod:["tests/test_orquestrar_contrato.py","pyproject.toml"]},
+  {id:"actions",f:7,c:2,k:"infra",eb:"Automação",t:"GitHub Actions",x:"CI em cada pull request e CD com aprovação.",ch:["CI","CD"],
+   faz:"A CI roda os testes em todo pull request. O CD, “Publicar no Azure”, monta a imagem, espera a aprovação de uma pessoa da equipe, troca a imagem do site e roda um teste de fumaça.",
+   pq:["O login no Azure é por OIDC, sem senha guardada no GitHub.","Se o teste de fumaça falhar, a volta é publicar de novo a tag anterior."],
+   fora:["Sem canário, A/B ou sombra: o plano B3 não tem slots de implantação."],cod:[".github/workflows/testes.yml",".github/workflows/publicar.yml"]},
   {id:"docker",f:7,c:3,k:"infra",eb:"Pacote",t:"Imagem Docker",far:"Docker",x:"Aplicação, modelos e vetores num único container.",ch:["≈ 3,6 GB"],faz:"A chave do LLM nunca entra na imagem.",num:["Cerca de 3,6 GB"],cod:["Dockerfile"]},
-  {id:"azure",f:7,c:4,k:"infra",eb:"Hospedagem",t:"Azure App Service",far:"Azure",x:"Onde o site fica no ar.",ch:["p95 4,31 s"],faz:"O site é rede-lilas.azurewebsites.net. O passo a passo para publicar está no README.",num:["95% das respostas em até 4,31 s, em 50 perguntas (01/12, antes da versão final)"],cod:["README.md"]},
-  {id:"avaliacao",f:7,c:5,k:"infra",eb:"Medição",t:"Avaliação",x:"Casos fictícios com gabarito medem cada agente.",faz:"As perguntas, as rodadas e os resultados ficam no repositório, inclusive os que não atingiram a meta.",cod:["avaliacao/conjuntos/oficial.yaml","avaliacao/rubricas/precisao.md"]},
+  {id:"azure",f:7,c:4,k:"infra",eb:"Hospedagem",t:"Azure App Service",far:"Azure",x:"Onde o site fica no ar.",ch:["p95 4,62 s","≈ R$ 12/dia"],faz:"O site é rede-lilas.azurewebsites.net, num único container no plano B3. O passo a passo para publicar à mão está no README.",num:["95% das respostas em até 4,62 s com a exibição na tela, em 50 perguntas sem falha (10/12, versão final)","Cerca de R$ 12 por dia, entre o plano B3 e o registro de imagens; LLM a US$ 0,26 por mil perguntas"],cod:["README.md"]},
+  {id:"avaliacao",f:7,c:5,k:"infra",eb:"Medição",t:"Avaliação",x:"Casos fictícios com gabarito medem cada agente.",faz:"As perguntas, as rodadas e os resultados ficam no repositório, inclusive os que não atingiram a meta.",num:["5 de 6 metas atingidas na versão final; a fidelidade ficou abaixo"],cod:["avaliacao/conjuntos/oficial.yaml","avaliacao/rubricas/precisao.md","scripts/conferir.py"]},
+
+  {id:"alertas",f:8,c:0,k:"infra",eb:"Alertas",t:"Azure Monitor",far:"Alertas",x:"Três alertas por e-mail, só com métricas agregadas.",ch:["3 alertas","sem logs"],
+   faz:"Avisa quando há mais de 5 respostas 5xx em 5 minutos, quando o teste de saúde em /saude fica abaixo de 100% e quando o tempo médio passa de 10 s em 15 minutos.",
+   pq:["Os logs HTTP trazem IP, por isso ficam desligados, e não há Application Insights."],cod:["README.md"]},
+  {id:"grafana",f:8,c:1,k:"infra",eb:"Painel",t:"Grafana",x:"Métricas do site e qualidade ao longo das rodadas.",ch:["com login","54% de memória"],
+   faz:"Roda no mesmo plano B3, com login. Um painel mostra as métricas do site; o outro, a precisão, a fidelidade, o roteamento e o p95 de cada rodada, lidos dos resultados versionados no GitHub.",
+   pq:["Nenhum painel tem texto de pergunta, IP ou query string."],num:["Memória do plano em 54% com o Grafana ligado, abaixo do limite de 85%"],cod:["monitoramento/grafana/paineis/qualidade.json","avaliacao/rodadas/serie_qualidade.json"]},
+  {id:"custo",f:8,c:2,k:"infra",eb:"Custo",t:"Cost Management",far:"Custo",x:"Orçamento mensal com alertas de custo.",ch:["R$ 270"],
+   faz:"O orçamento de R$ 270 avisa a equipe por e-mail em 80% e 100% do custo real.",num:["Cerca de R$ 12 por dia de Azure"],cod:["README.md"]},
+  {id:"changelog",f:8,c:3,k:"infra",eb:"Drift do modelo",t:"Changelog do DeepSeek",far:"Changelog",x:"Abre uma issue se a versão do modelo mudar.",ch:["diário"],
+   faz:"Um workflow diário lê o changelog público da API e compara com a versão registrada. Se mudar, ou se não der para ler, abre uma issue pedindo para medir o conjunto de desenvolvimento de novo.",
+   pq:["Não usa a chave do LLM."],cod:[".github/workflows/changelog-deepseek.yml","avaliacao/modelo_producao.txt"]},
+  {id:"airflow",f:8,c:4,k:"infra",eb:"Retreino",t:"DAG de retreino",far:"Airflow",x:"Validar, reindexar, medir e comparar com a linha de base.",ch:["Airflow","só local"],
+   faz:"O projeto não treina modelos: o “retreino” é reindexar as normas e medir o recall@5 no conjunto de desenvolvimento. O DAG só recomenda publicar se o resultado melhorar.",
+   num:["Execução de 10/12: recall@5 de 21/23, igual à linha de base, e por isso “não publicar”"],fora:["Roda só na máquina da equipe, para aprender a ferramenta."],cod:["monitoramento/airflow/"]},
 ];
 
 // [de, para, tipo, o que passa]
@@ -342,6 +368,10 @@ const LIGACOES = [
   ["regras","risco","dados","regras de risco"],["regras","beneficios","dados","regras de benefícios"],["regras","triagem","dados","perguntas do Fonar"],["regras","orquestrador","dados","palavras-chave"],
   ["servicos","rede","dados","lista de serviços"],["hf","docker","build","modelos"],
   ["openspec","testes","build","comportamento esperado"],["testes","actions","build","suíte padrão"],["docker","azure","build","publicação"],
+  ["rede","maps","opcional","só o endereço, ao tocar em “Ver no mapa”"],
+  ["azure","alertas","dados","métricas agregadas"],["azure","grafana","dados","métricas do site"],["avaliacao","grafana","dados","série de qualidade"],
+  ["azure","custo","dados","custo real"],["deepseek","changelog","dados","changelog público"],["changelog","avaliacao","build","issue: medir de novo"],
+  ["trechos","airflow","build","reindexar"],["airflow","avaliacao","build","recall@5 × linha de base"],
 ];
 
 const FLUXOS = [
@@ -350,7 +380,7 @@ const FLUXOS = [
     [["juridico","explicacao","banco","llm","conferencia"],"Pipeline RAG: busca os trechos de norma, gera a resposta e confere cada citação."],
     [["banco","vetores","trechos"],"Banco vetorial: um índice próprio, em memória, com 578 trechos de 18 normas."],
     [["llm","deepseek"],"Integração com LLM: o DeepSeek classifica as perguntas em dúvida e escreve as respostas."],
-    [["orquestrador","beneficios","triagem","rede","juridico","explicacao","transcricao"],"Workflow multiagente multimodal: o orquestrador escolhe entre quatro agentes. A pergunta chega por texto ou por áudio."],
+    [["orquestrador","beneficios","triagem","rede","juridico","explicacao","transcricao"],"Workflow multiagente multimodal: o orquestrador, um grafo do LangGraph, escolhe entre quatro agentes. A pergunta chega por texto ou por áudio."],
     [["logs","entrada"],"Logs de monitoramento: rota, status, duração e agente escolhido, sem o texto da usuária."],
     [["erros","guardada","llm"],"Tratamento de erros: se o LLM cai, o aplicativo mostra uma orientação guardada."],
   ]],
@@ -404,10 +434,18 @@ const FLUXOS = [
   ["Do código ao ar",[
     [["openspec"],"Cada mudança começa por uma especificação: proposta, desenho e tarefas, revisados antes do código."],
     [["openspec","testes"],"Os testes conferem o comportamento descrito. Os rápidos usam um LLM falso."],
-    [["testes","actions"],"O GitHub Actions roda os testes em cada pull request."],
+    [["testes","actions"],"O GitHub Actions roda os testes em cada pull request (CI)."],
     [["hf","docker"],"A imagem Docker junta a aplicação, o Whisper, o modelo e5-base e os vetores prontos. A chave do LLM nunca entra nela."],
-    [["docker","azure"],"A imagem vai para o Azure App Service, onde o site fica no ar. A chave fica só na configuração do serviço."],
+    [["actions","docker","azure"],"No CD, o workflow monta a imagem, espera a aprovação de uma pessoa da equipe e troca a imagem no Azure, com login por OIDC. A chave do LLM fica só na configuração do serviço."],
+    [["azure"],"Depois da troca, um teste de fumaça faz as perguntas principais no site publicado. Se falhar, a volta é publicar de novo a tag anterior."],
     [["avaliacao"],"Casos fictícios com gabarito medem cada agente, e os resultados ficam no repositório, inclusive os que não bateram a meta."],
+  ]],
+  ["Monitoramento e retreino",[
+    [["azure","alertas"],"O Azure Monitor lê só métricas agregadas e avisa por e-mail quando há erros 5xx, quando /saude falha ou quando o tempo médio passa de 10 s. Sem logs HTTP, porque eles trazem IP."],
+    [["grafana","azure","avaliacao"],"O Grafana mostra as métricas do site e a qualidade de cada rodada: precisão, fidelidade, roteamento e p95, lidos dos resultados no GitHub."],
+    [["custo"],"O orçamento mensal avisa em 80% e 100% do custo real. O Azure custa cerca de R$ 12 por dia; o LLM, US$ 0,26 por mil perguntas."],
+    [["deepseek","changelog","avaliacao"],"Drift do modelo: um workflow diário lê o changelog do DeepSeek e abre uma issue se a versão mudar, pedindo para medir de novo."],
+    [["trechos","airflow","avaliacao"],"Retreino: o DAG do Airflow reindexa as normas, mede o recall@5 e só recomenda publicar se melhorar a linha de base."],
   ]],
 ];
 
@@ -423,7 +461,11 @@ const DECISOES = [
   ["IA","Regra primeiro, LLM na dúvida","Perguntas claras são encaminhadas na hora, sem custo.",["orquestrador","llm"]],
   ["IA","Sem citação conferida, sem resposta","O sistema prefere recusar a mostrar um artigo inventado.",["conferencia","recusa"]],
   ["IA","Índice próprio no lugar do Chroma","São poucos trechos: a busca em memória basta.",["banco","vetores"]],
+  ["IA","Orquestrador em LangGraph","Mesmo contrato e mesmos testes; 30 de 30 no roteamento, sem checkpointer e sem LangSmith.",["orquestrador"]],
+  ["Privacidade","Mapa só por toque, só com o endereço","Sem chave de API e sem mapa embutido; o aviso do histórico vem antes do toque.",["rede","maps"]],
   ["Infraestrutura","Um único container","O mesmo pacote roda na máquina da equipe e no Azure.",["docker","azure"]],
+  ["Infraestrutura","Publicação com aprovação","O CD espera uma pessoa da equipe aprovar e roda um teste de fumaça depois.",["actions","azure"]],
+  ["Infraestrutura","Monitorar sem guardar conteúdo","Só métricas agregadas: sem logs HTTP, sem IP e sem texto nos painéis.",["alertas","grafana"]],
 ];
 
 // Tipos de cartão: [etiqueta padrão, ícone, nome na legenda]
