@@ -2421,19 +2421,18 @@ footer {
   }
   /* Chat aberto no celular: a página por trás fica parada (o toque é travado em app.js). Se ela
      rolasse com o teclado aberto, o Safari do iPhone deslocaria a parte visível e o chat, que
-     acompanha esse deslocamento um quadro depois, tremeria. A rolagem das mensagens e da fileira
-     de sugestões não passa para a página. */
+     acompanha esse deslocamento um quadro depois, tremeria. A rolagem das mensagens não passa
+     para a página. */
   .chat-aberto,
   .chat-aberto body {
     overflow: hidden;
   }
-  .chat-messages,
-  .quick-replies {
+  .chat-messages {
     overscroll-behavior: contain;
   }
   /* Teclado aberto no iPhone (#160): o chat ocupa a parte visível, entre o cabeçalho e o
-     teclado, com a caixa de texto logo acima do teclado. As sugestões viram uma fileira só,
-     que rola para o lado, para sobrar espaço para as mensagens. */
+     teclado, com a caixa de texto logo acima do teclado. As sugestões continuam à vista, com
+     espaçamentos menores, para sobrar espaço para as mensagens. */
   .teclado-aberto .chat-window {
     top: calc(var(--vv-topo) + 66px + 6px);
     bottom: auto;
@@ -2447,21 +2446,14 @@ footer {
   }
   .teclado-aberto .quick-replies {
     flex: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
     padding: 6px 14px;
   }
   .teclado-aberto .chat-privacy-note {
     padding: 4px 12px 6px;
     line-height: 1.3;
   }
-  .teclado-aberto .quick-replies button {
-    flex: none;
-    white-space: nowrap;
-  }
-  /* Tela muito baixa (iPhone SE de 1ª geração, 568 px): com o teclado, a fileira deixaria uma
-     linha só para as mensagens, então as sugestões somem até o teclado fechar. */
+  /* Tela muito baixa (iPhone SE de 1ª geração, 568 px): com o teclado, as sugestões deixariam
+     uma linha só para as mensagens, então elas somem até o teclado fechar. */
   @container (max-height: 260px) {
     .quick-replies {
       display: none;

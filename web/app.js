@@ -1260,14 +1260,36 @@ window.visualViewport?.addEventListener("scroll", acompanharTeclado);
 // Tela tremendo no celular: com o teclado aberto, arrastar o dedo rolava a página por trás do
 // chat, o Safari deslocava a parte visível e o chat voltava ao lugar um quadro depois. O
 // overflow: hidden não basta no iPhone, que ainda desloca a parte visível com o teclado aberto.
-// Com o chat aberto no celular, o arrasto só vale nas partes que rolam dentro dele.
+// Com o chat aberto no celular, o arrasto só passa quando as mensagens (ou o texto digitado)
+// podem rolar na direção do dedo. Numa lista que não rola, ou que já chegou à ponta, o iPhone
+// repassaria o gesto para a tela, e ela voltaria a tremer.
 const telaDeCelular = window.matchMedia("(max-width: 720px)");
+let ultimoToqueY = 0;
+
+function podeRolar(elemento, dedoDescendo) {
+  const sobra = elemento.scrollHeight - elemento.clientHeight;
+  if (sobra <= 1) return false;
+  // Dedo descendo puxa o conteúdo de volta ao começo; subindo, leva ao fim.
+  return dedoDescendo ? elemento.scrollTop > 0 : elemento.scrollTop < sobra - 1;
+}
+
+document.addEventListener(
+  "touchstart",
+  (evento) => {
+    ultimoToqueY = evento.touches[0]?.clientY ?? 0;
+  },
+  { passive: true },
+);
 document.addEventListener(
   "touchmove",
   (evento) => {
     if (!chatWindow || chatWindow.hidden || !telaDeCelular.matches) return;
+    const y = evento.touches[0]?.clientY ?? ultimoToqueY;
+    const dedoDescendo = y > ultimoToqueY;
+    ultimoToqueY = y;
     const alvo = evento.target instanceof Element ? evento.target : null;
-    if (alvo?.closest(".chat-messages, .quick-replies, .chat-input textarea")) return;
+    const rolavel = alvo?.closest(".chat-messages, .chat-input textarea");
+    if (rolavel && podeRolar(rolavel, dedoDescendo)) return;
     evento.preventDefault();
   },
   { passive: false },

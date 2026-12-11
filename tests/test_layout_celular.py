@@ -210,21 +210,26 @@ def test_formulario_de_perfil_inteiro_na_tela(navegador, endereco, largura, altu
 
 # Tela tremendo com o chat aberto no celular: a página por trás continuava rolando, o Safari do
 # iPhone deslocava a parte visível e o acompanharTeclado reposicionava o chat um quadro depois,
-# num vai e volta a cada quadro. Com o chat aberto no celular, a página fica parada: só as
-# mensagens, a fileira de sugestões e a caixa de texto rolam.
-TOQUE = """(seletor) => {
+# num vai e volta a cada quadro. Com o chat aberto no celular, a página fica parada. O arrasto só
+# passa quando as mensagens (ou o texto digitado) podem rolar naquela direção: numa lista que não
+# rola, ou já no fim, o iPhone repassaria o gesto para a tela, e ela voltaria a tremer.
+TOQUE = """([seletor, dy]) => {
   const alvo = document.querySelector(seletor);
   const b = alvo.getBoundingClientRect();
-  const toque = new Touch({ identifier: 1, target: alvo, clientX: b.left + 5, clientY: b.top + 5 });
-  const evento = new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [toque] });
-  alvo.dispatchEvent(evento);
-  return evento.defaultPrevented;
+  const x = b.left + 5, y = b.top + b.height / 2;
+  const toque = (yy) => new Touch({ identifier: 1, target: alvo, clientX: x, clientY: yy });
+  alvo.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, cancelable: true, touches: [toque(y)] }));
+  const movimento = new TouchEvent("touchmove", { bubbles: true, cancelable: true, touches: [toque(y + dy)] });
+  alvo.dispatchEvent(movimento);
+  return movimento.defaultPrevented;
 }"""
+DEDO_DESCE, DEDO_SOBE = 40, -40  # dedo descendo puxa o conteúdo para cima (volta ao começo)
 
 
 @pytest.mark.parametrize("largura, altura", [(320, 568), (390, 844)], ids=["320px", "390px"])
 def test_pagina_parada_com_o_chat_aberto_no_celular(navegador, endereco, largura, altura):
     contexto, pagina = abrir(navegador, endereco, largura, altura)
+    travado = lambda seletor, dy: pagina.evaluate(TOQUE, [seletor, dy])  # noqa: E731
     try:
         assert pagina.evaluate("document.scrollingElement.scrollHeight > innerHeight + 300"), "página curta demais"
         pagina.click("#chat-trigger")
@@ -235,15 +240,33 @@ def test_pagina_parada_com_o_chat_aberto_no_celular(navegador, endereco, largura
             pagina.mouse.wheel(0, 600)
             pagina.wait_for_timeout(150)
         assert pagina.evaluate("scrollY") == 0, "a página por trás do chat rolou"
-        # Toque arrastando: só as partes que rolam dentro do chat aceitam o gesto.
-        assert pagina.evaluate(TOQUE, ".chat-head"), "arrastar no cabeçalho do chat rola a página"
-        assert pagina.evaluate(TOQUE, "main"), "arrastar fora do chat rola a página"
-        for seletor in ("#mensagens .msg", ".quick-replies button", "#texto"):
-            assert not pagina.evaluate(TOQUE, seletor), f"{seletor} não rola mais"
+        # Fora das partes que rolam, nenhum arrasto passa.
+        for seletor in (".chat-head", "main", ".quick-replies button"):
+            for dy in (DEDO_DESCE, DEDO_SOBE):
+                assert travado(seletor, dy), f"arrastar em {seletor} rola a página"
+        # Na caixa de texto, ainda no começo, puxar para baixo não tem para onde rolar.
+        assert travado("#texto", DEDO_DESCE), "puxar para baixo na caixa de texto rola a página"
+        # Só a mensagem de boas-vindas: onde a lista não rola, o arrasto também não passa. (Em 320 px
+        # a mensagem já é maior que a lista; as pontas são conferidas na conversa longa, abaixo.)
+        if pagina.evaluate("(() => { const l = document.getElementById('mensagens'); return l.scrollHeight <= l.clientHeight; })()"):
+            for dy in (DEDO_DESCE, DEDO_SOBE):
+                assert travado("#mensagens .msg", dy), "arrastar numa lista de mensagens que não rola rola a página"
+        # Conversa longa: rola enquanto há para onde ir, e trava nas pontas.
+        pagina.evaluate(
+            """() => { const lista = document.getElementById("mensagens");
+              for (let i = 0; i < 30; i++) { const li = document.createElement("li");
+                li.className = "msg msg--assistente"; li.textContent = "Mensagem " + i; lista.append(li); }
+              lista.scrollTop = 0; }"""
+        )
+        assert travado("#mensagens .msg", DEDO_DESCE), "puxar para baixo no começo da conversa rola a página"
+        assert not travado("#mensagens .msg", DEDO_SOBE), "a conversa longa não rola para baixo"
+        pagina.evaluate("() => { const l = document.getElementById('mensagens'); l.scrollTop = l.scrollHeight; }")
+        assert not travado("#mensagens .msg", DEDO_DESCE), "a conversa longa não volta para cima"
+        assert travado("#mensagens .msg", DEDO_SOBE), "empurrar para cima no fim da conversa rola a página"
         # Chat fechado: a página volta a rolar.
         pagina.click("#chat-close")
         pagina.wait_for_timeout(200)
-        assert not pagina.evaluate(TOQUE, "main"), "a página continua travada depois de fechar o chat"
+        assert not travado("main", DEDO_SOBE), "a página continua travada depois de fechar o chat"
         pagina.mouse.move(largura // 2, altura // 2)
         pagina.mouse.wheel(0, 600)
         pagina.wait_for_timeout(300)
@@ -253,8 +276,8 @@ def test_pagina_parada_com_o_chat_aberto_no_celular(navegador, endereco, largura
 
 
 @pytest.mark.parametrize("largura, altura", TELAS, ids=[f"{l}px" for l, _ in TELAS])
-def test_sugestoes_numa_linha_com_o_teclado_do_iphone(navegador, endereco, largura, altura):
-    """Com o teclado aberto, as sugestões ficavam escondidas; agora viram uma fileira que rola para o lado."""
+def test_sugestoes_inteiras_com_o_teclado_do_iphone(navegador, endereco, largura, altura):
+    """Com o teclado aberto, as sugestões ficavam escondidas. Agora aparecem inteiras, sem sair pela direita."""
     contexto = navegador.new_context(
         viewport={"width": largura, "height": altura}, is_mobile=True, has_touch=True, service_workers="block"
     )
@@ -290,6 +313,6 @@ def test_sugestoes_numa_linha_com_o_teclado_do_iphone(navegador, endereco, largu
         assert janela["altura"] <= 260 and all(b["altura"] == 0 for b in botoes), m
         return
     assert len(botoes) == 3 and all(b["altura"] >= 24 for b in botoes), f"sugestões escondidas: {botoes}"
-    assert len({round(b["topo"]) for b in botoes}) == 1, f"as sugestões quebram em várias linhas: {botoes}"
-    assert janela["esquerda"] <= fileira["esquerda"] and fileira["direita"] <= janela["direita"]
+    for b in botoes:
+        assert janela["esquerda"] <= b["esquerda"] and b["direita"] <= janela["direita"], f"sugestão sai da tela: {b}"
     assert m["mensagens"]["base"] <= fileira["topo"] and fileira["base"] <= m["digitar"]["topo"]
