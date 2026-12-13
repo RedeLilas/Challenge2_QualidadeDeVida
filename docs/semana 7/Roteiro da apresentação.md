@@ -68,33 +68,51 @@ Roteiro para os slides de `Rede-Lilas-Slides-Atualizados.pdf` (12 slides). Os n�
 
 **Na tela:** à esquerda, o celular (perfil de 13 etapas, saída rápida, retirada do CEP, regra do 190 e 3 agentes no aparelho); no meio, a fronteira (texto ou áudio, sem CEP no envio de texto); à direita, o servidor FastAPI com `/transcrever`, `/orquestrar` e o agente jurídico com RAG. Embaixo, as decisões de arquitetura e o botão **Abrir mapa interativo ↗**.
 
-**Ação:** abrir o mapa (`redelilas.github.io/Challenge2_QualidadeDeVida/arquitetura/mapa.html`, versão final de 11/12) e percorrer as faixas de 02 a 05 (interface, aparelho, servidor e agentes com RAG). O fluxo guiado "Componentes obrigatórios" passa pelos mesmos cartões, um por vez. As faixas 08 e 09 (publicação, monitoramento e retreino) ficam para o Léo, nos slides 7 e 8, se houver tempo. Se o link não abrir, explicar pelo próprio slide.
+**Ação:** clicar em **Abrir mapa interativo ↗** (`redelilas.github.io/Challenge2_QualidadeDeVida/arquitetura/mapa.html`). No menu, em "Fluxos guiados", escolher **01 Celular × servidor** e recolher o menu pela aba **‹**. Avançar com **→** ou com o passador (Page Down); voltar com **←**. Não ler a caixa do passo: a fala a completa. Se o mapa não abrir, fazer a mesma fala no slide, da esquerda para a direita.
 
-> "Nossa arquitetura tem uma fronteira rígida de privacidade entre o **celular** e o **servidor**.
-> **No celular**, numa PWA em HTML, CSS e JavaScript puros, ficam:
-> - o perfil de 13 etapas, salvo só no aparelho;
-> - a saída rápida, que tira a página do histórico;
-> - a retirada do CEP antes do envio;
-> - a regra do 190, que roda no aparelho;
-> - **3 dos 4 agentes**: benefícios, triagem do Fonar e rede do DF.
->
-> Pela fronteira só passa o texto ou o áudio da pergunta, sem o CEP.
->
-> **No servidor**, um FastAPI sem banco de dados, temos duas rotas:
-> 1. `/transcrever`: o Whisper `small` transcreve na memória. O áudio não vai para o disco nem para o Google ou a Apple.
-> 2. `/orquestrar`: um grafo **LangGraph**, sem checkpointer e com o LangSmith desligado no código.
->    - O primeiro nó é a regra do 190, como segunda defesa.
->    - Depois, o roteamento híbrido: uma regra por palavras-chave classifica a pergunta e só chama o LLM, com uma lista fechada, quando há dúvida.
->    - Para dúvidas jurídicas, roda o **RAG**: o `e5-base` busca entre **581 trechos de 18 normas** na memória, o DeepSeek redige, e um verificador determinístico confere as citações.
->    - Se o agente precisa do perfil, o servidor responde 'no aparelho', e o navegador resolve localmente.
->
-> **Decisões de arquitetura:**
-> - vetores em memória no lugar do Chroma, para ter um serviço a menos;
-> - Whisper no servidor no lugar da Web Speech API, pela privacidade da voz;
-> - JavaScript puro no lugar do React, pela leveza e para funcionar offline;
-> - regras antes do LLM, com menos latência e custo.
->
-> E, nas leis, comparamos LLM sem RAG e com RAG, que é o resultado que vamos mostrar no slide 10."
+| Tempo | Momento |
+|---|---|
+| 0:00–0:15 | No slide: abertura e abrir o mapa |
+| 0:15–2:35 | Passos 1 a 10, cerca de 14 s cada |
+| 2:35–2:45 | Passagem para a Rafaella |
+
+Com 10 passos, a fala sem os trechos entre [colchetes] já ocupa os 2:45 (cerca de 360 palavras). Treinar **sem** os colchetes; eles servem de resposta nas perguntas, ou entram se o ensaio sobrar tempo.
+
+**No slide:**
+> "A Ana mostrou qual tecnologia usamos. Eu mostro onde cada uma roda, seguindo o caminho de uma pergunta. A regra é uma fronteira de privacidade entre o **celular** e o **servidor**."
+
+**Passo 1. Usuária → Áudio e Conversa**
+> "Tudo começa no celular, numa PWA em JavaScript puro, sem login. [Escolhemos JavaScript puro no lugar do React pela leveza e para o app abrir sem internet.] Ela escreve ou grava a pergunta."
+
+**Passo 2. Áudio → Transcrição → Conversa**
+> "O áudio vai para o **nosso** servidor, e não para o Google ou a Apple. O Whisper transcreve na memória, e o texto volta para ela conferir antes de enviar."
+
+**Passo 3. Conversa → Regra de risco → Alerta 190**
+> "Antes de qualquer envio, a regra do 190 roda no celular, sem LLM e sem internet. Se há perigo, o botão de ligar aparece na hora, e nada é enviado."
+
+**Passo 4. Regra de risco → Entrada (a fronteira)**
+> "Sem perigo, a pergunta atravessa a fronteira. Só passa o texto, sem o CEP, e nunca o perfil. No servidor, um FastAPI sem banco de dados, o 190 é conferido de novo[, como segunda defesa]."
+
+**Passo 5. Entrada → Orquestrador → LLM**
+> "O orquestrador é um grafo **LangGraph** que escolhe qual dos 4 agentes responde. Primeiro tenta uma regra por palavras-chave; o LLM só entra na dúvida. [Isso dá menos latência e menos custo.]"
+
+**Passo 6. Orquestrador → Benefícios, Triagem e Rede (setas do Perfil)**
+> "Três desses agentes rodam no celular, sem LLM: o servidor só diz qual é, e o celular responde. Benefícios cruza o perfil com as regras do benefício. A triagem faz as 13 perguntas do Fonar. A rede filtra os 67 serviços do DF pela região. Renda, filhos e endereço nunca saem do aparelho."
+
+**Passo 7. Orquestrador → Jurídico → Banco vetorial**
+> "A dúvida sobre direitos vai para o agente jurídico, que usa **RAG**: primeiro a gente busca a lei, depois o LLM escreve. O `e5-base`, no nosso servidor, transforma a pergunta em números que representam o sentido e acha os **5 trechos de lei mais parecidos**[: só entre os 155 trechos jurídicos, da Maria da Penha e dos Códigos Penal e Civil, num índice em memória, sem Chroma]."
+
+**Passo 8. Banco vetorial ← Vetores ← Trechos ← Coleta ← Planalto e SINJ-DF**
+> "E de onde vêm esses trechos? Não da internet na hora da pergunta. A coleta baixa o texto oficial no Planalto e no SINJ-DF, e uma pessoa da equipe revisa cada mudança. Cada artigo vira um trecho com o link oficial[, 581 de 18 normas no total], e os vetores já vão prontos na imagem[: é a parte batch que o Léo mostra no slide 7]."
+
+**Passo 9. Banco vetorial → Recusa, ou LLM → DeepSeek**
+> "Se nenhum trecho passa de 0,81 de similaridade, o sistema recusa sem chamar o LLM. Senão, o DeepSeek redige só a partir dos trechos."
+
+**Passo 10. LLM → Conferência → Recusa**
+> "Por fim, o código confere cada artigo citado. Se um não está nos trechos, a resposta vira recusa e encaminha para o Ligue 180 e a Defensoria. [O ganho disso sobre o LLM sozinho, o Vítor mostra no slide 10.]"
+
+**Passagem:**
+> "Agora a Rafaella mostra esse caminho funcionando ao vivo."
 
 ---
 

@@ -175,7 +175,7 @@ h1,h2,h3,p,ul{margin:0}:focus-visible{outline:3px solid #f59e0b;outline-offset:2
 <nav id="menu" aria-label="Navegação do mapa">
   <div class="marca">
     <svg aria-hidden="true"><use href="#logo"/></svg>
-    <div><h1>Mapa da Rede Lilás</h1><p>Arquitetura da aplicação · versão final, 11/12/2026</p></div>
+    <div><h1>Mapa da Rede Lilás</h1><p>Arquitetura da aplicação · versão final, 13/12/2026</p></div>
   </div>
   <div><h2>Explorar</h2><div class="acoes-menu">
     <button class="pilula" id="ver-decisoes" type="button" aria-pressed="false">Decisões <span id="n-decisoes"></span></button>
@@ -316,7 +316,7 @@ const CARTOES = [
   {id:"servicos",f:5,c:5,k:"dado",t:"Serviços do DF",far:"Serviços",x:"CRAS, delegacias, saúde, Defensoria e outros.",ch:["67 serviços"],
    faz:"Cada serviço tem fonte oficial e data de verificação.",num:["67 serviços"],cod:["dados/rede_protecao_df.csv"]},
 
-  {id:"oficiais",f:6,c:0,k:"externo",t:"Planalto e SINJ-DF",far:"Sites oficiais",x:"Textos oficiais das leis federais e distritais.",faz:"São consultados só durante a coleta, nunca durante uma pergunta.",cod:["app/rag/planalto.py"]},
+  {id:"oficiais",f:6,c:0,k:"externo",t:"Planalto e SINJ-DF",far:"Planalto e SINJ-DF",x:"Textos oficiais das leis federais e distritais.",faz:"São consultados só durante a coleta, nunca durante uma pergunta.",cod:["app/rag/planalto.py"]},
   {id:"hf",f:6,c:2,k:"externo",t:"Hugging Face",x:"De onde vêm o Whisper e o modelo de vetores.",faz:"Os modelos são baixados ao montar a imagem. O site publicado não baixa modelos.",cod:["Dockerfile"]},
   {id:"deepseek",f:6,c:3,k:"externo",t:"DeepSeek",x:"O LLM que classifica a pergunta e escreve a resposta.",ch:["deepseek-flash"],
    faz:"Recebe o texto da pergunta e os trechos de lei. Não recebe o perfil nem o áudio.",pq:["Por causa da LGPD, só casos fictícios são enviados nesta fase."],num:["Modelo deepseek-flash, sem raciocínio"],cod:[".env.example"]},
@@ -375,10 +375,23 @@ const LIGACOES = [
 ];
 
 const FLUXOS = [
+  // Fluxo do slide 5 da apresentação final: o caminho de uma pergunta; cada passo começa onde o anterior termina.
+  ["Celular × servidor",[
+    [["usuaria","audio","conversa"],"No celular, uma PWA em JavaScript puro, sem login: ela escreve a pergunta ou grava um áudio."],
+    [["audio","transcricao","conversa"],"A voz vai para o nosso servidor, e não para o Google ou a Apple. O Whisper transcreve na memória, e o texto volta para ela conferir."],
+    [["conversa","risco","alerta"],"Antes de qualquer envio, a regra do 190 roda no celular, sem LLM e sem internet. Se há perigo, o botão do 190 aparece na hora."],
+    [["risco","entrada"],"Sem perigo, só o texto atravessa a fronteira, sem o CEP. O servidor confere o 190 de novo, e os logs não guardam o texto."],
+    [["entrada","orquestrador","llm"],"O orquestrador, um grafo LangGraph, escolhe qual dos 4 agentes responde: primeiro por uma regra de palavras-chave; o LLM só entra na dúvida."],
+    [["orquestrador","beneficios","triagem","rede","perfil"],"Três agentes rodam no celular, sem LLM: o servidor só diz qual é. Benefícios e rede usam o perfil, a triagem faz as 13 perguntas do Fonar, e nada disso sai do aparelho."],
+    [["orquestrador","juridico","banco"],"A dúvida sobre direitos vai para o agente jurídico, com RAG: primeiro busca a lei, depois o LLM escreve. O e5-base transforma a pergunta em números e acha os 5 trechos mais parecidos, entre os 155 das leis penais e civis."],
+    [["banco","vetores","trechos","coleta","oficiais"],"Os trechos vêm de antes, nunca da internet na hora da pergunta: a coleta baixa as normas do Planalto e do SINJ-DF, uma pessoa revisa, cada artigo vira um trecho (581, de 18 normas), e os vetores vão prontos na imagem."],
+    [["banco","recusa","llm","deepseek"],"Abaixo de 0,81 de similaridade, o sistema recusa sem chamar o LLM. Senão, o DeepSeek redige só a partir dos trechos."],
+    [["llm","conferencia","recusa"],"O código confere cada artigo citado. Sem base, vira recusa, com o Ligue 180; com base, a resposta volta para a conversa com o link da lei."],
+  ]],
   ["Componentes obrigatórios",[
     [["conversa","telas","audio"],"Interface: um aplicativo web feito para o celular, com conversa, telas e gravação de áudio."],
     [["juridico","explicacao","banco","llm","conferencia"],"Pipeline RAG: busca os trechos de norma, gera a resposta e confere cada citação."],
-    [["banco","vetores","trechos"],"Banco vetorial: um índice próprio, em memória, com 578 trechos de 18 normas."],
+    [["banco","vetores","trechos"],"Banco vetorial: um índice próprio, em memória, com 581 trechos de 18 normas."],
     [["llm","deepseek"],"Integração com LLM: o DeepSeek classifica as perguntas em dúvida e escreve as respostas."],
     [["orquestrador","beneficios","triagem","rede","juridico","explicacao","transcricao"],"Workflow multiagente multimodal: o orquestrador, um grafo do LangGraph, escolhe entre quatro agentes. A pergunta chega por texto ou por áudio."],
     [["logs","entrada"],"Logs de monitoramento: rota, status, duração e agente escolhido, sem o texto da usuária."],
@@ -420,7 +433,7 @@ const FLUXOS = [
   ["Da lei ao índice",[
     [["oficiais","coleta"],"A coleta baixa o texto oficial no Planalto e no SINJ-DF. Esses sites só são consultados aqui, nunca durante uma pergunta."],
     [["coleta"],"Cada versão coletada fica guardada, e um relatório aponta o que mudou. Uma pessoa revisa antes de a mudança entrar na busca."],
-    [["coleta","trechos"],"As 18 normas em vigor são divididas por artigo. Cada um dos 578 trechos guarda o link oficial e a data da coleta."],
+    [["coleta","trechos"],"As 18 normas em vigor são divididas por artigo. Cada um dos 581 trechos guarda o link oficial e a data da coleta."],
     [["trechos","vetores","hf"],"O modelo e5-base, baixado do Hugging Face ao montar a imagem, transforma cada trecho em vetores."],
     [["vetores","banco","juridico"],"O banco vetorial carrega os vetores na memória. É dali que o agente jurídico tira o artigo que cita."],
   ]],
