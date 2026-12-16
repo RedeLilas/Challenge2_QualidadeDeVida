@@ -1,0 +1,29 @@
+# HTML bruto das coletas: guardado byte a byte, sem conversão de fim de linha,
+# para continuar batendo com o hash no nome do arquivo.
+dados/fontes/raw/** -text
+
+# Dados gerados pela coleta e pela ingestão: sempre LF, igual ao que os scripts gravam
+# em qualquer sistema. Sem isso, o checkout no Windows (CRLF) marca os arquivos como
+# modificados depois de cada ingestão, mesmo sem mudança de conteúdo.
+dados/**/*.jsonl text eol=lf
+dados/fontes/relatorios/*.md text eol=lf
+
+# Arquivos da PWA: sempre LF, como estão guardados no repositório. Os testes procuram trechos
+# do código com "\n" (por exemplo, o fim de um tratador de clique em tests/test_pwa.py), e o
+# checkout no Windows com core.autocrlf=true os trocava por CRLF, quebrando esses testes.
+web/**/*.js text eol=lf
+web/**/*.html text eol=lf
+web/**/*.css text eol=lf
+web/**/*.webmanifest text eol=lf
+
+# Arquivos do container: sempre LF. Com CRLF, as linhas do Dockerfile que continuam com "\" quebram.
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+
+# Conjuntos de avaliação: sempre LF. O hash do congelamento de oficial.yaml depende dos bytes do arquivo,
+# e o checkout no Windows com CRLF mudava esse hash sem mudar o conteúdo (scripts/rodada.py aceita os dois).
+avaliacao/conjuntos/**/*.yaml text eol=lf
+
+# Imagem do Grafana: sempre LF. Com CRLF, o Linux não executa o iniciar.sh ("exec /iniciar.sh: no such
+# file or directory") e o container sai na hora, como aconteceu na primeira publicação (#247).
+monitoramento/grafana/** text eol=lf

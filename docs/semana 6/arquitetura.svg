@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" font-family="-apple-system, 'Segoe UI', Roboto, Arial, sans-serif" role="img" aria-label="Arquitetura da Rede Lilás: o aplicativo no celular, o servidor e o LLM">
+  <defs><marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#574873"/></marker></defs>
+  <rect width="960" height="600" fill="#fff"/>
+  <g fill="#f6f2fc" stroke="#d7c9ec"><rect x="16" y="16" width="300" height="568" rx="14"/><rect x="396" y="16" width="304" height="568" rx="14"/><rect x="780" y="16" width="164" height="568" rx="14"/></g>
+  <g font-size="15" font-weight="700" fill="#6d46b3"><text x="34" y="44">Celular (PWA)</text><text x="414" y="44">Servidor (FastAPI, no Azure)</text><text x="798" y="44">Serviço externo</text></g>
+  <g fill="#fff" stroke="#6d46b3" stroke-width="1.4">
+    <rect x="34" y="64" width="264" height="76" rx="10"/><rect x="34" y="200" width="264" height="76" rx="10" stroke="#c0123c"/><rect x="34" y="396" width="264" height="116" rx="10"/>
+    <rect x="414" y="64" width="268" height="76" rx="10"/><rect x="414" y="200" width="268" height="76" rx="10"/><rect x="414" y="318" width="268" height="76" rx="10"/><rect x="414" y="436" width="268" height="76" rx="10"/>
+    <rect x="798" y="200" width="128" height="194" rx="10"/>
+  </g>
+  <g font-size="15" font-weight="700" fill="#2c223e">
+    <text x="48" y="92">Interface</text><text x="48" y="228">Regra de risco</text><text x="48" y="424">Agentes no aparelho</text>
+    <text x="428" y="92">Transcrição</text><text x="428" y="228">Orquestrador</text><text x="428" y="346">Agentes com RAG</text><text x="428" y="464">Banco vetorial</text><text x="812" y="228">LLM</text>
+  </g>
+  <g font-size="13" fill="#4b3f63">
+    <text x="48" y="114">Conversa por texto ou áudio,</text><text x="48" y="131">formulário e telas</text>
+    <text x="48" y="250">Com perigo imediato, mostra o</text><text x="48" y="267">190 e não envia o texto</text>
+    <text x="48" y="446">Benefícios (“tenho direito?”),</text><text x="48" y="463">triagem de risco e rede do DF</text><text x="48" y="486">Usam o perfil, que não sai</text><text x="48" y="503">do aparelho</text>
+    <text x="428" y="114">Whisper no próprio servidor,</text><text x="428" y="131">sem guardar o áudio</text>
+    <text x="428" y="250">Escolhe o agente por regra ou,</text><text x="428" y="267">na dúvida, pelo LLM</text>
+    <text x="428" y="368">Jurídico e explicação de benefícios;</text><text x="428" y="385">conferem cada citação</text>
+    <text x="428" y="486">578 trechos de 18 normas, em</text><text x="428" y="503">vetores na memória</text>
+    <text x="812" y="250">DeepSeek</text><text x="812" y="277">Classifica a</text><text x="812" y="294">pergunta e</text><text x="812" y="311">escreve a</text><text x="812" y="328">resposta</text>
+    <text x="414" y="546">Logs: rota, status, duração e agente</text><text x="414" y="564">escolhido. Nunca o texto da usuária.</text>
+  </g>
+  <g fill="none" stroke="#574873" stroke-width="1.6" marker-end="url(#s)">
+    <path d="M298 88H412"/><path d="M414 118H300"/><path d="M166 140V198"/><path d="M298 222H412"/><path d="M414 256H356V454H300"/>
+    <path d="M548 276V316"/><path d="M548 394V434" marker-start="url(#s)"/><path d="M682 238H796" marker-start="url(#s)"/><path d="M682 356H796" marker-start="url(#s)"/>
+  </g>
+  <g font-size="12.5" fill="#574873"><text x="356" y="80" text-anchor="middle">áudio</text><text x="356" y="134" text-anchor="middle">texto</text><text x="176" y="174">texto</text><text x="356" y="214" text-anchor="middle">sem risco</text><text x="558" y="301">pergunta</text><text x="558" y="419">busca</text></g>
+</svg>

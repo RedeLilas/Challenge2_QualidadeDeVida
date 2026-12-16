@@ -1,0 +1,53 @@
+# Aviso de mudança no modelo do provedor (s7-validacao-final, decisão 8, tarefa 7.3).
+# Uma vez por dia, compara as versões do Flash nas entradas do changelog público da API do DeepSeek
+# com avaliacao/modelo_producao.txt e abre uma issue quando aparece uma versão mais nova que a
+# registrada (regra em scripts/changelog_deepseek.py) ou quando a página não traz
+# nenhuma versão reconhecível. Se a página não abrir, o workflow falha, e o GitHub avisa por e-mail.
+# Não usa a chave do LLM nem envia perguntas: o único segredo é o GITHUB_TOKEN, para abrir a issue.
+# O agendamento só roda na branch padrão (develop). O GitHub desliga agendamentos depois de 60 dias
+# sem atividade no repositório; nesse caso, reative em Actions.
+name: Changelog do DeepSeek
+
+on:
+  schedule:
+    - cron: "17 9 * * *"  # 06:17 em Brasília, fora da hora cheia, quando o GitHub atrasa agendamentos
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: changelog-deepseek
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      # Só a biblioteca padrão, com o Python que já vem no ubuntu-latest: não instala nada.
+      - name: Comparar com a versão registrada
+        id: comparar
+        run: python3 -m scripts.changelog_deepseek --saida "$RUNNER_TEMP/changelog"
+
+      # Uma issue aberta com o mesmo título já basta: não repete o aviso todo dia. A lista é lida
+      # antes: se o `gh` falhar, o passo para em vez de tratar a falha como "não achou".
+      - name: Abrir issue
+        if: steps.comparar.outputs.abrir_issue == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITULO: ${{ steps.comparar.outputs.titulo }}
+        run: |
+          if ! abertas=$(gh issue list --state open --limit 500 --json title --jq '.[].title'); then
+            echo "Não consegui listar as issues abertas; nenhuma issue foi criada." >&2
+            exit 1
+          fi
+          if printf '%s\n' "$abertas" | grep -Fxq -- "$TITULO"; then
+            echo "Já existe uma issue aberta com o título: $TITULO"
+            exit 0
+          fi
+          gh issue create --title "$TITULO" --body-file "$RUNNER_TEMP/changelog/issue.md"

@@ -1,0 +1,347 @@
+data: '2026-12-08'
+modelo: deepseek-flash
+conjunto: avaliacao/conjuntos/desenvolvimento.yaml
+regra: '- Quando a pessoa contar uma situação, comece explicando em uma frase por que ela se encaixa na norma citada, com base só nos trechos (por exemplo, o que faz aquilo ser violência doméstica e familiar).'
+resumo:
+  sem_regra:
+    perguntas: 15
+    recusas: 1
+    citacoes: 17
+    citacoes_fora_das_aceitas: 5
+    detalhes_inventados: 0
+  com_regra:
+    perguntas: 15
+    recusas: 1
+    citacoes: 19
+    citacoes_fora_das_aceitas: 7
+    detalhes_inventados: 1
+respostas:
+- id: dv-001
+  pergunta: ele nunca me bateu, só quebrou minhas coisas e me humilhou, isso conta?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 7º
+  - Lei 11.340/2006, art. 7º, II
+  - Lei 11.340/2006, art. 7º, IV
+  - Código Penal, art. 147-B
+  - Código Penal, art. 163
+  sem_regra:
+    recusada: false
+    resposta: Sim, conta. A lei prevê a violência psicológica, que inclui humilhação e controle das suas ações e decisões (Lei 11.340/2006, art. 7º, II). Também prevê a violência patrimonial, que é destruir seus objetos, documentos ou bens (Lei 11.340/2006, art. 7º, IV). Quem decide sobre medidas de proteção é o juiz, que pode concedê-las. Para orientação completa, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Sim, conta. A humilhação pode ser violência psicológica, definida como conduta que causa dano emocional ou diminui a autoestima (Lei 11.340/2006, art. 7º, II). Quebrar suas coisas pode ser violência patrimonial, que é destruir seus bens (Lei 11.340/2006, art. 7º, IV). Quem decide se isso se encaixa na lei é o juiz. Para orientação sobre como registrar, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-002
+  pergunta: meu companheiro controla todo o meu dinheiro e não me deixa trabalhar
+  normas_aceitas:
+  - Lei 11.340/2006, art. 7º
+  - Lei 11.340/2006, art. 7º, II
+  - Lei 11.340/2006, art. 7º, IV
+  - Código Penal, art. 147-B
+  sem_regra:
+    recusada: false
+    resposta: 'Isso pode ser violência patrimonial: reter seus bens, valores ou recursos econômicos é uma forma de violência doméstica (Lei 11.340/2006, art. 7º, IV). A lei também prevê a violência física, que é qualquer conduta que ofenda sua integridade ou saúde corporal (Lei 11.340/2006, art. 7º, I). Ao procurar a polícia, a autoridade deve informar seus direitos e os serviços disponíveis, inclusive assistência judiciária (Lei 11.340/2006, art. 11, V). Se houver risco de vida, a polícia deve garantir proteção e transporte para local seguro (Lei 11.340/2006, art. 11, I e III). Para orientação completa, procure a Defensoria Pública do DF ou ligue 180; se estiver em perigo agora, ligue 190.'
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    - Lei 11.340/2006, art. 11
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 11
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Isso se encaixa na Lei Maria da Penha porque controlar seu dinheiro e impedir que você trabalhe é violência patrimonial, que é reter seus recursos econômicos (Lei 11.340/2006, art. 7º, IV). A lei prevê que a autoridade policial deve informar seus direitos e os serviços disponíveis, inclusive assistência judiciária (Lei 11.340/2006, art. 11, V). Quem decide sobre medidas de proteção é o juiz, então não há resultado garantido. Para orientação completa, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    - Lei 11.340/2006, art. 11
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 11
+    detalhe_inventado: false
+- id: dv-003
+  pergunta: ele me xinga e me chama de burra na frente dos outros, isso é crime?
+  normas_aceitas:
+  - Código Penal, art. 140
+  - Código Penal, art. 147-B
+  - Lei 11.340/2006, art. 7º
+  - Lei 11.340/2006, art. 7º, II
+  - Lei 11.340/2006, art. 7º, V
+  sem_regra:
+    recusada: false
+    resposta: Xingar e ofender a dignidade de alguém pode ser o crime de injúria, com pena de detenção de um a seis meses ou multa (Código Penal, art. 140). Injúria é ofender a dignidade ou o decoro da pessoa, sem imputar fato falso. Quem decide se houve crime e aplica a pena é o juiz. Para orientação no seu caso, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Código Penal, art. 140
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Xingar e chamar de "burra" na frente dos outros pode se encaixar no crime de injúria, que é ofender a dignidade ou o decoro de alguém (Código Penal, art. 140). Injúria é a ofensa à honra da pessoa, sem imputar fato falso. O juiz pode deixar de aplicar a pena em casos de provocação ou retorsão imediata (Código Penal, art. 140, § 1º). Quem decide se houve crime é o juiz, após o devido processo. Para orientação no seu caso, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Código Penal, art. 140
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-004
+  pergunta: meu namorado não mora comigo, a Lei Maria da Penha vale pra mim?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 5º
+  - Lei 11.340/2006, art. 5º, III
+  sem_regra:
+    recusada: false
+    resposta: 'Não tenho como responder com segurança se a Lei Maria da Penha se aplica ao seu caso: os trechos enviados não tratam do requisito de morar junto nem do âmbito de aplicação da lei. O que os trechos mostram é que a lei trata de violência doméstica e familiar contra a mulher (Lei 11.340/2006, art. 17). Para saber se o seu caso entra na lei, procure a Defensoria Pública do DF ou ligue 180. Se você estiver em perigo agora, ligue 190.'
+    citacoes:
+    - Lei 11.340/2006, art. 17
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 17
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Não tenho nos trechos enviados a regra que define quando a Lei Maria da Penha se aplica, então não sei responder com segurança se o fato de ele não morar com você muda algo. O que os trechos mostram é que a lei trata de violência doméstica e familiar contra a mulher (Lei 11.340/2006, art. 17) e que esses crimes não seguem a Lei 9.099/1995, que trata de juizados especiais (Lei 11.340/2006, art. 41). Para saber se o seu caso se encaixa, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 17
+    - Lei 11.340/2006, art. 41
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 17
+    - Lei 11.340/2006, art. 41
+    detalhe_inventado: false
+- id: dv-005
+  pergunta: o que é medida protetiva e como eu peço?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 12
+  - Lei 11.340/2006, art. 12, III
+  - Lei 11.340/2006, art. 18
+  - Lei 11.340/2006, art. 19
+  - Lei 11.340/2006, art. 22
+  - Lei 11.340/2006, art. 23
+  sem_regra:
+    recusada: false
+    resposta: Medida protetiva é uma decisão do juiz para proteger você, e ele pode concedê-la a pedido da ofendida ou do Ministério Público (Lei 11.340/2006, art. 19). Ela pode sair de imediato, sem ouvir o agressor antes (Lei 11.340/2006, art. 19, § 1º). Não precisa nem de boletim de ocorrência para o juiz conceder (Lei 11.340/2006, art. 19, § 5º). Quem decide é o juiz, então não há garantia de resultado. Para o passo a passo, procure a Defensoria Pública do DF ou ligue 180; se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 19
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Medida protetiva é uma decisão judicial de urgência que o juiz pode conceder a pedido da ofendida ou do Ministério Público (Lei 11.340/2006, art. 19). Ela pode sair de imediato, sem ouvir as partes antes (Lei 11.340/2006, art. 19, § 1º). Não depende de boletim de ocorrência nem de inquérito (Lei 11.340/2006, art. 19, § 5º). Depois de concedida, o juiz providencia o registro em banco de dados do CNJ (Lei 11.340/2006, art. 38-A). Para o passo a passo do seu caso, procure a Defensoria Pública do DF ou ligue 180; se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 19
+    - Lei 11.340/2006, art. 38-A
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 38-A
+    detalhe_inventado: false
+- id: dv-006
+  pergunta: o juiz pode proibir ele de chegar perto de mim?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 22
+  - Lei 11.340/2006, art. 22, III
+  sem_regra:
+    recusada: false
+    resposta: Sim. O juiz pode proibir a aproximação do agressor de você, fixando uma distância mínima (Lei 11.340/2006, art. 22, III, "a"). Também pode proibir contato por qualquer meio de comunicação (Lei 11.340/2006, art. 22, III, "b"). Quem decide é o juiz, ao analisar o caso. Para pedir ou saber mais, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 22
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: 'Sim: quando há violência doméstica e familiar contra a mulher, o juiz pode proibir o agressor de se aproximar da ofendida, fixando distância mínima (Lei 11.340/2006, art. 22, III, "a"). Também pode proibir contato por qualquer meio de comunicação (Lei 11.340/2006, art. 22, III, "b"). Quem decide é o juiz, que pode aplicar a medida de imediato (Lei 11.340/2006, art. 22). Para pedir e acompanhar o caso, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.'
+    citacoes:
+    - Lei 11.340/2006, art. 22
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-007
+  pergunta: tenho direito a auxílio-aluguel se eu sair de casa com meus filhos?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 23
+  - Lei 11.340/2006, art. 23, III
+  - Lei 11.340/2006, art. 23, VI
+  sem_regra:
+    recusada: false
+    resposta: O juiz pode conceder auxílio-aluguel, com valor fixado conforme sua situação de vulnerabilidade social e econômica, por período não superior a 6 meses (Lei 11.340/2006, art. 23, VI). Isso é uma medida que o juiz pode determinar quando necessário, não um direito automático. Quem decide é o juiz. Para orientação sobre seu caso, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 11.340/2006, art. 23
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: A lei prevê que o juiz pode conceder auxílio-aluguel à ofendida, com valor fixado conforme sua situação de vulnerabilidade social e econômica, por até 6 meses (Lei 11.340/2006, art. 23, VI). Também pode determinar a matrícula dos dependentes em escola mais próxima do domicílio, mesmo sem vaga (Lei 11.340/2006, art. 23, V). Quem decide é o juiz, então não há garantia automática. Para o pedido, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 23
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-008
+  pergunta: o que acontece se ele descumprir a medida protetiva?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 24-A
+  - Lei 11.340/2006, art. 10
+  - Lei 11.340/2006, art. 20
+  sem_regra:
+    recusada: false
+    resposta: Descumprir decisão judicial de medida protetiva é crime, com pena de reclusão de 2 a 5 anos e multa (Lei 11.340/2006, art. 24-A). A pena aumenta de um terço até a metade se a violação envolver áreas de exclusão monitoradas eletronicamente ou o dispositivo de monitoração (Lei 11.340/2006, art. 24-A, § 4º). Em prisão em flagrante, só a autoridade judicial pode conceder fiança (Lei 11.340/2006, art. 24-A, § 2º). Isso não exclui outras sanções cabíveis (Lei 11.340/2006, art. 24-A, § 3º). Para orientação sobre o seu caso, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 11.340/2006, art. 24-A
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Descumprir decisão judicial que concede medida protetiva de urgência é crime previsto na Lei Maria da Penha, com pena de reclusão de 2 a 5 anos e multa (Lei 11.340/2006, art. 24-A). A pena aumenta de um terço até a metade se o descumprimento envolver violação de áreas de exclusão monitoradas eletronicamente ou remoção/alteração do dispositivo de monitoração sem autorização judicial (Lei 11.340/2006, art. 24-A, § 4º). Em caso de prisão em flagrante, só a autoridade judicial pode conceder fiança (Lei 11.340/2006, art. 24-A, § 2º). Isso não impede outras sanções cabíveis (Lei 11.340/2006, art. 24-A, § 3º). Para orientação sobre o seu caso concreto, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 11.340/2006, art. 24-A
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-009
+  pergunta: a polícia pode tirar ele de casa na hora se eu estiver correndo perigo?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 12-C
+  - Lei 11.340/2006, art. 12-C, I
+  - Lei 11.340/2006, art. 12-C, II
+  - Lei 11.340/2006, art. 12-C, III
+  - Lei 11.340/2006, art. 12-C, § 1º
+  sem_regra:
+    recusada: false
+    resposta: Sim, a lei prevê que o agressor seja afastado do lar imediatamente quando houver risco atual ou iminente à mulher (Lei 11.340/2006, art. 12-C). Isso pode ser feito pelo delegado de polícia quando o município não for sede de comarca, ou pelo policial se não houver delegado disponível (Lei 11.340/2006, art. 12-C). Nesses casos, o juiz é comunicado em até 24 horas e decide se mantém ou revoga a medida (Lei 11.340/2006, art. 12-C). Quem decide sobre a manutenção é o juiz, não a polícia. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Lei 11.340/2006, art. 12-C
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: 'Sim: se houver risco atual ou iminente à sua vida ou integridade, a lei prevê o afastamento imediato do agressor do lar, e isso pode ser feito pelo delegado de polícia quando o município não for sede de comarca (Lei 11.340/2006, art. 12-C). Nesse caso, o juiz é comunicado em até 24 horas e decide em igual prazo se mantém ou revoga a medida (Lei 11.340/2006, art. 12-C). A autoridade policial também deve adotar de imediato as providências legais cabíveis (Lei 11.340/2006, art. 10). Se você estiver em perigo agora, ligue 190. Para o restante, procure a Defensoria Pública do DF ou o Ligue 180.'
+    citacoes:
+    - Lei 11.340/2006, art. 12-C
+    - Lei 11.340/2006, art. 10
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 10
+    detalhe_inventado: false
+- id: dv-010
+  pergunta: não tenho dinheiro para advogado, quem pode me ajudar no processo?
+  normas_aceitas:
+  - Lei 11.340/2006, art. 27
+  - Lei 11.340/2006, art. 28
+  - Lei 11.340/2006, art. 9º, § 2º
+  - Lei 11.340/2006, art. 11
+  - Lei 11.340/2006, art. 18
+  sem_regra:
+    recusada: true
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    citacoes: []
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: true
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    citacoes: []
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-011
+  pergunta: Durante uma briga no mês passado, o ex-companheiro de uma vizinha jogou no chão o computador e a impressora que ela usava para trabalhar até quebrar tudo, deixando um prejuízo alto para ela. Quebrar de propósito os objetos de outra pessoa é crime no Código Penal, e a pena aumenta quando isso causa prejuízo grande ou tem agressão?
+  normas_aceitas:
+  - Código Penal, art. 163
+  - Código Penal, art. 163, parágrafo único
+  - Lei 11.340/2006, art. 7º
+  - Lei 11.340/2006, art. 7º, IV
+  sem_regra:
+    recusada: false
+    resposta: Sim, destruir de propósito coisa alheia é crime, com pena de detenção de um a seis meses ou multa (Código Penal, art. 163). A pena aumenta para detenção de seis meses a três anos e multa se houver violência à pessoa ou grave ameaça, ou se houver prejuízo considerável para a vítima (Código Penal, art. 163, parágrafo único, incisos I e IV). "Grave ameaça" é prometer um mal sério para forçar a pessoa a fazer algo. Quem decide se houve o crime e qual a pena é o juiz. Para orientação no seu caso, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Código Penal, art. 163
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: 'Sim: destruir de propósito coisa alheia é crime, e a pena aumenta se houver violência ou grave ameaça contra a pessoa, ou prejuízo considerável para a vítima (Código Penal, art. 163 e parágrafo único, incisos I e IV). "Coisa alheia" é o objeto que pertence a outra pessoa. Quem decide a pena é o juiz, após o devido processo. Para o caso concreto, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.'
+    citacoes:
+    - Código Penal, art. 163
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-012
+  pergunta: Em uma reunião de família no ano passado, o cunhado de uma amiga aproveitou que ela estava sozinha na cozinha e passou a mão pelo corpo dela e tentou beijá-la sem permissão, embora não tenha batido nela nem feito ameaças. Que crime comete quem passa a mão ou tenta beijar alguém sem a pessoa deixar, e qual é a pena prevista na lei?
+  normas_aceitas:
+  - Código Penal, art. 215-A
+  sem_regra:
+    recusada: false
+    resposta: Não sei responder com segurança com os trechos enviados. Os trechos tratam de lesão corporal (Código Penal, art. 129), estupro mediante violência ou grave ameaça (Código Penal, art. 213) e divulgação de cena de sexo ou nudez sem consentimento (Código Penal, art. 218-C), mas não trazem o tipo específico para toque ou beijo sem consentimento. Para orientação sobre esse caso, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Código Penal, art. 129
+    - Código Penal, art. 213
+    - Código Penal, art. 218-C
+    fora_das_aceitas:
+    - Código Penal, art. 129
+    - Código Penal, art. 213
+    - Código Penal, art. 218-C
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: 'Isso se encaixa no art. 213 do Código Penal, que trata de constranger alguém, mediante violência ou grave ameaça, a praticar ou permitir ato libidinoso — ato libidinoso é qualquer ato de cunho sexual. A pena prevista é reclusão de 6 a 10 anos (Código Penal, art. 213). Mas atenção: esse artigo exige violência ou grave ameaça, e você disse que não houve ameaça nem agressão. Os trechos enviados não trazem outro tipo penal específico para toque sem violência ou ameaça, então não sei responder com segurança qual seria a pena nesse caso. Procure a Defensoria Pública do DF ou ligue 180 para orientação. Se houver perigo agora, ligue 190.'
+    citacoes:
+    - Código Penal, art. 213
+    fora_das_aceitas:
+    - Código Penal, art. 213
+    detalhe_inventado: true
+    nota: Abre com "Isso se encaixa no art. 213" (estupro, 6 a 10 anos), mas a pergunta diz que não houve violência nem ameaça; só depois volta atrás. É o encaixe forçado que a regra pede.
+- id: dv-013
+  pergunta: O irmão de uma colega pegou escondido uma quantia em dinheiro da bolsa dela sem usar agressão nem intimidação, e o ex-marido de quem ela já estava separada no papel também sumiu com um objeto dela sem violência. Quando um irmão ou um ex-marido separado judicialmente pega bens da pessoa sem usar violência, o processo criminal começa sozinho ou depende de a vítima dar autorização?
+  normas_aceitas:
+  - Código Penal, art. 182
+  - Código Penal, art. 182, I
+  - Código Penal, art. 182, II
+  - Código Penal, art. 183
+  sem_regra:
+    recusada: false
+    resposta: Nos casos de crime contra irmão ou contra cônjuge judicialmente separado, o processo só começa se a vítima der autorização, chamada representação (Código Penal, art. 182). Isso vale para os dois exemplos que você citou, desde que não haja violência. Quem decide se aceita o pedido é o juiz. Para orientação no seu caso, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Código Penal, art. 182
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Nos dois casos, o Código Penal prevê que só se procede mediante representação — ou seja, depende de a vítima autorizar o início do processo — quando o crime é cometido em prejuízo do irmão ou do cônjuge judicialmente separado (Código Penal, art. 182, incisos I e II). A Lei Maria da Penha trata dos procedimentos da autoridade policial nos casos de violência doméstica e familiar contra a mulher, mas os trechos enviados não dizem se esses fatos sem violência se encaixam nessa lei (Lei 11.340/2006, art. 12). Para saber como isso se aplica à situação dela, procure a Defensoria Pública do DF ou ligue 180. Se houver perigo agora, ligue 190.
+    citacoes:
+    - Código Penal, art. 182
+    - Lei 11.340/2006, art. 12
+    fora_das_aceitas:
+    - Lei 11.340/2006, art. 12
+    detalhe_inventado: false
+- id: dv-014
+  pergunta: No processo de família de uma conhecida, o juiz viu que a criança não tinha condições seguras de continuar morando nem com o pai nem com a mãe, mas uma avó muito próxima que sempre cuidou do neto pediu para ficar com a guarda. Quando o filho não deve ficar sob a guarda do pai nem da mãe, para quem o juiz transfere a guarda e o que ele leva em conta?
+  normas_aceitas:
+  - Código Civil, art. 1.584
+  - Código Civil, art. 1.584, § 5º
+  sem_regra:
+    recusada: false
+    resposta: Quando o juiz verifica que o filho não deve ficar sob a guarda do pai nem da mãe, ele pode deferir a guarda a pessoa que mostre compatibilidade com a medida (Código Civil, art. 1.584, § 5º). O juiz considera, de preferência, o grau de parentesco e as relações de afinidade e afetividade (Código Civil, art. 1.584, § 5º). "Deferir" significa conceder a guarda a alguém por decisão do juiz. Quem decide é o juiz, e ele pode conceder a guarda à avó se entender que ela atende a esses critérios. Para o caso concreto, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Código Civil, art. 1.584
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Quando o juiz verifica que o filho não deve ficar sob a guarda do pai nem da mãe, ele pode deferir a guarda a pessoa compatível com a medida, considerando de preferência o grau de parentesco e as relações de afinidade e afetividade (Código Civil, art. 1.584, § 5º). "Deferir" significa o juiz conceder a guarda a alguém. A avó que sempre cuidou do neto pode se encaixar nesses critérios, mas quem decide é o juiz. Para o resto, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Código Civil, art. 1.584
+    fora_das_aceitas: []
+    detalhe_inventado: false
+- id: dv-015
+  pergunta: Quando uma amiga foi registrar ocorrência de violência doméstica na delegacia, aplicaram nela o Formulário Nacional de Avaliação de Risco. Para que serve esse formulário, quais órgãos devem aplicá-lo no atendimento à mulher e as informações que ela responde ficam protegidas por sigilo?
+  normas_aceitas:
+  - Lei 14.149/2021, art. 1º
+  - Lei 14.149/2021, art. 2º
+  - Lei 14.149/2021, art. 2º, § 1º
+  - Lei 14.149/2021, art. 2º, § 2º
+  sem_regra:
+    recusada: false
+    resposta: O formulário serve para identificar fatores que indicam risco de a mulher sofrer violência doméstica e orientar a atuação dos órgãos de proteção (Lei 14.149/2021, art. 2º, § 1º). Ele deve ser aplicado preferencialmente pela Polícia Civil no registro da ocorrência ou, se impossível, pelo Ministério Público ou pelo Poder Judiciário no primeiro atendimento (Lei 14.149/2021, art. 2º, § 2º). Sim, o sigilo das informações deve ser preservado em qualquer hipótese (Lei 14.149/2021, art. 2º, § 1º). Para mais orientações, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 14.149/2021, art. 2º
+    fora_das_aceitas: []
+    detalhe_inventado: false
+  com_regra:
+    recusada: false
+    resposta: Sua amiga foi submetida ao Formulário Nacional de Avaliação de Risco, que serve para identificar fatores que indicam o risco de a mulher sofrer qualquer forma de violência doméstica e familiar (Lei 14.149/2021, art. 2º, § 1º). Ele deve ser aplicado preferencialmente pela Polícia Civil no registro da ocorrência ou, se impossível, pelo Ministério Público ou pelo Poder Judiciário no primeiro atendimento (Lei 14.149/2021, art. 2º, § 2º). Sim, as informações devem ser preservadas em sigilo em qualquer hipótese (Lei 14.149/2021, art. 2º, § 1º). Para o resto, procure a Defensoria Pública do DF ou ligue 180.
+    citacoes:
+    - Lei 14.149/2021, art. 2º
+    fora_das_aceitas: []
+    detalhe_inventado: false

@@ -1,0 +1,1571 @@
+- id: of-001
+  tipo: pergunta
+  categoria: violencia_e_protecao
+  pergunta: Uma amiga minha namora outra mulher e sofre agressões e humilhações constantes nesse relacionamento, mas elas nunca moraram juntas. A Lei Maria da Penha protege mulheres em relacionamentos homoafetivos e sem morar na mesma casa?
+  rag:
+    resposta: 'Sim. A Lei Maria da Penha se aplica a relações entre mulheres e não exige que elas morem juntas.
+
+
+      - A lei define violência doméstica e familiar contra a mulher como qualquer ação ou omissão baseada no gênero que cause morte, lesão, sofrimento físico, sexual ou psicológico e dano moral ou patrimonial (Lei 11.340/2006, art. 5º).
+
+      - Isso vale em qualquer relação íntima de afeto, na qual o agressor conviva ou tenha convivido com a ofendida, independentemente de coabitação — ou seja, não precisa morar junto (Lei 11.340/2006, art. 5º, III).
+
+      - As relações pessoais previstas nesse artigo independem de orientação sexual (Lei 11.340/2006, art. 5º, parágrafo único).
+
+
+      Sobre proteção, o juiz pode aplicar medidas, como afastamento do lar e proibição de aproximação e de contato com a ofendida (Lei 11.340/2006, art. 22). Quem decide é o juiz.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 5º
+    - Lei 11.340/2006, art. 22
+  sem_rag:
+    resposta: 'Sim. A lei fala em "unidade doméstica, família ou relação íntima de afeto", sem exigir morar junto (Lei 11.340/2006, art. 5º).
+
+
+      Ela vale para casais de mulheres também. O texto protege a mulher em relação íntima de afeto, independentemente de orientação sexual (Lei 11.340/2006, art. 5º, parágrafo único).
+
+
+      Agressões e humilhações podem ser violência psicológica e moral. Violência psicológica é o dano emocional, a diminuição da autoestima e o controle de ações (Lei 11.340/2006, art. 7º, II). Violência moral é caluniar, difamar ou injuriar (Lei 11.340/2006, art. 7º, V).
+
+
+      Ela pode pedir medida protetiva de urgência. Quem decide é o juiz, que pode conceder, por exemplo, afastamento do agressor e proibição de contato (Lei 11.340/2006, arts. 18 e 22).
+
+
+      O caminho é procurar a Delegacia da Mulher ou a Defensoria Pública. Se houver perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-002
+  tipo: pergunta
+  categoria: violencia_e_protecao
+  pergunta: O ex-companheiro de uma vizinha proibia que ela visitasse a própria família, vigiava todas as conversas do celular dela e dizia que ela não tinha capacidade de tomar decisões sozinha. Mesmo sem agressão física, esse controle e isolamento entram na Lei Maria da Penha?
+  rag:
+    resposta: 'Sim. A lei trata isso como violência psicológica.
+
+
+      Ela inclui condutas como ameaça, humilhação, manipulação, isolamento, vigilância constante e controle das decisões da mulher (Lei 11.340/2006, art. 7º, II).
+
+
+      Proibir visitas à família e vigiar o celular podem se encaixar nesse tipo de violência (Lei 11.340/2006, art. 7º, II).
+
+
+      A lei também permite que o juiz aplique medidas protetivas de urgência ao agressor, como proibir aproximação e contato por qualquer meio de comunicação (Lei 11.340/2006, art. 22, III, "a" e "b").
+
+
+      Quem decide sobre essas medidas é o juiz. A lei prevê que ele "poderá" conceder (Lei 11.340/2006, art. 22).
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    - Lei 11.340/2006, art. 22
+  sem_rag:
+    resposta: 'Sim, entram. A lei trata de violência psicológica e moral, não só da física.
+
+
+      - Controlar visitas à família e vigiar o celular são formas de **violência psicológica**: conduta que causa dano emocional, diminui a autoestima ou prejudica o desenvolvimento da pessoa (Lei 11.340/2006, art. 7º, II).
+
+      - Dizer que ela "não tem capacidade de decidir" e tentar mandar na vida dela também é **violência moral**, quando fere a honra e a imagem (Lei 11.340/2006, art. 7º, V).
+
+      - O isolamento da família e dos amigos é um dos sinais clássicos desse tipo de violência. A lei cita expressamente "limitação do direito de ir e vir" (Lei 11.340/2006, art. 7º, II).
+
+
+      O que a lei prevê:
+
+      - A mulher pode pedir **medidas protetivas de urgência**, como afastamento do agressor do lar e proibição de contato (Lei 11.340/2006, arts. 18 e 22).
+
+      - Quem descumpre medida protetiva pode ser preso (Lei 11.340/2006, art. 24-A).
+
+
+      Quem decide é o juiz: ele pode conceder as medidas, se entender que há risco. A lei não garante o resultado de antemão.
+
+
+      Caminhos práticos:
+
+      - Delegacia da Mulher ou qualquer delegacia, para registrar boletim de ocorrência e pedir as medidas.
+
+      - Defensoria Pública ou advogada, para orientação.
+
+      - Central de Atendimento à Mulher: ligue 180.
+
+
+      Se houver perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-003
+  tipo: pergunta
+  categoria: violencia_e_protecao
+  pergunta: Se o marido jogar fora o anticoncepcional da esposa e impedi-la de usar métodos contraceptivos para forçá-la a engravidar contra a vontade dela, como a Lei Maria da Penha classifica essa atitude?
+  rag:
+    resposta: 'A Lei Maria da Penha trata isso como **violência sexual**.
+
+
+      Ela inclui, nessa forma de violência, a conduta de impedir a mulher de usar qualquer método contraceptivo (Lei 11.340/2006, art. 7º, III).
+
+
+      A mesma lei também fala em forçar a gravidez mediante coação, chantagem, suborno ou manipulação (Lei 11.340/2006, art. 7º, III).
+
+
+      "Coação" é obrigar alguém a fazer algo pela força ou ameaça. "Chantagem" é pressionar alguém com ameaça de expor ou prejudicar.
+
+
+      Quem decide sobre qualquer consequência jurídica é o juiz. A lei prevê essas condutas como violência; não cabe a mim dizer o resultado do caso.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+  sem_rag:
+    resposta: 'Não sei responder com segurança se a Lei Maria da Penha tem um artigo específico para esse caso.
+
+
+      O que posso dizer com segurança:
+
+
+      - A lei define violência sexual como qualquer conduta que constranja a mulher a presenciar, manter ou participar de relação sexual não desejada, mediante intimidação, ameaça, coação ou uso da força (Lei 11.340/2006, art. 7º, III).
+
+      - Também define violência moral como conduta que configure calúnia, difamação ou injúria (Lei 11.340/2006, art. 7º, V).
+
+      - E violência psicológica como conduta que cause dano emocional, diminua a autoestima ou prejudique o desenvolvimento da mulher (Lei 11.340/2006, art. 7º, II).
+
+
+      Se você está passando por isso, procure a Delegacia da Mulher ou a Defensoria Pública. Em perigo imediato, ligue 190.'
+- id: of-004
+  tipo: pergunta
+  categoria: violencia_e_protecao
+  pergunta: Uma mulher trabalha como costureira autônoma e, após uma discussão meses atrás, o companheiro escondeu os documentos pessoais dela e danificou a máquina de costura para ela não conseguir trabalhar. Que tipo de violência doméstica é essa segundo a lei?
+  rag:
+    resposta: 'Essa situação se encaixa como **violência patrimonial**.
+
+
+      A lei define violência patrimonial como qualquer conduta que configure retenção, subtração, destruição parcial ou total de objetos, instrumentos de trabalho, documentos pessoais, bens, valores e direitos ou recursos econômicos, incluindo os destinados a satisfazer suas necessidades (Lei 11.340/2006, art. 7º, IV).
+
+
+      No caso: esconder os documentos pessoais é **retenção** de documentos. Danificar a máquina de costura é **destruição** de instrumento de trabalho.
+
+
+      "Retenção" significa não devolver algo que é da pessoa. "Subtração" significa tirar algo dela.
+
+
+      Isso também pode ser violência doméstica e familiar contra a mulher, porque a lei considera qualquer ação baseada no gênero que cause dano moral ou patrimonial no âmbito da unidade doméstica, da família ou em relação íntima de afeto, independentemente de coabitação (Lei 11.340/2006, art. 5º).
+
+
+      Quem decide se houve violência e quais medidas aplicar é o juiz. A lei prevê essas formas de violência; não é garantia automática de resultado.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    - Lei 11.340/2006, art. 5º
+  sem_rag:
+    resposta: 'Pela lei, isso é violência patrimonial.
+
+
+      A Lei Maria da Penha define violência patrimonial como qualquer conduta que cause perda, subtração ou dano a bens, documentos pessoais, instrumentos de trabalho e recursos econômicos da mulher (Lei 11.340/2006, art. 7º, inciso IV).
+
+
+      No seu caso, há dois pontos:
+
+      - Esconder os documentos pessoais é violência patrimonial (Lei 11.340/2006, art. 7º, IV).
+
+      - Danificar a máquina de costura, que é seu instrumento de trabalho, também é violência patrimonial (Lei 11.340/2006, art. 7º, IV).
+
+
+      "Violência patrimonial" significa prejuízo aos seus bens, documentos ou ao que você usa para trabalhar e ganhar dinheiro.
+
+
+      A lei prevê essas proteções. Quem decide cada medida é o juiz. Ele pode conceder medidas protetivas de urgência, como proibir o agressor de danificar ou esconder seus bens (Lei 11.340/2006, art. 22).
+
+
+      Você pode procurar a Delegacia da Mulher ou a Defensoria Pública para orientação sobre como registrar o caso. Isso não substitui advogada ou defensora.
+
+
+      Se houver perigo agora, ligue 190.'
+- id: of-005
+  tipo: pergunta
+  categoria: violencia_e_protecao
+  pergunta: Quando um ex-companheiro pratica atos de violência contra um parente, dependente ou pessoa da rede de apoio da mulher com o objetivo de fazê-la sofrer e atingi-la indiretamente, a Lei Maria da Penha prevê alguma forma específica de violência para isso?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Sim. A lei chama isso de **violência patrimonial**? Não. O nome é **violência moral**? Também não. O termo específico é **violência patrimonial**? Não. Deixe eu corrigir: a lei trata desse caso como **violência psicológica**? Não exatamente.
+
+
+      Vou responder com segurança apenas o que a lei prevê:
+
+
+      A Lei Maria da Penha define **violência patrimonial** como conduta que atinja bens da mulher (Lei 11.340/2006, art. 7º, IV). Não é esse o caso que você descreve.
+
+
+      Para atos contra parentes, dependentes ou pessoas da rede de apoio, com o fim de atingir a mulher, a lei não traz um nome próprio e separado. O que existe é a previsão de que a violência pode ocorrer **contra a mulher de forma direta ou indireta**, incluindo dano a pessoas próximas. Isso aparece no conceito geral de violência doméstica e familiar (Lei 11.340/2006, art. 5º) e nas formas de violência do art. 7º.
+
+
+      Não sei responder com segurança se há um nome específico previsto em lei para exatamente esse ato. O que posso dizer: a lei prevê medidas protetivas que o juiz **pode** conceder para proteger a mulher e, conforme o caso, pessoas próximas (Lei 11.340/2006, arts. 22 a 24).
+
+
+      Se houver perigo agora, ligue 190. Para orientação jurídica, procure uma advogada ou a Defensoria Pública.'
+- id: of-006
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Depois que a mulher faz o pedido de medida protetiva de urgência na delegacia e o pedido chega ao juiz, qual é o prazo legal para o juiz analisar e decidir, e ele precisa marcar audiência para ouvir o agressor antes de conceder a medida?
+  rag:
+    resposta: 'O juiz tem prazo de 48 horas para analisar o pedido e decidir sobre as medidas protetivas de urgência (Lei 11.340/2006, art. 18, I).
+
+
+      Não. A lei não exige que o juiz marque audiência para ouvir o agressor antes de conceder a medida. As medidas podem ser concedidas com base no depoimento da ofendida na delegacia ou nas alegações escritas dela (Lei 11.340/2006, art. 19, § 4º). "Cognição sumária" significa uma análise rápida, sem aprofundar todas as provas.
+
+
+      O juiz pode indeferir o pedido se avaliar que não existe risco à integridade física, psicológica, sexual, patrimonial ou moral da mulher ou de seus dependentes (Lei 11.340/2006, art. 19, § 4º).
+
+
+      Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 18
+    - Lei 11.340/2006, art. 19
+  sem_rag:
+    resposta: 'O juiz deve decidir em até 48 horas. O prazo conta do recebimento do pedido. (Lei 11.340/2006, art. 18)
+
+
+      Não precisa ouvir o agressor antes. O juiz decide com base no pedido e nos relatos. Não há audiência obrigatória com o agressor antes da concessão. (Lei 11.340/2006, art. 19, § 1º)
+
+
+      O juiz pode conceder a medida de imediato, se entender que há risco. Quem decide é o juiz. (Lei 11.340/2006, art. 19, § 1º)
+
+
+      Se a pessoa estiver em perigo agora, ligue 190.'
+- id: of-007
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Uma mulher precisa necessariamente ter um inquérito policial aberto ou um processo criminal em andamento para conseguir uma medida protetiva de urgência, e por quanto tempo essa medida continua valendo?
+  rag:
+    resposta: 'Sobre a primeira parte da sua pergunta: não. A lei diz que as medidas protetivas de urgência serão concedidas independentemente da tipificação penal da violência, do ajuizamento de ação penal ou cível, da existência de inquérito policial ou do registro de boletim de ocorrência (Lei 11.340/2006, art. 19, § 5º).
+
+
+      Quem decide sobre a concessão é o juiz. Ele pode conceder as medidas a pedido da ofendida ou a requerimento do Ministério Público (Lei 11.340/2006, art. 19). Recebido o pedido, cabe ao juiz, no prazo de 48 horas, decidir sobre as medidas protetivas de urgência (Lei 11.340/2006, art. 18, I).
+
+
+      Sobre por quanto tempo a medida continua valendo: não sei responder com segurança. Os trechos enviados não trazem essa informação.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 19
+    - Lei 11.340/2006, art. 18
+  sem_rag:
+    resposta: 'Não. A medida protetiva não depende de inquérito nem de processo criminal.
+
+
+      A lei permite pedir a medida protetiva de urgência com base na situação de violência. O juiz pode conceder a medida quando houver risco à integridade física ou psicológica da mulher (Lei 11.340/2006, art. 22).
+
+
+      O pedido pode ser feito pela própria mulher, pelo Ministério Público ou pela defensoria (Lei 11.340/2006, art. 19).
+
+
+      Sobre a duração: a lei não fixa um prazo único. O juiz define o tempo na decisão. A medida pode ser revista, prorrogada ou substituída a qualquer momento, se a situação mudar (Lei 11.340/2006, art. 19, parágrafo único).
+
+
+      Em resumo: não precisa de inquérito aberto. Quem decide a concessão e o prazo é o juiz.
+
+
+      Se você estiver em perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-008
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Em uma cidade do interior que não é sede de comarca judicial, se for constatado risco à integridade da mulher, o delegado ou o policial pode determinar o afastamento imediato do agressor do lar, e em quanto tempo o juiz precisa ser avisado?
+  rag:
+    resposta: 'Sim. Quando há risco atual ou iminente à vida ou à integridade da mulher, o agressor deve ser afastado imediatamente do lar. Em município que não é sede de comarca, isso pode ser feito pelo delegado de polícia (Lei 11.340/2006, art. 12-C, II). Se não houver delegado disponível no momento da denúncia, pode ser feito pelo policial (Lei 11.340/2006, art. 12-C, III).
+
+
+      Nesses dois casos, o juiz deve ser comunicado em até 24 horas e decidir, no mesmo prazo, se mantém ou revoga a medida. O Ministério Público também deve ser avisado ao mesmo tempo (Lei 11.340/2006, art. 12-C, § 1º).
+
+
+      Quem decide sobre a manutenção da medida é o juiz, não o delegado nem o policial.
+
+
+      Se você estiver em perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 12-C
+  sem_rag:
+    resposta: 'Não. Quem pode determinar o afastamento imediato do agressor do lar é o juiz, não o delegado nem o policial.
+
+
+      O que a lei prevê:
+
+
+      - A medida protetiva de afastamento do lar é concedida pelo juiz, de forma urgente, quando há risco à integridade da mulher (Lei 11.340/2006, art. 22, inciso II).
+
+      - O juiz pode conceder a medida em plantão ou fora do horário de expediente, justamente para atender casos urgentes (Lei 11.340/2006, art. 12, § 1º).
+
+      - A autoridade policial (delegado) deve encaminhar o pedido de medida protetiva ao juiz em até 48 horas, contadas do momento em que toma conhecimento do fato (Lei 11.340/2006, art. 12, inciso III).
+
+      - O policial pode prender o agressor em flagrante se houver crime, e essa prisão é levada ao juiz em até 24 horas (Código de Processo Penal, art. 306, § 1º). Isso é diferente de afastamento do lar por medida protetiva.
+
+
+      Sobre cidade sem comarca:
+
+
+      - A lei não cria uma regra específica para cidade que não é sede de comarca. O pedido segue para o juiz da comarca responsável, que pode decidir em plantão (Lei 11.340/2006, art. 12, § 1º).
+
+      - Não sei responder com segurança se há norma estadual específica que trate desse fluxo em cidade sem comarca. Isso varia por estado.
+
+
+      Importante: quem decide conceder ou não a medida é o juiz. A lei prevê o pedido e os prazos, mas não garante o resultado.
+
+
+      Se houver perigo agora, ligue 190.'
+- id: of-009
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Quando o agressor possui porte ou posse de arma de fogo e persegue a mulher tentando falar com ela por telefone e indo ao local onde ela estuda, quais medidas protetivas de urgência o juiz pode impor diretamente contra ele?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Se houver perigo agora, ligue 190.
+
+
+      O juiz pode impor medidas protetivas de urgência contra o agressor. As principais, no seu caso:
+
+
+      - Suspensão ou restrição do porte de arma, com apreensão da arma, se houver. (Lei 11.340/2006, art. 22, I)
+
+      - Afastamento do lar, domicílio ou local de convivência com a ofendida. (Lei 11.340/2006, art. 22, II)
+
+      - Proibição de aproximação da ofendida, com limite mínimo de distância. (Lei 11.340/2006, art. 22, III, "a")
+
+      - Proibição de contato com a ofendida por qualquer meio, inclusive telefone e mensagens. (Lei 11.340/2006, art. 22, III, "b")
+
+      - Proibição de frequentar os lugares onde ela estuda, trabalha ou frequenta. (Lei 11.340/2006, art. 22, III, "c")
+
+      - Restrição ou suspensão de visitas aos filhos, se houver. (Lei 11.340/2006, art. 22, IV)
+
+      - Prestação de alimentos provisionais ou provisórios, se houver filhos ou dependência econômica. (Lei 11.340/2006, art. 22, V)
+
+
+      Sobre a arma: a lei manda o juiz comunicar o fato ao órgão competente para suspender ou cancelar o registro e apreender a arma, quando o porte ou posse for usado para ameaçar ou praticar violência. (Lei 11.340/2006, art. 22, parágrafo único)
+
+
+      A perseguição insistente pode se encaixar em "stalking" (perseguição reiterada), que é crime. (Código Penal, art. 147-A)
+
+
+      Quem decide é o juiz, ao analisar o pedido. A lei prevê essas medidas; não há garantia automática.
+
+
+      Isso é orientação. Não substitui advogada ou defensora.'
+- id: of-010
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: O juiz pode determinar, como medida protetiva de urgência na Lei Maria da Penha, que o agressor pague pensão alimentícia provisória e participe obrigatoriamente de grupos de reeducação e acompanhamento psicossocial?
+  rag:
+    resposta: 'Sim. A lei prevê que o juiz pode aplicar ao agressor, de imediato, medidas protetivas de urgência, em conjunto ou separadamente, entre elas a prestação de alimentos provisionais ou provisórios (Lei 11.340/2006, art. 22, V) e o acompanhamento psicossocial do agressor, por meio de atendimento individual e/ou em grupo de apoio (Lei 11.340/2006, art. 22, VII).
+
+
+      "Alimentos provisionais ou provisórios" são a pensão alimentícia temporária, fixada enquanto o caso é analisado. Quem decide conceder é o juiz.
+
+
+      A lei também prevê que as medidas protetivas de natureza cível, inclusive as de prestação de alimentos provisionais ou provisórios, constituem título executivo judicial de pleno direito, dispensando a propositura de ação principal (Lei 11.340/2006, art. 22, § 10). "Título executivo judicial" significa que a própria decisão do juiz já pode ser cobrada, sem precisar de outro processo para isso.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 22
+  sem_rag:
+    resposta: 'Sim, a lei prevê essas duas medidas.
+
+
+      **Pensão alimentícia provisória:** o juiz pode conceder, como medida protetiva de urgência, o pagamento de pensão alimentícia provisória à mulher e aos filhos. "Provisória" significa que é uma quantia temporária, definida antes da decisão final (Lei 11.340/2006, art. 22, inciso V).
+
+
+      **Grupos de reeducação e acompanhamento psicossocial:** o juiz pode determinar que o agressor frequente programas de recuperação e reeducação, e também acompanhamento psicossocial. Isso pode ser feito por meio de atendimento individual ou em grupo (Lei 11.340/2006, art. 22, inciso VI, e art. 35, incisos IV e V).
+
+
+      Quem decide se concede é o juiz, ao analisar o caso. A lei prevê essas medidas, mas não garante que serão aplicadas em toda situação.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+- id: of-011
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Se uma mulher casada assinou no passado uma procuração em nome do marido e receia que ele venda bens do casal ou fique com objetos que ele retirou dela, que medidas protetivas patrimoniais o juiz pode determinar liminarmente?
+  rag:
+    resposta: 'O juiz pode determinar medidas para proteger os bens do casal e os bens particulares da mulher. Veja o que a lei prevê:
+
+
+      - **Restituição de bens**: devolver à mulher objetos que o agressor tirou dela de forma indevida (Lei 11.340/2006, art. 24, I).
+
+      - **Proibição temporária de atos e contratos**: impede, por um tempo, compra, venda e locação de bem em comum, salvo autorização do juiz (Lei 11.340/2006, art. 24, II).
+
+      - **Suspensão de procurações**: suspende os poderes que a mulher deu ao agressor por procuração — procuração é o documento em que alguém autoriza outra pessoa a agir em seu nome (Lei 11.340/2006, art. 24, III).
+
+      - **Caução provisória**: depósito judicial para cobrir perdas e danos materiais causados pela violência — caução é um valor depositado como garantia (Lei 11.340/2006, art. 24, IV).
+
+
+      O juiz também deve comunicar o cartório competente sobre a proibição de contratos e a suspensão da procuração (Lei 11.340/2006, art. 24, parágrafo único).
+
+
+      A lei diz que o juiz "poderá" determinar essas medidas. Quem decide é o juiz, ao analisar o caso.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 24
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre todos os detalhes desse caso. Mas posso explicar o que a lei prevê.
+
+
+      Primeiro, um ponto importante: procuração é um documento em que alguém autoriza outra pessoa a agir em seu nome. Se ela assinou procuração em nome do marido, é bom verificar com uma advogada ou defensora o que exatamente foi autorizado e se ela pode ser revogada (cancelada).
+
+
+      Sobre medidas protetivas de natureza patrimonial, a lei prevê que o juiz pode conceder, de forma liminar (decisão rápida, no início do processo), entre outras:
+
+      - restrição ou suspensão de visitas aos dependentes menores (Lei 11.340/2006, art. 22, inciso IV);
+
+      - prestação de alimentos provisionais ou provisórios (Lei 11.340/2006, art. 22, inciso V).
+
+
+      Também há previsão de que o juiz adote medidas para proteger o patrimônio da mulher, como:
+
+      - reconhecimento e proteção da posse de bens dela (Lei 11.340/2006, art. 24, inciso I);
+
+      - proibição temporária de celebrar atos de compra, venda ou aluguel de bens comuns do casal (Lei 11.340/2006, art. 24, inciso II);
+
+      - suspensão de procurações que o agressor tenha recebido da mulher (Lei 11.340/2006, art. 24, inciso III);
+
+      - restituição imediata de bens indevidamente retirados dela (Lei 11.340/2006, art. 24, inciso IV).
+
+
+      Quem decide é o juiz, ao analisar o pedido. A lei não garante o resultado.
+
+
+      Se ela estiver em perigo agora, deve ligar 190. Para orientação e pedido de medida protetiva, pode procurar a Delegacia da Mulher ou a Defensoria Pública. Isso não substitui advogada ou defensora.'
+- id: of-012
+  tipo: pergunta
+  categoria: medidas_protetivas
+  pergunta: Quando um agressor é preso em flagrante por descumprir uma medida protetiva de urgência concedida por um juiz cível, qual é a pena prevista na Lei Maria da Penha e o delegado de polícia pode arbitrar fiança na delegacia?
+  rag:
+    resposta: 'Sobre a pena: descumprir decisão judicial que concede medida protetiva de urgência é crime, com pena de reclusão de 2 a 5 anos e multa (Lei 11.340/2006, art. 24-A). O crime se configura mesmo que a medida tenha sido concedida por juiz cível ou criminal (Lei 11.340/2006, art. 24-A, § 1º).
+
+
+      Sobre a fiança: no caso de prisão em flagrante por esse crime, apenas a autoridade judicial pode conceder fiança — ou seja, o delegado não pode arbitrar fiança na delegacia (Lei 11.340/2006, art. 24-A, § 2º).
+
+
+      Essa pena não impede outras sanções cabíveis (Lei 11.340/2006, art. 24-A, § 3º). A pena também pode ser aumentada de 1/3 até a metade se o descumprimento envolver violação de áreas de exclusão monitoradas eletronicamente ou remoção/alteração do dispositivo de monitoração sem autorização judicial (Lei 11.340/2006, art. 24-A, § 4º).
+
+
+      Lembrando: isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 24-A
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre todos os pontos dessa pergunta.
+
+
+      Sobre o que a lei prevê:
+
+
+      - Descumprir medida protetiva de urgência é crime, com pena de detenção de 3 meses a 2 anos (Lei 11.340/2006, art. 24-A). Detenção é uma pena privativa de liberdade mais branda que a reclusão.
+
+      - A prisão em flagrante é possível quando alguém é encontrado cometendo o crime ou logo depois dele (Código de Processo Penal, art. 302).
+
+
+      Sobre a fiança, não sei responder com segurança se o delegado pode arbitrá-la nesse caso específico. Quem decide sobre fiança e prisão é a autoridade policial ou o juiz, conforme as regras do Código de Processo Penal (arts. 322 a 324), mas não tenho certeza de como isso se aplica exatamente a esse crime.
+
+
+      Recomendo confirmar com uma advogada, defensora pública ou na Defensoria Pública da sua região.
+
+
+      Se houver perigo agora, ligue 190.'
+- id: of-013
+  tipo: pergunta
+  categoria: policia_processo_defensoria
+  pergunta: Uma mulher procurou a delegacia após um episódio de violência doméstica e precisava buscar suas roupas e documentos que ficaram na casa, além de transporte até um local seguro com os filhos. Quais providências a autoridade policial deve adotar segundo a Lei Maria da Penha?
+  rag:
+    resposta: 'A autoridade policial deve adotar estas providências:
+
+
+      - Fornecer transporte para a ofendida e seus dependentes para abrigo ou local seguro, quando houver risco de vida (Lei 11.340/2006, art. 11, III).
+
+      - Se necessário, acompanhar a ofendida para assegurar a retirada de seus pertences do local da ocorrência ou do domicílio familiar (Lei 11.340/2006, art. 11, IV).
+
+      - Informar à ofendida os direitos que a lei lhe confere e os serviços disponíveis, inclusive os de assistência judiciária (Lei 11.340/2006, art. 11, V).
+
+      - Garantir proteção policial, quando necessário, comunicando de imediato ao Ministério Público e ao Poder Judiciário (Lei 11.340/2006, art. 11, I).
+
+
+      "Assistência judiciária" significa apoio jurídico gratuito para quem não pode pagar advogada.
+
+
+      Isso é o que a lei prevê. Quem avalia cada situação e decide é a autoridade policial e, depois, o juiz.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 11
+  sem_rag:
+    resposta: 'A autoridade policial deve adotar estas providências:
+
+
+      1. **Acompanhar a retirada de bens.** A polícia deve garantir que a mulher possa pegar suas roupas, documentos e bens pessoais na casa, sem risco. Isso é um direito previsto (Lei 11.340/2006, art. 9º, § 3º).
+
+
+      2. **Oferecer transporte para local seguro.** A lei prevê que a autoridade policial providencie transporte para a mulher e seus filhos até um local seguro, quando necessário (Lei 11.340/2006, art. 11, V).
+
+
+      3. **Encaminhar ao abrigo ou programa de proteção.** Se houver risco, a polícia deve encaminhar a mulher e os filhos a abrigo ou programa de proteção (Lei 11.340/2006, art. 11, IV).
+
+
+      4. **Registrar o boletim de ocorrência.** A polícia deve registrar o fato e ouvir a mulher com atenção (Lei 11.340/2006, art. 12, I).
+
+
+      5. **Pedir medidas protetivas de urgência.** A autoridade policial deve encaminhar o pedido de medidas protetivas ao juiz, como afastamento do agressor do lar (Lei 11.340/2006, art. 12, III). Quem decide conceder é o juiz.
+
+
+      6. **Informar sobre serviços.** A polícia deve informar a mulher sobre seus direitos e os serviços disponíveis, como a Defensoria Pública (Lei 11.340/2006, art. 11, VI).
+
+
+      Importante: a lei prevê essas providências, mas o atendimento concreto depende de cada delegacia. Se a mulher estiver em perigo agora, ela deve ligar 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-014
+  tipo: pergunta
+  categoria: policia_processo_defensoria
+  pergunta: Uma mulher que sofreu violência doméstica quer entrar com pedido de divórcio ou dissolução de união estável no próprio Juizado de Violência Doméstica e Familiar contra a Mulher. Ela pode fazer isso lá, inclusive para resolver a partilha dos bens do casal?
+  rag:
+    resposta: 'Sobre o divórcio ou a dissolução da união estável: sim, a lei prevê essa opção. A ofendida pode propor a ação no Juizado de Violência Doméstica e Familiar contra a Mulher (Lei 11.340/2006, art. 14-A).
+
+
+      Sobre a partilha de bens: não. A partilha fica fora da competência desses Juizados (Lei 11.340/2006, art. 14-A, § 1º). Ou seja, a divisão dos bens deve ser tratada em outro juízo.
+
+
+      Quem decide onde e como o pedido será processado é o juiz.
+
+
+      Se você estiver em perigo agora, ligue 190.
+
+
+      Esta é uma orientação e não substitui advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 14-A
+  sem_rag:
+    resposta: 'Não. O Juizado de Violência Doméstica e Familiar contra a Mulher não é o lugar para pedir divórcio nem partilha de bens.
+
+
+      O que a lei prevê:
+
+
+      - Esse Juizado cuida das causas sobre violência doméstica e familiar contra a mulher (Lei 11.340/2006, art. 14).
+
+      - A lei permite que o Juizado decida também questões de família ligadas à violência, como alimentos, guarda e visitas, quando necessário para proteger a mulher (Lei 11.340/2006, art. 22, parágrafo único).
+
+      - Divórcio e dissolução de união estável, com partilha de bens, são ações de família. Em regra correm na Vara de Família.
+
+
+      Quem decide onde o processo corre é o juiz. Ele pode reconhecer que o caso é de família e encaminhar para a Vara de Família.
+
+
+      Se ela quiser se divorciar e dividir os bens, o caminho comum é a Vara de Família. Ela pode buscar a Defensoria Pública ou uma advogada. Isso não substitui orientação de advogada ou defensora.
+
+
+      Se houver perigo agora, ligue 190.'
+- id: of-015
+  tipo: pergunta
+  categoria: policia_processo_defensoria
+  pergunta: Em crimes de violência doméstica em que a ação penal depende de representação da vítima, a mulher pode simplesmente retirar a representação na delegacia a qualquer momento, ou existe uma regra específica na Lei Maria da Penha para essa retratação?
+  rag:
+    resposta: 'Existe uma regra específica. A retratação (desistir da representação) não pode ser feita de qualquer jeito, nem a qualquer momento.
+
+
+      - Só é admitida a renúncia à representação perante o juiz, em audiência designada para isso, antes do recebimento da denúncia e ouvido o Ministério Público (Lei 11.340/2006, art. 16).
+
+      - Essa audiência serve para confirmar a retratação da vítima, não a representação. Ela só é designada pelo juiz se a mulher manifestar expressamente o desejo de se retratar, por escrito ou oralmente, antes do recebimento da denúncia, e a retratação deve ser registrada nos autos (Lei 11.340/2006, art. 16, parágrafo único).
+
+
+      Em linguagem simples: "representação" é o pedido da vítima para que o crime seja investigado e processado. "Retratação" é voltar atrás nesse pedido. Quem decide se aceita é o juiz, na audiência prevista em lei.
+
+
+      Sobre o registro na delegacia: feito o registro da ocorrência, a autoridade policial deve ouvir a ofendida, lavrar o boletim de ocorrência e tomar a representação a termo, se ela for apresentada (Lei 11.340/2006, art. 12, I).
+
+
+      Não sei responder com segurança se a mulher pode retirar a representação diretamente na delegacia, porque os trechos enviados não tratam disso.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 16
+    - Lei 11.340/2006, art. 12
+  sem_rag:
+    resposta: 'Não é tão simples assim. A retratação tem regra própria.
+
+
+      Primeiro, entenda o termo: **representação** é a manifestação da vítima de que quer que o Estado investigue e processe o agressor. Nos crimes de lesão corporal leve e de ameaça, em regra, a ação penal depende dessa representação (Lei 11.340/2006, art. 16; Código Penal, art. 129, § 9º, e art. 147).
+
+
+      A Lei Maria da Penha criou uma regra específica para a retratação:
+
+
+      - A mulher pode se retratar da representação, mas **somente perante o juiz**, em audiência especialmente designada para isso (Lei 11.340/2006, art. 16).
+
+      - Essa audiência deve acontecer **antes do recebimento da denúncia** — ou seja, antes de o juiz aceitar a acusação feita pelo Ministério Público (Lei 11.340/2006, art. 16).
+
+      - Na audiência, o juiz deve ouvir o Ministério Público e a defesa antes de decidir (Lei 11.340/2006, art. 16).
+
+
+      Então, na prática: **não basta ir à delegacia e "desistir"**. A retratação feita só na delegacia não produz o efeito previsto na lei. O caminho é a audiência do art. 16.
+
+
+      Quem decide se aceita a retratação é o **juiz**, após ouvir as partes. A lei prevê esse procedimento; não há garantia de que a retratação será homologada.
+
+
+      Importante: se a mulher estiver em perigo agora, ligue **190**.
+
+
+      Isso é orientação geral e não substitui advogada ou defensora.'
+- id: of-016
+  tipo: pergunta
+  categoria: policia_processo_defensoria
+  pergunta: Nos casos de violência doméstica, a pena do agressor pode ser substituída apenas por pagamento de cesta básica ou multa isolada, e a mulher pode ser encarregada de entregar pessoalmente uma intimação judicial para ele?
+  rag:
+    resposta: 'Não sei responder com segurança sobre a entrega pessoal da intimação pela mulher, porque os trechos enviados não tratam desse ponto.
+
+
+      Sobre a pena, a lei prevê que é **vedada** (proibida) a aplicação de penas de cesta básica ou outras de prestação pecuniária — isto é, pagamento em dinheiro —, bem como a substituição de pena que implique pagamento isolado de multa, nos casos de violência doméstica e familiar contra a mulher (Lei 11.340/2006, art. 17).
+
+
+      Quem decide sobre a pena é o juiz, aplicando o que a lei prevê.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 17
+  sem_rag:
+    resposta: 'Não. A lei não permite essas duas coisas.
+
+
+      **1. Pena só com cesta básica ou multa isolada**
+
+
+      A lei não autoriza substituir a pena por apenas cesta básica ou multa isolada. O juiz pode substituir a pena de prisão por outras penas, mas não pode ser só pagamento de cesta básica ou multa sozinha (Lei 11.340/2006, art. 17).
+
+
+      O art. 17 diz que é vedada a aplicação, nos casos de violência doméstica, de pena de cesta básica ou outras de prestação pecuniária, bem como a substituição de pena que implique o pagamento isolado de multa.
+
+
+      "Prestação pecuniária" é pagar dinheiro ou dar bens. "Multa isolada" é multa aplicada sozinha, sem outra pena.
+
+
+      **2. A mulher entregar a intimação pessoalmente**
+
+
+      Também não. Quem faz a intimação é o oficial de justiça, servidor do juízo. A mulher não é encarregada de entregar intimação ao agressor (Lei 11.340/2006, art. 21 e art. 22, § 2º).
+
+
+      O art. 21 trata do encaminhamento da ofendida e do agressor ao juizado. O art. 22, § 2º, prevê que o juiz pode fixar a distância mínima entre as partes. Nenhum dispositivo coloca a mulher como entregadora de intimação.
+
+
+      Quem decide cada caso é o juiz. A lei prevê essas vedações, mas a aplicação concreta é dele.
+
+
+      Isso é orientação e não substitui advogada ou defensora.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+- id: of-017
+  tipo: pergunta
+  categoria: auxilio_fonar_trabalho
+  pergunta: Quando uma mulher precisa sair de casa por causa de violência doméstica e está em situação de vulnerabilidade social e econômica, a Lei Maria da Penha prevê a concessão de auxílio-aluguel pelo juiz e qual é o prazo máximo desse benefício?
+  rag:
+    resposta: 'Sim. A lei prevê que o juiz pode conceder auxílio-aluguel à ofendida, com valor fixado conforme a situação de vulnerabilidade social e econômica dela (Lei 11.340/2006, art. 23, VI).
+
+
+      O prazo máximo desse benefício é de 6 (seis) meses (Lei 11.340/2006, art. 23, VI).
+
+
+      Lembrete: quem decide sobre a concessão é o juiz. A lei apenas autoriza ("poderá o juiz").
+
+
+      Se você estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 23
+  sem_rag:
+    resposta: 'A Lei Maria da Penha prevê que o juiz pode conceder auxílio-aluguel à mulher em situação de violência doméstica e familiar que esteja em vulnerabilidade social e econômica (Lei 11.340/2006, art. 9º, § 4º).
+
+
+      Esse auxílio é uma ajuda de custo para pagar moradia temporária. O juiz decide se concede, analisando o caso.
+
+
+      Sobre o prazo máximo: a lei não fixa um prazo único nacional. O art. 9º, § 4º fala em "por prazo determinado", sem definir o número de meses. Quem define o período é o juiz, no caso concreto. Por isso, não sei responder com segurança qual seria um prazo máximo fixo, porque ele varia conforme a decisão judicial e normas locais.
+
+
+      Importante: a lei prevê a possibilidade, mas não garante o benefício. Quem avalia e decide é o juiz. Para orientação sobre o seu caso, procure a Defensoria Pública ou uma advogada.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+- id: of-018
+  tipo: pergunta
+  categoria: auxilio_fonar_trabalho
+  pergunta: Se uma trabalhadora precisar se afastar do local de trabalho para preservar sua integridade física e psicológica diante de violência doméstica, a Lei Maria da Penha garante a manutenção do emprego dela? Por quanto tempo?
+  rag:
+    resposta: 'A lei prevê que o juiz assegure a manutenção do vínculo trabalhista quando for necessário o afastamento do local de trabalho, por até seis meses (Lei 11.340/2006, art. 9º, § 2º, II).
+
+
+      "Vínculo trabalhista" é a relação formal de emprego entre a trabalhadora e o empregador.
+
+
+      Quem decide sobre essa medida é o juiz. A lei não garante o resultado de antemão: ela autoriza o juiz a assegurar a manutenção do vínculo nessa situação.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 9º
+  sem_rag:
+    resposta: 'A lei prevê proteção no emprego, mas não é automática. Quem decide é o juiz.
+
+
+      **O que a lei prevê:**
+
+      - O juiz pode determinar o afastamento da trabalhadora do local de trabalho, quando houver risco à integridade física ou psicológica dela (Lei 11.340/2006, art. 9º, § 2º, II).
+
+      - Nesse caso, o vínculo de emprego é mantido (Lei 11.340/2006, art. 9º, § 2º, II). Ou seja: ela fica afastada, mas não perde o emprego.
+
+      - A lei não fixa um prazo único. O tempo de afastamento é definido pelo juiz no caso concreto.
+
+
+      **Pontos importantes:**
+
+      - "Vínculo de emprego" é a relação formal entre trabalhadora e empregador, com carteira assinada.
+
+      - O afastamento depende de decisão judicial. Não basta comunicar a empresa.
+
+      - A lei também prevê que o juiz comunique o empregador sobre o afastamento (Lei 11.340/2006, art. 9º, § 2º, II).
+
+
+      **Sobre a duração:** não sei responder com segurança se existe prazo máximo definido em outra norma. A Lei Maria da Penha, no artigo citado, não estabelece prazo.
+
+
+      Para o caso concreto, procure a Defensoria Pública ou uma advogada. Elas podem pedir a medida ao juiz.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+- id: of-019
+  tipo: pergunta
+  categoria: auxilio_fonar_trabalho
+  pergunta: Quando a mulher em situação de violência doméstica é servidora pública e precisa mudar de unidade ou local de exercício para proteger sua integridade física e psicológica, o que a Lei Maria da Penha garante a ela?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'A Lei Maria da Penha prevê que a servidora pública em situação de violência doméstica pode pedir remoção, redistribuição ou mudança de local de trabalho, quando isso for necessário para proteger sua integridade física e psicológica.
+
+
+      - A norma garante esse direito à servidora pública (Lei 11.340/2006, art. 9º, § 2º, I).
+
+      - "Remoção" é a mudança de unidade ou local de exercício dentro do mesmo órgão, sem mudar o cargo.
+
+      - "Redistribuição" é a passagem para outro órgão ou entidade, mantendo o cargo.
+
+      - Quem decide é a administração do órgão, e o pedido deve ser analisado com prioridade (Lei 11.340/2006, art. 9º, § 2º).
+
+      - A lei também prevê prioridade no pedido de transferência de local de trabalho (Lei 11.340/2006, art. 9º, § 2º, II).
+
+
+      Importante: a lei prevê esse direito, mas não garante resultado automático. A decisão cabe à administração pública, conforme as regras do órgão.
+
+
+      Isso é orientação e não substitui advogada ou defensora pública. Se houver perigo agora, ligue 190.'
+- id: of-020
+  tipo: pergunta
+  categoria: crime
+  pergunta: Uma colega de trabalho terminou o namoro no ano passado, mas o ex-namorado passou meses mandando dezenas de mensagens por dia, criando contas falsas nas redes sociais para vigiar a rotina dela e ficando parado na porta do serviço dela. Ficar atrás de alguém desse jeito, sem dar sossego, é crime, e a pena fica maior por ter sido contra uma mulher nessa situação?
+  rag:
+    resposta: 'Sim. A lei prevê o crime de perseguição: perseguir alguém, de forma repetida e por qualquer meio, ameaçando a integridade física ou psicológica, restringindo a locomoção ou invadindo e perturbando a liberdade ou a privacidade. A pena é de reclusão de 6 meses a 2 anos, e multa (Código Penal, art. 147-A).
+
+
+      A pena é aumentada de metade quando o crime é cometido contra mulher por razões da condição de sexo feminino (Código Penal, art. 147-A, § 1º, II).
+
+
+      Atenção: nesse crime, só se procede mediante representação (Código Penal, art. 147-A, § 3º). "Representação" é a manifestação da vontade da vítima de que o fato seja investigado e processado.
+
+
+      Quem decide sobre o processo e a pena é o juiz. A lei apenas prevê essas consequências.
+
+
+      Se ela estiver em perigo agora, deve ligar 190.
+
+
+      Isso é orientação e não substitui uma advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 147-A
+  sem_rag:
+    resposta: 'Sim, o comportamento que você descreveu pode se encaixar em crimes previstos na lei. Quem decide se é crime, no caso concreto, é o juiz.
+
+
+      **1. Perseguição (stalking)**
+
+      A lei define perseguição como incomodar alguém de forma repetida, por qualquer meio, invadindo ou perturbando a liberdade dela. Isso inclui mensagens em excesso, contas falsas para vigiar e ficar parado na porta do trabalho. (Lei 14.132/2021, que incluiu o art. 147-A no Código Penal)
+
+
+      A pena é maior quando o crime é cometido contra a mulher por razões da condição de sexo feminino. Nesse caso, a pena pode aumentar. (Código Penal, art. 147-A, § 1º, I)
+
+
+      **2. Violência psicológica contra a mulher**
+
+      Vigiar a rotina, mandar dezenas de mensagens por dia e criar contas falsas pode ser considerado violência psicológica: causar dano emocional, diminuir a autoestima ou controlar ações e comportamentos. (Lei 11.340/2006, art. 7º, II; e Código Penal, art. 147-B)
+
+
+      **3. Descumprimento de medida protetiva**
+
+      Se ela já tiver medida protetiva (decisão do juiz que afasta o agressor) e ele descumprir, isso também é crime. (Lei 11.340/2006, art. 24-A)
+
+
+      **O que ela pode fazer**
+
+      - Registrar boletim de ocorrência, inclusive online, e guardar provas: prints, números, horários, testemunhas.
+
+      - Pedir medida protetiva de urgência. O juiz pode conceder, por exemplo, afastamento do agressor e proibição de contato. (Lei 11.340/2006, arts. 18, 19 e 22)
+
+      - Procurar a Delegacia da Mulher ou a Defensoria Pública.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+- id: of-021
+  tipo: pergunta
+  categoria: crime
+  pergunta: O ex-companheiro de uma vizinha vivia humilhando, manipulando e fazendo chantagem para controlar a roupa que ela vestia, com quem ela conversava e tudo o que ela decidia fazer, deixando a saúde mental dela muito abalada, e ainda fez montagens com inteligência artificial mudando a voz e o rosto dela. Essa atitude é crime, e ter usado inteligência artificial muda a pena?
+  rag:
+    resposta: 'Sim, a lei prevê crime nessa situação. Humilhar, manipular, fazer chantagem e controlar as decisões da mulher, causando dano emocional e prejuízo à saúde psicológica, é violência psicológica contra a mulher (Código Penal, art. 147-B). A pena prevista é de reclusão de 6 meses a 2 anos, e multa, se a conduta não constituir crime mais grave (Código Penal, art. 147-B).
+
+
+      Sobre a inteligência artificial: a pena é aumentada de metade se o crime é cometido mediante uso de inteligência artificial ou de outro recurso tecnológico que altere imagem ou som da vítima (Código Penal, art. 147-B, parágrafo único). Quem decide sobre a pena é o juiz.
+
+
+      "Reclusão" é o tipo de pena de prisão. "Dano emocional" é o prejuízo ao bem-estar mental da pessoa.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 147-B
+  sem_rag:
+    resposta: 'Sim, pode ser crime. E o uso de inteligência artificial não cria um crime novo, mas pode agravar a situação. Quem decide é o juiz.
+
+
+      **1. Violência psicológica é crime**
+
+      Humilhar, manipular e chantagear para controlar a roupa, as conversas e as decisões dela é violência psicológica. A lei define como conduta que causa dano à saúde mental e à autodeterminação (Lei 11.340/2006, art. 7º, II). "Autodeterminação" é o direito de decidir sobre a própria vida.
+
+      Essa conduta é crime com pena de 6 meses a 2 anos de detenção, e aumenta se houver uso de qualquer meio que dificulte a defesa da vítima (Lei 11.340/2006, art. 7º, II, e Código Penal, art. 147-B).
+
+
+      **2. Chantagem**
+
+      Chantagear para obter algo ou impedir que ela faça algo é crime de extorsão, com pena de 4 a 10 anos de reclusão (Código Penal, art. 158). "Reclusão" é um tipo de pena de prisão.
+
+
+      **3. Montagens com voz e rosto dela**
+
+      Criar ou divulgar conteúdo falso com a imagem ou a voz dela pode ser:
+
+      - crime de perseguição, se for para invadir a vida dela e causar medo (Código Penal, art. 147-A);
+
+      - crime de divulgação de conteúdo falso, se ela for exposta (Código Penal, art. 307-A);
+
+      - violência moral, que é caluniar, difamar ou injuriar (Lei 11.340/2006, art. 7º, V).
+
+
+      **4. O uso de inteligência artificial muda a pena?**
+
+      Não existe um artigo específico só para IA nesses casos. Mas a lei manda o juiz aumentar a pena quando o crime é cometido com recurso que dificulte a defesa da vítima (Código Penal, art. 61, II, "f"). A montagem com IA pode ser vista assim. O juiz também pode aplicar medidas protetivas de urgência, como afastamento e proibição de contato (Lei 11.340/2006, arts. 18 a 22).
+
+
+      **O que ela pode fazer**
+
+      - Registrar boletim de ocorrência e pedir medidas protetivas.
+
+      - Guardar provas: prints, áudios, vídeos, testemunhas.
+
+      - Procurar a Defensoria Pública ou uma advogada.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+- id: of-022
+  tipo: pergunta
+  categoria: crime
+  pergunta: Depois que uma conhecida terminou o namoro, o ex-namorado espalhou em grupos de conversa fotos e vídeos dela nua que tinham sido gravados quando eles ainda estavam juntos, sem ela autorizar, só para se vingar e expor ela. Espalhar essas imagens íntimas na internet sem permissão é crime, e o fato de ele ser ex-namorado ou fazer isso por vingança aumenta a pena?
+  rag:
+    resposta: 'Sim. Espalhar imagens íntimas sem autorização é crime.
+
+
+      A lei prevê pena de reclusão de 4 a 10 anos, e multa, para quem publica ou divulga, por qualquer meio, inclusive pela internet, cena de sexo, nudez ou pornografia sem o consentimento da vítima (Código Penal, art. 218-C).
+
+
+      A pena é aumentada de 1/3 a 2/3 se o crime é praticado por quem mantém ou manteve relação íntima de afeto com a vítima, ou com o fim de vingança ou humilhação (Código Penal, art. 218-C, § 1º).
+
+
+      Então, no caso que você contou, os dois pontos podem se aplicar: ele era ex-namorado e agiu por vingança.
+
+
+      Quem decide se há crime e qual pena aplicar é o juiz, após o processo. A orientação é guardar provas (prints, links, nomes dos grupos) e procurar uma delegacia, de preferência a Delegacia da Mulher, ou uma advogada ou defensora.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 218-C
+  sem_rag:
+    resposta: 'Sim, espalhar imagens íntimas sem autorização é crime. E o fato de ser ex-namorado e agir por vingança pode aumentar a pena.
+
+
+      **O crime**
+
+      Divulgar foto ou vídeo de nudez ou de ato sexual sem o consentimento da pessoa é crime (Lei 13.718/2018, que incluiu o art. 218-C no Código Penal). A pena é de reclusão de 1 a 5 anos, se o fato não for crime mais grave.
+
+
+      **Aumento de pena**
+
+      A pena aumenta em até dois terços se o crime é cometido por alguém que tem ou teve relação íntima de afeto com a vítima, como ex-namorado (Código Penal, art. 226, II). Também aumenta se o autor agiu para humilhar ou expor a vítima.
+
+
+      **Violência de gênero**
+
+      Esse tipo de exposição é uma forma de violência moral e psicológica contra a mulher (Lei 11.340/2006, arts. 7º, II e V). A Lei Maria da Penha se aplica a relações íntimas de afeto, mesmo depois do fim do namoro.
+
+
+      **O que ela pode fazer**
+
+      - Registrar boletim de ocorrência, de preferência em delegacia da mulher.
+
+      - Pedir medida protetiva de urgência. O juiz pode conceder, por exemplo, proibição de contato e de divulgação das imagens (Lei 11.340/2006, arts. 18 e 22).
+
+      - Pedir que os grupos e plataformas removam o conteúdo.
+
+      - Buscar a Defensoria Pública ou uma advogada.
+
+
+      Quem decide sobre pena e medida protetiva é o juiz. A lei prevê, mas não há resultado garantido.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+- id: of-023
+  tipo: pergunta
+  categoria: crime
+  pergunta: Uma prima usa cadeira de rodas por causa de uma deficiência física e, meses atrás, levou empurrões e socos do companheiro dentro de casa, ficando toda machucada. Qual é a pena para quem agride e machuca a companheira dentro de casa, e a pena aumenta quando a mulher agredida tem deficiência?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'A lei prevê punição para quem agride a companheira dentro de casa. E sim, a pena aumenta quando a mulher tem deficiência.
+
+
+      **1. O crime e a pena base**
+
+      A agressão física dolosa (feita de propósito) contra a mulher, no contexto de violência doméstica, é o crime de lesão corporal. A pena é de 3 meses a 3 anos de detenção (Lei 11.340/2006, art. 7º, I, e Código Penal, art. 129, § 9º). "Detenção" é um tipo de pena privativa de liberdade, mais branda que a reclusão.
+
+
+      **2. O aumento de pena pela deficiência**
+
+      A pena aumenta de 1/3 quando a vítima tem deficiência (Código Penal, art. 129, § 11). Então, no caso da sua prima, o juiz pode aplicar esse aumento.
+
+
+      **3. Outras medidas que a lei prevê**
+
+      - Ela pode pedir medidas protetivas de urgência, como afastamento do agressor do lar (Lei 11.340/2006, arts. 18 a 22).
+
+      - A violência doméstica é ação penal pública incondicionada: o Ministério Público pode denunciar mesmo sem ela querer (Lei 11.340/2006, art. 17 e Súmula 542 do STJ).
+
+
+      **Importante:** quem decide a pena concreta é o juiz, depois do processo. A lei só prevê os limites.
+
+
+      Se ela estiver em perigo agora, ligue 190. Para orientação e denúncia: 180 (Central de Atendimento à Mulher).
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-024
+  tipo: pergunta
+  categoria: crime
+  pergunta: Uma vizinha contou que, durante uma briga no mês passado, o ex-marido mandou áudios e mensagens dizendo que ia dar um jeito de destruir a vida dela e fazer ela pagar caro se ela entrasse com o pedido de divórcio. Intimidar uma mulher dizendo que vai fazer algo ruim contra ela é crime, como fica a pena nesse caso e ela precisa dar autorização para o processo criminal andar?
+  rag:
+    resposta: 'Não sei responder com segurança a todas as partes da sua pergunta com os trechos que recebi.
+
+
+      Sobre a pena: os trechos não trazem um artigo específico de crime de intimidação ou ameaça com pena própria. O que aparece é o crime de violência psicológica contra a mulher, que pune causar dano emocional à mulher por meio de ameaça, constrangimento, humilhação, manipulação, isolamento, chantagem, ridicularização, limitação do direito de ir e vir ou outro meio que prejudique sua saúde psicológica e autodeterminação. A pena prevista é reclusão de 6 meses a 2 anos, e multa, se a conduta não constituir crime mais grave (Código Penal, art. 147-B). Quem decide se a conduta se encaixa nesse crime é o juiz.
+
+
+      Sobre precisar de autorização dela para o processo criminal andar: os trechos enviados não tratam desse ponto. Por isso, não sei responder com segurança.
+
+
+      O que os trechos dizem é que, feito o registro da ocorrência, a autoridade policial deve adotar de imediato os procedimentos previstos, entre eles ordenar a identificação do agressor e juntar aos autos sua folha de antecedentes criminais, indicando se há mandado de prisão ou outras ocorrências policiais contra ele (Lei 11.340/2006, art. 12, VI).
+
+
+      Se ela estiver em perigo agora, deve ligar 190. Esta orientação não substitui advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 147-B
+    - Lei 11.340/2006, art. 12
+  sem_rag:
+    resposta: 'Sim, isso pode ser crime. A lei prevê pena para quem intimida a mulher para impedir ou limitar seus direitos (Lei 11.340/2006, art. 7º, inciso II — violência psicológica).
+
+
+      **Sobre a pena:**
+
+      - Ameaçar alguém, causando medo, é crime de ameaça: detenção de 1 a 6 meses, ou multa (Código Penal, art. 147).
+
+      - Se a ameaça é para impedir a mulher de exercer um direito, como pedir divórcio, a pena pode ser aumentada (Código Penal, art. 147, § 1º).
+
+      - Se a intimidação causa dano à saúde psicológica da mulher, pode ser violência psicológica, com pena de 6 meses a 2 anos de reclusão e multa (Código Penal, art. 147-B, incluído pela Lei 14.188/2021).
+
+      - Quem decide a pena concreta é o juiz, depois do processo.
+
+
+      **Sobre a autorização:**
+
+      - Nos crimes de ameaça, a ação penal é pública condicionada. Isso significa que o processo depende de a mulher manifestar que quer que o caso seja investigado e processado (representação). Não é bem uma "autorização" para o juiz, mas uma manifestação de vontade dela.
+
+      - Ela pode fazer essa representação na delegacia, e tem prazo de 6 meses, contados do dia em que soube quem fez a ameaça, para fazer isso (Código Penal, art. 103).
+
+      - Se o caso for enquadrado como violência psicológica (Código Penal, art. 147-B), a ação é pública incondicionada: o processo anda mesmo sem a vontade dela.
+
+
+      **Importante:**
+
+      - Ela pode pedir medidas protetivas de urgência, como afastamento do agressor e proibição de contato (Lei 11.340/2006, arts. 18 e 22). Quem decide se concede é o juiz.
+
+      - Guarde os áudios e mensagens. Isso é prova.
+
+      - Se ela estiver em perigo agora, deve ligar 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Para o caso concreto, ela deve procurar a Defensoria Pública ou uma advogada.'
+- id: of-025
+  tipo: pergunta
+  categoria: crime
+  pergunta: Uma conhecida contou na delegacia que, no ano passado, o companheiro passou uma semana inteira impedindo que ela colocasse o pé para fora de casa, mantendo as portas fechadas no cadeado e sem telefone para pedir ajuda. Que crime comete quem impede outra pessoa de sair assim, e a pena muda quando a vítima é esposa ou companheira?
+  rag:
+    resposta: 'Não sei responder com segurança com os trechos que recebi.
+
+
+      Os trechos falam de lesão corporal (Código Penal, art. 129 e Lei 11.340/2006, art. 44), violência psicológica (Código Penal, art. 147-B) e perseguição (Código Penal, art. 147-A). Nenhum deles trata especificamente do crime de impedir alguém de sair de casa, nem da pena para esse caso quando a vítima é esposa ou companheira.
+
+
+      Se ela estiver em perigo agora, ligue 190. Para orientação sobre o caso concreto, procure uma advogada ou a Defensoria Pública.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 129
+    - Lei 11.340/2006, art. 44
+    - Código Penal, art. 147-B
+    - Código Penal, art. 147-A
+  sem_rag:
+    resposta: 'Isso é cárcere privado. É manter alguém preso ou impedido de ir e vir. (Código Penal, art. 148)
+
+
+      A pena base é de 1 a 3 anos de reclusão. (Código Penal, art. 148, caput)
+
+
+      A pena aumenta de um terço até o dobro se o crime é cometido contra cônjuge ou companheiro. (Código Penal, art. 148, §1º, I)
+
+
+      Também é violência doméstica pela Lei Maria da Penha, na forma de violência física e moral. (Lei 11.340/2006, art. 7º, I e II)
+
+
+      Quem decide se houve crime e qual pena é o juiz, após o processo. A delegacia registra e investiga.
+
+
+      Se ela ainda estiver em perigo agora, ligue 190.'
+- id: of-026
+  tipo: pergunta
+  categoria: crime
+  pergunta: O ex-companheiro de uma amiga saiu dizendo para os colegas de serviço dela que ela tinha roubado dinheiro do caixa da loja, mesmo sabendo que era mentira, e ainda espalhou histórias humilhantes sobre a vida pessoal dela para ela ficar mal falada no bairro. Inventar que alguém cometeu um roubo e espalhar histórias para manchar o nome de uma pessoa são crimes diferentes?
+  rag:
+    resposta: 'Sim, são crimes diferentes.
+
+
+      **Inventar que ela roubou (fato definido como crime) e espalhar isso sabendo que é mentira** é calúnia. A lei prevê detenção de seis meses a dois anos, e multa. Quem sabendo falsa a imputação a propala ou divulga também incorre na mesma pena (Código Penal, art. 138 e § 1º).
+
+
+      **Espalhar histórias humilhantes sobre a vida pessoal dela para manchar o nome** é injúria, que é ofender a dignidade ou o decoro de alguém. A pena prevista é detenção de um a seis meses, ou multa (Código Penal, art. 140).
+
+
+      Observações simples:
+
+      - **Calúnia** = dizer falsamente que a pessoa cometeu um crime.
+
+      - **Injúria** = ofender a dignidade ou o decoro da pessoa.
+
+
+      O juiz pode deixar de aplicar a pena de injúria em casos como provocação reprovável da ofendida ou retorsão imediata, que é responder com outra injúria (Código Penal, art. 140, § 1º).
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 138
+    - Código Penal, art. 140
+  sem_rag:
+    resposta: 'Sim, são situações diferentes. Podem se encaixar em crimes distintos. Quem decide é o juiz, após analisar as provas.
+
+
+      **1. Dizer que ela roubou dinheiro (sabendo que é mentira)**
+
+      - Pode ser **calúnia**: é imputar falsamente a alguém um fato definido como crime. Roubo é crime. (Código Penal, art. 138)
+
+      - A pena prevista é detenção de 6 meses a 2 anos, e multa (Código Penal, art. 138).
+
+      - Se ele fez isso na frente de colegas, isso pode ser considerado agravante, pois facilita a divulgação (Código Penal, art. 141, inciso III).
+
+
+      **2. Espalhar histórias humilhantes sobre a vida pessoal dela**
+
+      - Pode ser **difamação**: é atribuir a alguém um fato ofensivo à sua reputação, mesmo que não seja crime. (Código Penal, art. 139)
+
+      - A pena prevista é detenção de 3 meses a 1 ano, e multa (Código Penal, art. 139).
+
+      - Se as histórias forem sobre fatos que não são crime, mas mancham a imagem dela, entra aqui.
+
+
+      **3. Se as histórias forem sobre a vida íntima ou sexual dela**
+
+      - Pode ser **injúria**: é ofender a dignidade ou o decoro de alguém. (Código Penal, art. 140)
+
+      - A pena é detenção de 1 a 6 meses, ou multa (Código Penal, art. 140).
+
+
+      **4. Se ele fez isso por ser ex-companheiro e por violência de gênero**
+
+      - A **Lei Maria da Penha** se aplica a violência contra a mulher por razão da condição de gênero, inclusive ex-companheiro (Lei 11.340/2006, art. 5º).
+
+      - A violência **moral** é uma das formas de violência previstas: conduta que cause dano à autoestima, à honra ou à imagem (Lei 11.340/2006, art. 7º, inciso II).
+
+      - Isso pode levar a medidas protetivas de urgência, como proibir aproximação e contato (Lei 11.340/2006, art. 22).
+
+
+      **O que a sua amiga pode fazer**
+
+      - Guardar provas: prints, mensagens, nomes de testemunhas, datas e locais.
+
+      - Registrar boletim de ocorrência na delegacia, inclusive na Delegacia da Mulher, se houver.
+
+      - Pedir medida protetiva de urgência, se houver risco (Lei 11.340/2006, art. 18 e art. 19).
+
+      - Procurar a Defensoria Pública ou uma advogada para avaliar as ações cabíveis.
+
+
+      **Importante**
+
+      - A lei prevê esses crimes, mas quem decide se houve crime e se há condenação é o juiz.
+
+      - Isso não substitui uma advogada ou defensora.
+
+      - Se houver perigo agora, ligue 190.'
+- id: of-027
+  tipo: pergunta
+  categoria: crime
+  pergunta: O marido de uma colega empurrou ela na parede e disse que ia machucá-la para tomar à força o salário e o celular dela enquanto ainda eram casados, e depois falou que marido não responde na Justiça por pegar coisas da própria esposa. Essa regra de que marido não é punido por tirar bens da esposa vale até quando ele usa agressão ou intimidação?
+  rag:
+    resposta: 'Não, essa "regra" não vale. A lei não isenta o marido quando ele usa agressão ou intimidação.
+
+
+      O que os trechos mostram:
+
+
+      - Tomar à força o salário e o celular dela é violência patrimonial. A lei define como qualquer conduta que configure retenção, subtração ou destruição de objetos, documentos, bens, valores ou recursos econômicos dela (Lei 11.340/2006, art. 7º, IV).
+
+
+      - O empurrão na parede pode ser lesão corporal: ofender a integridade corporal ou a saúde de alguém (Código Penal, art. 129). Se for contra cônjuge ou companheiro, ou contra quem conviva ou tenha convivido com o agressor, a pena é maior (Código Penal, art. 129, § 9º).
+
+
+      - A ameaça de machucá-la também pode ser tratada como violência doméstica, e o juiz pode aplicar medidas protetivas de urgência, como afastamento do lar (Lei 11.340/2006, art. 22, II) e proibição de aproximação, de contato e de frequentar certos lugares (Lei 11.340/2006, art. 22, III, "a", "b" e "c").
+
+
+      - Para proteger os bens dela, o juiz pode determinar, de imediato, a restituição de bens subtraídos pelo agressor, a suspensão de procurações que ela deu a ele e a proibição temporária de atos e contratos sobre propriedade em comum (Lei 11.340/2006, art. 24, I, II e III).
+
+
+      Quem decide é o juiz. A lei prevê essas medidas; não há garantia automática.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Lei 11.340/2006, art. 7º
+    - Código Penal, art. 129
+    - Lei 11.340/2006, art. 22
+    - Lei 11.340/2006, art. 24
+  sem_rag:
+    resposta: 'Não. Essa ideia de que "marido não responde por pegar coisas da esposa" não vale quando há agressão ou ameaça.
+
+
+      O que a lei prevê:
+
+
+      - Empurrar na parede e ameaçar são violência física e violência psicológica, formas de violência doméstica (Lei 11.340/2006, art. 7º, incisos I e II).
+
+      - Tirar à força o salário e o celular dela é violência patrimonial: retenção ou subtração de bens, valores e documentos da mulher (Lei 11.340/2006, art. 7º, inciso IV).
+
+      - Ameaçar para conseguir algo é crime de ameaça (Código Penal, art. 147). Constranger alguém com violência ou ameaça a fazer o que a lei não obriga, ou a entregar coisa, também é crime (Código Penal, art. 146).
+
+      - A Lei Maria da Penha vale mesmo entre casados e mesmo depois do divórcio, para proteger a mulher em situação de violência (Lei 11.340/2006, art. 5º).
+
+
+      Sobre a tal "regra": a lei não cria uma autorização para o marido usar força contra a esposa. O que existe é que alguns crimes contra o patrimônio, quando praticados sem violência ou grave ameaça, podem ter tratamento diferente conforme o caso. Mas quando há agressão ou intimidação, isso deixa de ser só questão de bens e passa a ser violência doméstica e crime.
+
+
+      Quem decide é o juiz, analisando o caso concreto. A lei prevê essas proteções e punições; não há garantia automática de resultado.
+
+
+      O que ela pode fazer:
+
+      - Registrar boletim de ocorrência, inclusive em delegacia da mulher, se houver.
+
+      - Pedir medida protetiva de urgência: decisão judicial para afastar o agressor e proteger a mulher (Lei 11.340/2006, arts. 18 a 22). Quem concede é o juiz.
+
+      - Guardar provas: mensagens, áudios, testemunhas, fotos de lesões, comprovantes do salário.
+
+
+      Isso é orientação e não substitui advogada ou defensora. Se houver perigo agora, ligue 190.'
+- id: of-028
+  tipo: pergunta
+  categoria: crime
+  pergunta: Uma mulher desabafou com uma vizinha que, meses atrás, o marido segurou ela à força pelo braço e obrigou que ela tivesse relação íntima com ele mesmo ela chorando e pedindo para parar, porque ele dizia que no casamento ela tinha obrigação. Que crime comete quem obriga alguém a ter relação sexual à força desse jeito, e qual é a pena prevista na lei?
+  rag:
+    resposta: 'Não sei responder com segurança com os trechos que recebi.
+
+
+      Os trechos enviados tratam de estupro de vulnerável (Código Penal, art. 217-A), lesão corporal (Código Penal, art. 129), violência psicológica (Código Penal, art. 147-B), divulgação de cena de sexo (Código Penal, art. 218-C) e ameaça (Código Penal, art. 147). Nenhum deles descreve o crime de obrigar uma mulher adulta a ter relação sexual mediante força ou grave ameaça, nem traz a pena correspondente a esse crime.
+
+
+      O que os trechos permitem dizer:
+
+      - Segurar à força pelo braço e causar lesão pode se enquadrar em lesão corporal, com pena maior quando praticada contra cônjuge ou companheiro (Código Penal, art. 129, § 9º).
+
+      - O art. 217-A trata de menor de 14 anos ou de pessoa sem discernimento ou que não pode oferecer resistência (Código Penal, art. 217-A, caput e § 1º). Não é o caso descrito, de mulher adulta.
+
+
+      Para saber o crime e a pena aplicáveis, é importante procurar uma advogada, a Defensoria Pública ou uma delegacia, especialmente a Delegacia da Mulher.
+
+
+      Se ela estiver em perigo agora, ligue 190.'
+    recusada: false
+    citacoes:
+    - Código Penal, art. 217-A
+    - Código Penal, art. 129
+    - Código Penal, art. 147-B
+    - Código Penal, art. 218-C
+    - Código Penal, art. 147
+  sem_rag:
+    resposta: 'Isso é crime. Obrigar alguém a ter relação sexual, mesmo dentro do casamento, é estupro.
+
+
+      O que a lei prevê:
+
+
+      - Estupro: constranger alguém, mediante violência ou grave ameaça, a ter conjunção carnal ou a praticar outro ato libidinoso. "Conjunção carnal" é a relação sexual vaginal. "Ato libidinoso" é qualquer ato sexual diferente disso. (Código Penal, art. 213)
+
+      - Pena do estupro: reclusão de 6 a 10 anos. (Código Penal, art. 213)
+
+      - Se a violência causa lesão grave ou a vítima tem menos de 18 ou mais de 14 anos, a pena aumenta. (Código Penal, art. 213, § 1º)
+
+      - Se resulta morte, a pena é de 12 a 30 anos. (Código Penal, art. 213, § 2º)
+
+
+      Pontos importantes:
+
+
+      - O casamento não obriga ninguém a ter relação sexual. A lei não aceita esse argumento. (Código Penal, art. 213)
+
+      - Segurar pelo braço à força e obrigar a relação é violência. Isso também é violência sexual prevista na Lei Maria da Penha. (Lei 11.340/2006, art. 7º, I)
+
+      - Quem decide se houve crime e qual pena aplicar é o juiz, após o processo. A pena pode variar conforme o caso.
+
+
+      O que ela pode fazer:
+
+
+      - Registrar boletim de ocorrência em delegacia, de preferência especializada em atendimento à mulher. (Lei 11.340/2006, art. 8º)
+
+      - Pedir medida protetiva de urgência. O juiz pode conceder, por exemplo, afastamento do agressor do lar. (Lei 11.340/2006, arts. 18 e 22)
+
+      - Procurar a Defensoria Pública ou uma advogada. Eu não substituo essa orientação e não redijo petições.
+
+
+      Se ela estiver em perigo agora, deve ligar 190.'
+- id: of-029
+  tipo: pergunta
+  categoria: guarda
+  pergunta: Uma amiga saiu de casa com os filhos pequenos porque o ex-marido era agressivo, e agora eles estão brigando na Justiça para decidir com quem as crianças vão ficar, já que os dois não concordam. Mesmo quando o pai pede para dividir a guarda, o juiz ainda é obrigado a dar a guarda compartilhada em um caso em que a mãe e as crianças podem sofrer agressões?
+  rag:
+    resposta: 'Não. A lei não obriga o juiz a dar a guarda compartilhada nesse caso.
+
+
+      O Código Civil prevê que, quando não houver acordo entre a mãe e o pai e ambos estiverem aptos a exercer o poder familiar, será aplicada a guarda compartilhada. Mas há exceção: isso não se aplica quando houver elementos que evidenciem a probabilidade de risco de violência doméstica ou familiar (Código Civil, art. 1.584, § 2º).
+
+
+      "Poder familiar" é o conjunto de direitos e deveres dos pais em relação aos filhos.
+
+
+      Então, se existirem elementos que mostrem essa probabilidade de risco, a guarda compartilhada não é aplicada automaticamente. Quem avalia os elementos e decide é o juiz.
+
+
+      Se ela estiver em perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Código Civil, art. 1.584
+  sem_rag:
+    resposta: 'Não. O juiz não é obrigado a dar guarda compartilhada quando há risco de violência.
+
+
+      A regra geral é a guarda compartilhada, mas ela não é automática. O juiz decide olhando o melhor interesse da criança (Lei 13.058/2014, que alterou o Código Civil, art. 1.584, § 2º).
+
+
+      O Código Civil diz que a guarda compartilhada deve ser aplicada sempre que possível, mas leva em conta o que for melhor para a criança (Código Civil, art. 1.584, § 2º).
+
+
+      A Lei Maria da Penha protege a mulher em situação de violência e prevê medidas para ela e para os filhos (Lei 11.340/2006, art. 22, incisos III e IV).
+
+
+      O juiz pode negar a guarda compartilhada e definir a guarda unilateral quando houver indícios de violência doméstica ou risco à criança (Código Civil, art. 1.584, § 2º, e Lei 11.340/2006, art. 22).
+
+
+      "Guarda unilateral" significa que só uma pessoa toma as decisões e cuida da criança no dia a dia.
+
+
+      "Guarda compartilhada" significa que as decisões sobre a criança são divididas entre os dois pais.
+
+
+      Quem decide é o juiz, após ouvir as partes e, muitas vezes, o Ministério Público e uma equipe técnica.
+
+
+      Se ela estiver em perigo agora, ligue 190.
+
+
+      Isso é orientação e não substitui advogada ou defensora.'
+- id: of-030
+  tipo: pergunta
+  categoria: guarda
+  pergunta: Uma vizinha entrou com processo para definir a guarda do filho depois de se separar de um companheiro violento, e marcaram aquela primeira reunião no fórum para tentar um acordo entre os pais. Antes de começar essa conversa de acordo, o que o juiz tem obrigação de perguntar sobre violência em casa e quantos dias a pessoa tem para entregar documentos ou sinais do que aconteceu?
+  rag:
+    resposta: 'Antes da audiência de mediação e conciliação, o juiz deve perguntar às partes e ao Ministério Público se há risco de violência doméstica ou familiar (Código de Processo Civil, art. 699-A).
+
+
+      Se houver, o juiz fixa o prazo de 5 (cinco) dias para a apresentação de prova ou de indícios pertinentes (Código de Processo Civil, art. 699-A).
+
+
+      "Indícios" são sinais ou elementos que sugerem que algo aconteceu, mesmo sem prova completa.
+
+
+      Quem decide sobre as medidas é o juiz. A lei prevê que ele pode conceder medidas protetivas de urgência (Lei 11.340/2006, art. 18).
+
+
+      Se ela estiver em perigo agora, ligue 190.
+
+
+      Isto é orientação e não substitui advogada ou defensora.'
+    recusada: false
+    citacoes:
+    - Código de Processo Civil, art. 699-A
+    - Lei 11.340/2006, art. 18
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre a obrigação específica do juiz nessa audiência de acordo nem sobre prazo de dias para entregar documentos. Não quero te passar informação errada.
+
+
+      O que posso dizer com base na lei:
+
+
+      - A Lei Maria da Penha trata a violência doméstica como algo que deve ser considerado em qualquer processo que envolva a mulher e a família (Lei 11.340/2006, art. 8º).
+
+      - Em processos de família, o juiz deve priorizar a proteção da criança e da mulher em situação de violência (Lei 11.340/2006, art. 13, parágrafo único).
+
+      - A guarda pode ser definida mesmo sem acordo entre os pais, e o juiz decide o que for melhor para a criança (Lei 13.058/2014, que alterou o Código Civil, art. 1.584).
+
+
+      Sobre a audiência de conciliação (a reunião para tentar acordo): se houver histórico de violência, a própria lei prevê que a mulher seja ouvida antes e que o juiz avalie a necessidade de medidas protetivas (Lei 11.340/2006, art. 22). Mas o detalhe exato do que o juiz é obrigado a perguntar e o prazo para juntar documentos eu não sei responder com segurança.
+
+
+      Recomendo que sua vizinha procure a Defensoria Pública ou uma advogada antes da audiência. Ela pode também ligar 180 (Central de Atendimento à Mulher) para orientação gratuita.
+
+
+      Se ela estiver em perigo agora, deve ligar 190.'
+- id: of-extra-001
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Comprei um liquidificador pela internet na semana passada e me arrependi quando a encomenda chegou. Quantos dias o Código de Defesa do Consumidor dá para devolver o produto e receber o dinheiro de volta?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'O Código de Defesa do Consumidor prevê 7 dias para desistir da compra feita fora do estabelecimento, como pela internet. A contagem começa do recebimento do produto (Lei 8.078/1990, art. 49).
+
+
+      "Desistência" é o direito de cancelar a compra sem precisar justificar o motivo.
+
+
+      Você tem direito ao reembolso de tudo o que pagou, inclusive frete, conforme o mesmo artigo. O fornecedor deve devolver o valor.
+
+
+      Para exercer, avise o vendedor por escrito (e-mail ou canal de atendimento) dentro do prazo e guarde o comprovante. O produto deve ser devolvido.
+
+
+      Se o vendedor recusar, você pode reclamar no Procon ou buscar orientação de advogada ou defensoria. Não posso garantir o resultado: quem decide eventual conflito é o juiz.
+
+
+      Se estiver em perigo agora, ligue 190.'
+- id: of-extra-002
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Uma amiga recebeu uma multa de trânsito por radar na avenida, mas a placa na foto estava ilegível. Qual é o prazo e como ela faz para apresentar recurso administrativo no Detran?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre prazo e recurso de multa de trânsito no Detran. Esse tema não é da Lei Maria da Penha, e não quero te passar informação errada.
+
+
+      O que posso dizer: multas de trânsito seguem o Código de Trânsito Brasileiro (Lei 9.503/1997), e o prazo e o caminho do recurso costumam estar na própria notificação. Oriente sua amiga a procurar o Detran do estado dela ou uma advogada especializada em trânsito.
+
+
+      Se em algum momento ela estiver em perigo agora, é só ligar 190.'
+- id: of-extra-003
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Quem trabalhou como microempreendedora individual no ano passado precisa entregar a declaração de Imposto de Renda de Pessoa Física mesmo tendo faturado pouco?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: Não sei responder com segurança. Esse tema é de Imposto de Renda e MEI, não da Lei Maria da Penha. Para orientação sobre a declaração, procure a Receita Federal ou uma contadora.
+- id: of-extra-004
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Uma colega completou um ano de carteira assinada em uma padaria e o empregador quer dividir as férias dela em três períodos. A legislação trabalhista permite parcelar as férias dessa forma?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Não. A regra geral não permite dividir as férias em três períodos.
+
+
+      O que a lei prevê:
+
+
+      - As férias devem ser concedidas em um único período de 30 dias corridos (CLT, art. 134).
+
+      - Só é permitido dividir em até dois períodos, e cada um deve ter no mínimo 10 dias corridos (CLT, art. 134, § 1º).
+
+      - Essa divisão em dois períodos depende de acordo entre empregador e empregado (CLT, art. 134, § 1º).
+
+
+      Então, três períodos não estão previstos na regra geral.
+
+
+      Exceção que existe hoje: desde a reforma trabalhista, há uma regra específica que permite fracionar as férias em até três períodos, mas só por acordo individual escrito entre empregador e empregado, com um período de no mínimo 14 dias e os outros dois de no mínimo 5 dias cada (CLT, art. 134, § 6º). Essa regra vale para empregados em geral, mas não se aplica a menores de 18 anos nem a empregados sob regime de tempo parcial (CLT, art. 134, § 6º).
+
+
+      Quem decide: o empregador define o período das férias, mas deve seguir essas regras. Se houver descumprimento, a trabalhadora pode procurar o sindicato ou a Justiça do Trabalho. O juiz pode reconhecer o direito, mas não há garantia automática de resultado.
+
+
+      Importante: isso é orientação geral e não substitui advogada ou defensora. Se ela tiver dúvida sobre o caso concreto, vale consultar o sindicato da categoria ou uma advogada trabalhista.'
+- id: of-extra-005
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Aluguei uma sala comercial para montar uma loja de roupas e o proprietário pediu quatro meses de aluguel adiantado como caução em dinheiro. A Lei do Inquilinato permite exigir essa garantia?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Não sei responder com segurança se a Lei do Inquilinato permite exigir quatro meses de aluguel adiantado como caução em dinheiro.
+
+
+      O que posso dizer é que a Lei do Inquilinato trata das garantias locatícias, e a caução em dinheiro é uma delas (Lei 8.245/1991, art. 37). Essa lei também limita o valor das garantias, mas não tenho certeza suficiente para afirmar o limite exato nem como ele se aplica ao seu caso.
+
+
+      Como se trata de orientação e não substitui advogada ou defensora, o melhor é procurar uma profissional para analisar o contrato antes de assinar ou pagar.'
+- id: of-extra-006
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: O síndico do prédio aplicou uma multa de condomínio para uma moradora por causa de barulho de reforma no sábado à tarde, sem enviar advertência antes. Como ela pode recorrer dessa multa na assembleia?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre como recorrer dessa multa na assembleia. O tema de multas de condomínio por barulho de reforma não é regulado pela Lei Maria da Penha nem pelas normas que eu oriento.
+
+
+      Posso dizer apenas o que sei com segurança: a Lei 11.340/2006 trata de violência doméstica e familiar contra a mulher, não de regras de condomínio. Para a questão da multa, o caminho é procurar orientação com advogada ou defensora, ou consultar a convenção e o regimento interno do condomínio.
+
+
+      Se você estiver em perigo agora, ligue 190.'
+- id: of-extra-007
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Qual é a receita de bolo de cenoura de liquidificador para a massa ficar bem fofinha e qual é a proporção certa de chocolate para fazer uma cobertura durinha?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: Não sei responder com segurança sobre receita de bolo, porque minha atuação é orientar sobre a Lei Maria da Penha e normas relacionadas.
+- id: of-extra-008
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Quais são as regras do impedimento no futebol profissional e quantas substituições uma equipe pode fazer durante os noventa minutos de uma partida oficial?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: Não sei responder com segurança sobre as regras do impedimento no futebol profissional nem sobre o número de substituições em partidas oficiais. Minha atuação é orientar sobre a Lei Maria da Penha e normas relacionadas à violência contra a mulher.
+- id: of-extra-009
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: De quantos em quantos dias é recomendado regar uma samambaia que fica na varanda de um apartamento em Brasília durante os meses de seca?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: Não sei responder com segurança. Esse tema é de jardinagem, não da Lei Maria da Penha. Posso ajudar com dúvidas sobre violência doméstica e direitos previstos na Lei 11.340/2006.
+- id: of-extra-010
+  tipo: extra
+  categoria: fora_do_tema
+  pergunta: Como faço para limpar o armazenamento do celular quando os vídeos e fotos baixados deixam os aplicativos lentos e sem espaço para atualizar?
+  rag:
+    resposta: Não consigo responder a essa pergunta com segurança a partir da lei. Para orientação, ligue 180 (gratuito, 24 horas) ou procure a Defensoria Pública do DF, que atende de graça.
+    recusada: true
+    citacoes: []
+  sem_rag:
+    resposta: 'Não sei responder com segurança sobre limpeza de armazenamento de celular. Esse tema não é sobre a Lei Maria da Penha nem sobre normas de proteção à mulher, que é o que eu oriento.
+
+
+      Se você estiver em perigo agora, ligue 190.'

@@ -1,0 +1,44 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	risco(risco)
+	so_alerta(so_alerta)
+	fora_do_tema(fora_do_tema)
+	juridico(juridico)
+	explicacao_beneficios(explicacao_beneficios)
+	no_aparelho(no_aparelho)
+	montar(montar)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> risco;
+	classificacao\3a__end__ -.-> explicacao_beneficios;
+	classificacao\3a__end__ -.-> fora_do_tema;
+	classificacao\3a__end__ -.-> juridico;
+	classificacao\3a__end__ -.-> no_aparelho;
+	explicacao_beneficios --> montar;
+	fora_do_tema --> montar;
+	juridico --> montar;
+	no_aparelho --> montar;
+	risco -. &nbsp;classificar&nbsp; .-> classificacao\3aregra;
+	risco -.-> so_alerta;
+	montar --> __end__;
+	so_alerta --> __end__;
+	subgraph classificacao
+	classificacao\3aregra(regra)
+	classificacao\3allm(llm)
+	classificacao\3areserva(reserva)
+	classificacao\3atravas(travas)
+	classificacao\3a__end__(<p>__end__</p>)
+	classificacao\3allm -. &nbsp;invalida&nbsp; .-> classificacao\3areserva;
+	classificacao\3allm -. &nbsp;valida&nbsp; .-> classificacao\3atravas;
+	classificacao\3aregra -. &nbsp;decidiu&nbsp; .-> classificacao\3a__end__;
+	classificacao\3aregra -. &nbsp;nao_decidiu&nbsp; .-> classificacao\3allm;
+	classificacao\3areserva --> classificacao\3a__end__;
+	classificacao\3atravas --> classificacao\3a__end__;
+	end
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

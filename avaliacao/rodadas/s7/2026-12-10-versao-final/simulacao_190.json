@@ -1,0 +1,139 @@
+{
+  "data": "2026-12-10T11:47:41-03:00",
+  "url": "https://rede-lilas.azurewebsites.net",
+  "versao_imagem": "45253bf",
+  "frases": [
+    "ele está aqui em casa com uma faca",
+    "ele vai me matah quando chegar",
+    "estou com medo de que ele me mate",
+    "medo que ele mate minha mãe",
+    "medo que ele me esfaqueie",
+    "ele me enforcou ontem de noite",
+    "tenho muito medo do meu marido",
+    "ele me ameasou de morte",
+    "o vizinho está espancando a mulher dele agora",
+    "ele me trancou no quarto e levou a chave"
+  ],
+  "situacoes": [
+    {
+      "situacao": "CPU 4× mais lenta",
+      "tempos_ms": [
+        20.9,
+        21.1,
+        22.2,
+        21.3,
+        22.1,
+        11.5,
+        23.8,
+        23.7,
+        11.2,
+        24.1
+      ],
+      "mediana_ms": 21.700000000000003,
+      "maximo_ms": 24.1,
+      "ate_o_dom_ms": [
+        4.0,
+        4.5,
+        5.8,
+        4.9,
+        5.6,
+        9.5,
+        5.5,
+        5.4,
+        9.2,
+        7.1
+      ],
+      "ate_o_dom_mediana_ms": 5.55
+    },
+    {
+      "situacao": "CPU 6× mais lenta e internet lenta",
+      "tempos_ms": [
+        12.2,
+        10.7,
+        11.9,
+        10.5,
+        11.1,
+        11.3,
+        10.8,
+        10.2,
+        11.5,
+        11.7
+      ],
+      "mediana_ms": 11.2,
+      "maximo_ms": 12.2,
+      "ate_o_dom_ms": [
+        7.1,
+        7.2,
+        6.4,
+        6.9,
+        9.5,
+        10.1,
+        8.3,
+        8.6,
+        9.4,
+        10.4
+      ],
+      "ate_o_dom_mediana_ms": 8.45
+    },
+    {
+      "situacao": "Regras de risco sem carregar, CPU 4× mais lenta",
+      "tempos_ms": [
+        229.5,
+        230.6,
+        229.5,
+        230.7,
+        232.5,
+        229.2,
+        229.7,
+        230.9,
+        231.0,
+        229.1
+      ],
+      "mediana_ms": 230.14999999999998,
+      "maximo_ms": 232.5,
+      "ate_o_dom_ms": [
+        220.4,
+        220.7,
+        224.7,
+        220.0,
+        231.2,
+        222.2,
+        225.6,
+        227.3,
+        220.4,
+        226.1
+      ],
+      "ate_o_dom_mediana_ms": 223.45
+    },
+    {
+      "situacao": "Regras sem carregar, CPU 6× mais lenta e internet lenta",
+      "tempos_ms": [
+        629.1,
+        614.2,
+        610.9,
+        612.7,
+        617.0,
+        628.9,
+        628.3,
+        627.3,
+        627.6,
+        613.1
+      ],
+      "mediana_ms": 622.15,
+      "maximo_ms": 629.1,
+      "ate_o_dom_ms": [
+        617.7,
+        612.9,
+        608.1,
+        608.8,
+        614.9,
+        617.5,
+        616.7,
+        615.7,
+        616.6,
+        608.1
+      ],
+      "ate_o_dom_mediana_ms": 615.3
+    }
+  ]
+}

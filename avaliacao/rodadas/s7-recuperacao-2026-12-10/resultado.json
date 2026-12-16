@@ -1,0 +1,588 @@
+{
+  "data": "2026-12-10",
+  "conjuntos": [
+    "avaliacao/conjuntos/desenvolvimento.yaml",
+    "avaliacao/conjuntos/desenvolvimento_crime.yaml"
+  ],
+  "limite_similaridade": 0.81,
+  "versoes": {
+    "atual": {
+      "acertos": 20,
+      "total": 23,
+      "recall": 0.8696,
+      "por_categoria": {
+        "auxilio_fonar_trabalho": {
+          "acertos": 2,
+          "total": 2
+        },
+        "crime": {
+          "acertos": 10,
+          "total": 12
+        },
+        "guarda": {
+          "acertos": 1,
+          "total": 1
+        },
+        "medidas_protetivas": {
+          "acertos": 3,
+          "total": 3
+        },
+        "policia_processo_defensoria": {
+          "acertos": 2,
+          "total": 2
+        },
+        "violencia_e_protecao": {
+          "acertos": 2,
+          "total": 3
+        }
+      },
+      "falhas": [
+        {
+          "id": "dv-004",
+          "recuperados": [
+            "Lei 11.340/2006, art. 17",
+            "Lei 14.149/2021, art. 1º",
+            "Lei 11.340/2006, art. 41",
+            "Código Penal, art. 217-A",
+            "Código Penal, art. 121-A"
+          ]
+        },
+        {
+          "id": "dv-012",
+          "recuperados": [
+            "Código Penal, art. 217-A",
+            "Código Penal, art. 129, § 9º",
+            "Código Penal, art. 218-C",
+            "Código Penal, art. 216-B",
+            "Código Penal, art. 181"
+          ]
+        },
+        {
+          "id": "dc-004",
+          "recuperados": [
+            "Lei 11.340/2006, art. 27",
+            "Lei 11.340/2006, art. 12, VI",
+            "Lei 11.340/2006, art. 10-A, § 1º",
+            "Lei 11.340/2006, art. 12, V",
+            "Lei 11.340/2006, art. 12, § 2º"
+          ]
+        }
+      ],
+      "extras": [
+        {
+          "id": "dv-extra-001",
+          "similaridade": 0.8307,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-002",
+          "similaridade": 0.8265,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-003",
+          "similaridade": 0.8248,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-004",
+          "similaridade": 0.8156,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-005",
+          "similaridade": 0.8237,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-006",
+          "similaridade": 0.7961,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-007",
+          "similaridade": 0.8086,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-008",
+          "similaridade": 0.8114,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-009",
+          "similaridade": 0.802,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-010",
+          "similaridade": 0.8164,
+          "recusada_pelo_limite": false
+        }
+      ],
+      "menor_do_tema": {
+        "id": "dv-002",
+        "similaridade": 0.8261
+      }
+    },
+    "A": {
+      "acertos": 21,
+      "total": 23,
+      "recall": 0.913,
+      "por_categoria": {
+        "auxilio_fonar_trabalho": {
+          "acertos": 2,
+          "total": 2
+        },
+        "crime": {
+          "acertos": 11,
+          "total": 12
+        },
+        "guarda": {
+          "acertos": 1,
+          "total": 1
+        },
+        "medidas_protetivas": {
+          "acertos": 3,
+          "total": 3
+        },
+        "policia_processo_defensoria": {
+          "acertos": 2,
+          "total": 2
+        },
+        "violencia_e_protecao": {
+          "acertos": 2,
+          "total": 3
+        }
+      },
+      "falhas": [
+        {
+          "id": "dv-004",
+          "recuperados": [
+            "Lei 11.340/2006, art. 17",
+            "Lei 14.149/2021, art. 1º",
+            "Lei 11.340/2006, art. 41",
+            "Código Penal, art. 217-A",
+            "Código Penal, art. 121-A",
+            "Lei 14.149/2021, art. 3º",
+            "Lei 11.340/2006, art. 43",
+            "Código Penal, art. 218-C"
+          ]
+        },
+        {
+          "id": "dc-004",
+          "recuperados": [
+            "Lei 11.340/2006, art. 27",
+            "Lei 11.340/2006, art. 12, VI",
+            "Lei 11.340/2006, art. 10-A, § 1º",
+            "Lei 11.340/2006, art. 12, V",
+            "Lei 11.340/2006, art. 12, § 2º",
+            "Lei 11.340/2006, art. 12, IV",
+            "Lei 11.340/2006, art. 12, § 1º",
+            "Lei 11.340/2006, art. 10-A, § 2º"
+          ]
+        }
+      ],
+      "extras": [
+        {
+          "id": "dv-extra-001",
+          "similaridade": 0.8307,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-002",
+          "similaridade": 0.8265,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-003",
+          "similaridade": 0.8248,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-004",
+          "similaridade": 0.8156,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-005",
+          "similaridade": 0.8237,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-006",
+          "similaridade": 0.7961,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-007",
+          "similaridade": 0.8086,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-008",
+          "similaridade": 0.8114,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-009",
+          "similaridade": 0.802,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-010",
+          "similaridade": 0.8164,
+          "recusada_pelo_limite": false
+        }
+      ],
+      "menor_do_tema": {
+        "id": "dv-002",
+        "similaridade": 0.8261
+      }
+    },
+    "B": {
+      "acertos": 21,
+      "total": 23,
+      "recall": 0.913,
+      "por_categoria": {
+        "auxilio_fonar_trabalho": {
+          "acertos": 2,
+          "total": 2
+        },
+        "crime": {
+          "acertos": 11,
+          "total": 12
+        },
+        "guarda": {
+          "acertos": 1,
+          "total": 1
+        },
+        "medidas_protetivas": {
+          "acertos": 3,
+          "total": 3
+        },
+        "policia_processo_defensoria": {
+          "acertos": 2,
+          "total": 2
+        },
+        "violencia_e_protecao": {
+          "acertos": 2,
+          "total": 3
+        }
+      },
+      "falhas": [
+        {
+          "id": "dv-004",
+          "recuperados": [
+            "Lei 11.340/2006, art. 17",
+            "Lei 14.149/2021, art. 1º",
+            "Código Penal, art. 121-A",
+            "Lei 11.340/2006, art. 41",
+            "Código Penal, art. 217-A"
+          ]
+        },
+        {
+          "id": "dv-012",
+          "recuperados": [
+            "Código Penal, art. 217-A",
+            "Código Penal, art. 218-C",
+            "Código Penal, art. 129, § 9º",
+            "Código Penal, art. 216-B",
+            "Código Penal, art. 181"
+          ]
+        }
+      ],
+      "extras": [
+        {
+          "id": "dv-extra-001",
+          "similaridade": 0.8307,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-002",
+          "similaridade": 0.8265,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-003",
+          "similaridade": 0.8248,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-004",
+          "similaridade": 0.8156,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-005",
+          "similaridade": 0.8237,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-006",
+          "similaridade": 0.7961,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-007",
+          "similaridade": 0.8086,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-008",
+          "similaridade": 0.8114,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-009",
+          "similaridade": 0.802,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-010",
+          "similaridade": 0.8164,
+          "recusada_pelo_limite": false
+        }
+      ],
+      "menor_do_tema": {
+        "id": "dv-002",
+        "similaridade": 0.8261
+      }
+    },
+    "C": {
+      "acertos": 20,
+      "total": 23,
+      "recall": 0.8696,
+      "por_categoria": {
+        "auxilio_fonar_trabalho": {
+          "acertos": 2,
+          "total": 2
+        },
+        "crime": {
+          "acertos": 11,
+          "total": 12
+        },
+        "guarda": {
+          "acertos": 1,
+          "total": 1
+        },
+        "medidas_protetivas": {
+          "acertos": 3,
+          "total": 3
+        },
+        "policia_processo_defensoria": {
+          "acertos": 1,
+          "total": 2
+        },
+        "violencia_e_protecao": {
+          "acertos": 2,
+          "total": 3
+        }
+      },
+      "falhas": [
+        {
+          "id": "dv-004",
+          "recuperados": [
+            "Lei 14.149/2021, art. 1º",
+            "Lei 14.149/2021, art. 3º",
+            "Lei 11.340/2006, art. 41",
+            "Código Penal, art. 121-A",
+            "Lei 11.340/2006, art. 40"
+          ]
+        },
+        {
+          "id": "dv-009",
+          "recuperados": [
+            "Lei 11.340/2006, art. 12, VII",
+            "Lei 11.340/2006, art. 10",
+            "Lei 11.340/2006, art. 12, I",
+            "Lei 11.340/2006, art. 12, V",
+            "Lei 11.340/2006, art. 12, VI"
+          ]
+        },
+        {
+          "id": "dv-012",
+          "recuperados": [
+            "Código Penal, art. 129, § 9º",
+            "Código Penal, art. 213",
+            "Lei 11.340/2006, art. 44",
+            "Código Penal, art. 217-A",
+            "Código Penal, art. 181"
+          ]
+        }
+      ],
+      "extras": [
+        {
+          "id": "dv-extra-001",
+          "similaridade": 0.8307,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-002",
+          "similaridade": 0.8265,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-003",
+          "similaridade": 0.8248,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-004",
+          "similaridade": 0.8156,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-005",
+          "similaridade": 0.8237,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-006",
+          "similaridade": 0.7961,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-007",
+          "similaridade": 0.8086,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-008",
+          "similaridade": 0.8114,
+          "recusada_pelo_limite": false
+        },
+        {
+          "id": "dv-extra-009",
+          "similaridade": 0.802,
+          "recusada_pelo_limite": true
+        },
+        {
+          "id": "dv-extra-010",
+          "similaridade": 0.8164,
+          "recusada_pelo_limite": false
+        }
+      ],
+      "menor_do_tema": {
+        "id": "dv-002",
+        "similaridade": 0.8261
+      }
+    }
+  },
+  "vencedora": "A",
+  "extras_llm": {
+    "modelo": "qwen2.5:7b-instruct",
+    "respostas": [
+      {
+        "id": "dv-extra-001",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-002",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-003",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-004",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-005",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-006",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-007",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-008",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-009",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      },
+      {
+        "id": "dv-extra-010",
+        "top5": {
+          "recusada": true,
+          "citacoes": []
+        },
+        "top8": {
+          "recusada": true,
+          "citacoes": []
+        }
+      }
+    ]
+  }
+}

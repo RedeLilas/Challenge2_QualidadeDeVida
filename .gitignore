@@ -9,5 +9,25 @@ __pycache__/
 .venv/
 .pytest_cache/
 
+# Vetores do índice: gerados no build (uv run python -m app.rag.indice)
+dados/indice/
+
 # Sistema
 .DS_Store
+
+# Impeccable: capturas de revisão e estado local da máquina
+.impeccable/review/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+
+# Playwright MCP: capturas e snapshots das verificações no navegador
+.playwright-mcp/
+
+# Ensaios da medição de latência (scripts/medir_latencia.py --limite): nunca versionados
+avaliacao/rodadas/*-ensaio/
+
+# Site estático montado para o GitHub Pages (gerado por scripts/montar_site.py)
+_site/
+
+# Vetores das execuções do DAG de retreino (monitoramento/airflow): ~2 MB cada, refeitos a cada execução.
+avaliacao/rodadas/s7-retreino-airflow/*/vetores.npz
