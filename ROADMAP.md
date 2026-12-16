@@ -147,17 +147,19 @@ Comandos úteis no terminal: `openspec list`, `openspec view`, `openspec validat
 
 **Nunca cortar:** medição do 190 por texto, rodada do p95, alerta de 190, saída rápida, ausência de histórico e citação de fontes.
 
-### S7: Testes e refinamento (ter 08, qui 10, sex 11/12)
+### S7: Testes e refinamento (ter 08, qui 10, sex 11/12) ✅
 
 **Entregável do curso:** relatório final + apresentação.
 **Pronto quando:** todas as métricas medidas, **SUS ≥ 70** e relatório com a seção de limitações.
 
 | Mudança (proposta na terça, 08/12) | Status |
 | :--- | :--- |
-| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), monitoramento (alertas, Grafana e aviso de mudança do DeepSeek), custo, publicação com aprovação e DAG de retreino no Airflow (demonstração), relatório final e apresentação conferida com a rubrica (sexta) | Em andamento (20/24) |
-| `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Implementada e mesclada (PR #239, 8/9); publicação na #230, com a versão final |
-| `s7-github-pages`: site estático de documentação do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros | Em andamento (6/8; PR #241) |
-| `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Implementada (5/5): botões e testes no PR #238; conferência no iPhone e no Android em 10/12 (#236), com 7 de 11 endereços no lugar certo. As limitações entram no relatório final (tarefa 6.2 da `s7-validacao-final`) |
+| `s7-validacao-final`: SUS com colegas (terça e quinta), melhoria da recuperação do RAG calibrada no desenvolvimento e rodada oficial refeita, todas as métricas na versão final, pendências da S6 (#213, #214, #215 e achado 5), monitoramento (alertas, Grafana e aviso de mudança do DeepSeek), custo, publicação com aprovação e DAG de retreino no Airflow (demonstração), relatório final e apresentação conferida com a rubrica (sexta) | Arquivada em 16/12 (24/24) |
+| `s7-orquestrador-langgraph`: o orquestrador reescrito em LangGraph para aprender a ferramenta, sem mudar o contrato do `/orquestrar`, sem checkpointer e sem LangSmith, com diagrama gerado do código | Arquivada em 16/12 (9/9; PR #239, publicada em 10/12 com a versão final) |
+| `s7-github-pages`: site estático de documentação do projeto no GitHub Pages (apresentação, arquitetura, demonstração, métricas e documentos), sem recursos de terceiros | Arquivada em 16/12 (8/8; PR #241) |
+| `s7-rede-mapa`: "Ver no mapa" (Google Maps, busca só pelo endereço, com aviso sobre o histórico do Maps) e "Copiar endereço" nos cartões da tela "Onde buscar ajuda", antes da segunda rodada do SUS | Arquivada em 16/12 (5/5): botões e testes no PR #238; conferência no iPhone e no Android em 10/12 (#236), com 7 de 11 endereços no lugar certo. As limitações entram no relatório final (tarefa 6.2 da `s7-validacao-final`) |
+
+**Resultado:** 5 das 6 metas da apresentação foram atingidas na versão final (imagem `45253bf`, 10/12). A fidelidade ficou abaixo da meta. O critério do SUS não foi cumprido como medida: houve uma única resposta válida (nota 90), declarada nas limitações. O relatório e a apresentação estão prontos, e o ensaio completo levou 15 minutos, no limite da rubrica.
 
 **Pendência da S3:** melhorar a recuperação do RAG (5 das 30 perguntas oficiais sem o artigo aceito no top 5, 4 delas de "isso é crime?") e refazer a rodada oficial de precisão, declarada como refeita no relatório. Entra na `s7-validacao-final`.
 
@@ -266,3 +268,5 @@ A leitura de documento por foto saiu do projeto em 24/11.
 | 10/12 | Conferência de "Ver no mapa" e "Copiar endereço" no iPhone 11 (Safari) e no Moto G75 (Chrome), na versão final (#236): os dois botões funcionam, e 7 de 11 endereços caíram no lugar certo. CRAS Paranoá, Fercal e Guará ficam sem pino, e o CRAS Estrutural cai no Gama, com os mesmos endereços que a SEDES publica. A equipe trata isso como limitação do relatório e não corrige a base agora |
 | 11/12 | Na precisão jurídica, a recusa do sistema e a do modelo contam como acerto, porque encaminhar para a Defensoria e o Ligue 180 quando não há base na lei é o comportamento desejado. Decisão final, tomada depois da rodada oficial: `scripts/conferir.py` e a spec de avaliação passam a usar a regra, os `resultado.yaml` foram recalculados das correções gravadas (com a regra original guardada à parte) e o relatório declara a mudança. Versão final: 27/30 (90,0%; pela regra original, 19/30) |
 | 11/12 | A apresentação final conta 6 metas, sem a usabilidade, porque o SUS teve uma única resposta válida; 5 das 6 foram atingidas, e a usabilidade aparece nas limitações |
+| 16/12 | O `deepseek-flash` mudou da `DeepSeek-V4.1-Flash-1017` para a `1214` em 14/12, detectado pelo workflow (#271). Nas 15 perguntas de desenvolvimento, sem sinal de piora (12 com artigo aceito nas duas versões): o sistema não muda, e `avaliacao/modelo_producao.txt` passa para a 1214. As métricas finais continuam sendo as de 10/12, medidas com a 1017 |
+| 16/12 | S7 encerrada: ensaio completo em 15 minutos (limite da rubrica) e as quatro mudanças arquivadas. Fica em aberto a conferência da área jurídica sobre a frase de proteção no texto da #214 |

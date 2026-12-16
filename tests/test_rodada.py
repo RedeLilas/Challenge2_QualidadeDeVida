@@ -46,7 +46,9 @@ def pastas(tmp_path):
     conjuntos.mkdir()
     for tipo in ("desenvolvimento", "oficial"):
         (conjuntos / f"{tipo}.yaml").write_text(
-            yaml.safe_dump(dados_ficticios(tipo), allow_unicode=True, sort_keys=False), encoding="utf-8"
+            yaml.safe_dump(dados_ficticios(tipo), allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+            newline="\n",  # sem isso, o Windows grava CRLF, e os testes de fim de linha partem do LF
         )
     return conjuntos, rodadas
 

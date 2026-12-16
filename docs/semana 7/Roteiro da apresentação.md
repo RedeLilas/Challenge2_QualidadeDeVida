@@ -281,7 +281,7 @@ Cada área tem uma pessoa responsável: por padrão, quem apresenta os slides da
 - [ ] Conferir os números do slide 2 no Dossiê.
 - [ ] Opcional: nos slides 9 e 10, indicar que a recusa conta como acerto ("27/30 · recusa = acerto · meta ≥ 90%" e "Precisão (recusa = acerto)").
 - [x] Preencher os nomes da divisão e os responsáveis pelas perguntas (11/12; a equipe confirma os responsáveis).
-- [ ] Fazer o ensaio cronometrado (no máximo 15 minutos) e registrar o tempo.
+- [x] Fazer o ensaio cronometrado (no máximo 15 minutos) e registrar o tempo (15 minutos, no limite; `Ensaio da demonstração.md`).
 - [x] Ensaiar os passos da demonstração na URL publicada e o modo degradado na instância local (11/12, `Ensaio da demonstração.md`).
 - [ ] No dia, fazer uma transcrição de aquecimento, preencher um perfil fictício e deixar a instância local sem a chave aberta.
 - [ ] Testar os QR codes do slide 12 e o botão do mapa no computador da apresentação. O mapa foi atualizado para a versão final em 11/12: conferir que o site publicado já mostra "versão final, 11/12/2026" no topo do menu.

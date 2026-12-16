@@ -1,6 +1,6 @@
 # Roteiro do teste de usabilidade (SUS)
 
-Mudança: `openspec/changes/s7-validacao-final/` (decisões 1 e 2, tarefas 1.1, 1.3 e 4.3; issue #225).
+Mudança: `openspec/changes/archive/2026-12-16-s7-validacao-final/` (decisões 1 e 2, tarefas 1.1, 1.3 e 4.3; issue #225).
 Rodadas previstas: terça, 08/12, e quinta, 10/12/2026, com pelo menos 5 colegas no total. Em 10/12 a equipe decidiu parar com as duas sessões de 08/12 (design, decisão 1, "Decisões de 10/12"). Uma sessão nova segue este roteiro, com o próximo código livre (S03).
 
 ## Antes da sessão

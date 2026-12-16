@@ -1,6 +1,6 @@
 # Monitoramento
 
-Alertas, painel e aviso de mudança do modelo, sem dados da usuária (`openspec/changes/s7-validacao-final/`, decisão 8; spec `plataforma`, "Monitoramento sem dados da usuária" e "Aviso de mudança no modelo do provedor"; issue #247).
+Alertas, painel e aviso de mudança do modelo, sem dados da usuária (`openspec/changes/archive/2026-12-16-s7-validacao-final/`, decisão 8; spec `plataforma`, "Monitoramento sem dados da usuária" e "Aviso de mudança no modelo do provedor"; issue #247).
 
 O monitoramento usa só as **métricas agregadas** da plataforma. Os logs HTTP, os logs da aplicação e o Application Insights continuam desligados (decisão da S5), porque os logs HTTP trazem IP.
 
@@ -282,7 +282,7 @@ E o e-mail de teste do passo 3 chegou a cada endereço.
 
 ### 9. Registrar no design
 
-Em `openspec/changes/s7-validacao-final/design.md`, na decisão 8, com a data:
+Em `openspec/changes/archive/2026-12-16-s7-validacao-final/design.md`, na decisão 8, com a data:
 
 - o resultado do passo 2 (o teste de saúde entra ou não na métrica, o tempo da transcrição) e o limite, a janela e a agregação do alerta de tempo, e se o disparo depois de publicar é esperado;
 - as três regras criadas e o e-mail de teste recebido;

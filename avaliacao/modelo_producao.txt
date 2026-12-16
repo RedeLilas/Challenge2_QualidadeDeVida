@@ -7,4 +7,4 @@
 # (s7-validacao-final, decisão 8).
 #
 # Troque a linha só num PR, depois de rodar o conjunto de desenvolvimento com a versão nova.
-DeepSeek-V4.1-Flash-1017
+DeepSeek-V4.1-Flash-1214

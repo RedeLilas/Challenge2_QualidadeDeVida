@@ -59,15 +59,19 @@ A tabela de faixas de CEP SHALL conter as faixas do DF publicadas pela Busca Fai
 - **THEN** a validação dos dados falha e aponta as duas linhas
 
 ### Requirement: Busca por Região Administrativa
-O sistema SHALL listar os serviços mais próximos a partir da Região Administrativa, com nome, endereço, telefone e horário de funcionamento. A RA MUST vir do perfil ou da escolha na lista, e a distância aproximada MUST ser dada pela RA. O formulário e o filtro da tela de serviços MUST oferecer a mesma lista: as 37 RAs oficiais do DF (até a RA XXXVII, Ponte Alta, criada pela Lei Distrital 7.917/2026), cada uma com a fonte e a data de verificação registradas no design da mudança que alterar a lista. A fonte de cada RA MUST ser a lei de criação ou um documento oficial do GDF; uma RA conferida só em fonte secundária MUST ficar marcada como pendente, mais "Moro fora do DF" e "Prefiro não informar". Toda RA da lista MUST ter uma ordenação definida: a própria RA ou a RA mais próxima que tenha serviços.
+O sistema SHALL listar os serviços a partir da Região Administrativa, com nome, endereço, telefone e horário de funcionamento: primeiro os da RA, depois os das regiões vizinhas por fronteira e depois os demais do DF. A RA MUST vir do perfil ou da escolha na lista. A ordem MUST ser dada pela RA e pela fronteira entre as RAs, e não pela distância até a unidade (decisão da #215, 08/12/2026): a tela MUST chamar as vizinhas de "regiões vizinhas por fronteira" e MUST NOT dizer que elas são "próximas". O formulário e o filtro da tela de serviços MUST oferecer a mesma lista: as 37 RAs oficiais do DF (até a RA XXXVII, Ponte Alta, criada pela Lei Distrital 7.917/2026), cada uma com a fonte e a data de verificação registradas no design da mudança que alterar a lista. A fonte de cada RA MUST ser a lei de criação ou um documento oficial do GDF; uma RA conferida só em fonte secundária MUST ficar marcada como pendente, mais "Moro fora do DF" e "Prefiro não informar". Toda RA da lista MUST ter uma ordenação definida: a própria RA ou a RA com serviços em que ela entra no mapa agrupado.
 
 #### Scenario: Busca por RA
 - **WHEN** a usuária informa que mora em Ceilândia
-- **THEN** o sistema lista primeiro os serviços localizados em Ceilândia e depois os mais próximos em outras RAs
+- **THEN** o sistema lista primeiro os serviços localizados em Ceilândia, depois os das regiões vizinhas por fronteira e depois os demais do DF
 
 #### Scenario: RA sem serviço próprio na lista
 - **WHEN** a usuária informa que mora em Água Quente
-- **THEN** o sistema lista primeiro os serviços da RA usada na ordenação de Água Quente e das vizinhas dela, e explica que mostra os locais mais próximos de Água Quente
+- **THEN** o sistema lista primeiro os serviços da RA usada na ordenação de Água Quente (Recanto das Emas) e das vizinhas dela por fronteira, e explica que não há unidade em Água Quente e que mostra no topo as de Recanto das Emas e das regiões vizinhas por fronteira
+
+#### Scenario: Vizinhas por fronteira de Planaltina
+- **WHEN** a usuária informa que mora em Planaltina
+- **THEN** o sistema lista Planaltina, Arapoanga (que ordena como Planaltina), o grupo de Sobradinho (Fercal e Sobradinho II), Paranoá, Itapoã e as demais do DF; o aviso diz "regiões vizinhas por fronteira"; o selo de Arapoanga diz "Perto de Planaltina", e os selos de Fercal e Itapoã dizem "Vizinha de Planaltina por fronteira", com a RA agrupada indicada ("Fercal, região de Sobradinho")
 
 #### Scenario: Todas as RAs ordenáveis
 - **WHEN** o teste percorre as 37 RAs da lista
@@ -75,7 +79,7 @@ O sistema SHALL listar os serviços mais próximos a partir da Região Administr
 
 #### Scenario: Sem RA
 - **WHEN** a usuária marcou "Prefiro não informar" ou o perfil não tem RA
-- **THEN** a tela de serviços pede que ela escolha a RA para ver os locais mais próximos e mostra os plantões 24 horas primeiro
+- **THEN** a tela de serviços pede que ela escolha a RA para ver primeiro os locais da sua região e mostra os plantões 24 horas primeiro
 
 #### Scenario: Perfil antigo com "Outra RA do DF"
 - **WHEN** o perfil salvo no aparelho tem "Outra RA do DF"
@@ -95,3 +99,34 @@ O sistema SHALL retirar no aparelho o CEP escrito na conversa antes de qualquer 
 #### Scenario: Perfil antigo com CEP
 - **WHEN** o perfil salvo no aparelho tem o CEP 72215-110 no lugar da RA
 - **THEN** o perfil passa a não ter RA, nenhum CEP fica guardado, e nenhuma requisição é feita para a conversão
+
+### Requirement: Endereço no mapa e cópia do endereço
+Cada cartão da tela "Onde buscar ajuda" SHALL ter um link "Ver no mapa" e um botão "Copiar endereço". O link MUST abrir uma busca do Google Maps fora do app, numa nova aba, sem enviar a URL do app (sem referrer). A busca e o texto copiado MUST conter só o endereço da unidade, o CEP quando houver e "DF", e MUST NOT conter o nome nem o tipo da unidade. Cada cartão MUST mostrar, junto do link, o aviso de que o mapa abre fora do app e de que a busca pode ficar no histórico do Maps. A tela MUST NOT fazer requisição a terceiros antes de a usuária tocar em "Ver no mapa".
+
+#### Scenario: Busca só pelo endereço
+- **WHEN** a tela mostra o cartão do 1º Juizado de Violência Doméstica e Familiar
+- **THEN** o link "Ver no mapa" aponta para `https://www.google.com/maps/search/?api=1&query=` com o endereço do cartão, e a URL não contém "Juizado" nem "Violência"
+
+#### Scenario: Endereço sem "DF"
+- **WHEN** a tela mostra o cartão do CRAS Paranoá, cujo endereço não diz "DF"
+- **THEN** a busca termina com ", DF", para o Maps não procurar em outro estado
+
+#### Scenario: Aviso junto do link
+- **WHEN** a tela mostra qualquer cartão de serviço
+- **THEN** o cartão mostra o aviso sobre o histórico do Maps, e o link "Ver no mapa" tem esse aviso como descrição acessível
+
+#### Scenario: Link fora do app e sem referrer
+- **WHEN** a usuária toca em "Ver no mapa"
+- **THEN** o Maps abre numa nova aba ou no app do Maps, a tela do app continua aberta, e o link tem `rel="noopener noreferrer"`
+
+#### Scenario: Nenhuma requisição antes do toque
+- **WHEN** a usuária abre a tela "Onde buscar ajuda" e não toca em nenhum link
+- **THEN** nenhuma requisição vai para um domínio diferente do app
+
+#### Scenario: Copiar endereço
+- **WHEN** a usuária toca em "Copiar endereço" no cartão da DEAM I
+- **THEN** a área de transferência recebe o endereço e o CEP, sem "DEAM", e o cartão mostra "Endereço copiado"
+
+#### Scenario: Navegador recusa a cópia
+- **WHEN** o navegador não deixa copiar (por exemplo, sem permissão ou sem a API de área de transferência)
+- **THEN** o cartão diz que não foi possível copiar e pede para selecionar o endereço, e não mostra "Endereço copiado"
