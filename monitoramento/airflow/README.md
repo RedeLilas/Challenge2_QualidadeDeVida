@@ -1,6 +1,6 @@
 # DAG de retreino do RAG no Airflow (só local)
 
-Mudança: `openspec/changes/s7-validacao-final/` (decisão 10, tarefa 7.5; issue #248).
+Mudança: `openspec/changes/archive/2026-12-16-s7-validacao-final/` (decisão 10, tarefa 7.5; issue #248).
 
 **Isto não é publicado.** É uma demonstração local, para aprender o Airflow, como foi o LangGraph. Em produção, as poucas tarefas em lote do projeto ficam no GitHub Actions. O Airflow no Azure precisaria de agendador, servidor web e banco, o que não cabe bem no plano B3 e aumentaria o custo (decisão 10).
 

@@ -9,11 +9,11 @@
 
 - [x] 2.1 Escrever `site/index.html` e `site/estilo.css`, com o aviso acadêmico no cabeçalho, as seções da spec e a identidade visual lilás da Rede Lilás; verificação: `python scripts/montar_site.py` monta `_site/` sem erro, e `python -m http.server -d _site` mostra todas as seções (terça)
 - [x] 2.2 Incluir a arquitetura (SVG e link para o mapa), a demonstração (vídeo com `preload="none"` e a lista de passos em texto), os documentos e a tabela de métricas com os valores do ROADMAP de 08/12 ("não medido" para o SUS); verificação: `tests/test_site.py` passa, e a tabela tem todas as métricas do ROADMAP (quinta)
-- [ ] 2.3 Rodar o axe-core e as checagens de navegador (requisições só locais e sem cookie) com a marca `navegador`, em 390 px e 1280 px, e corrigir as violações; verificação: `uv run pytest -m navegador tests/test_site.py` passa sem violação A/AA (quinta)
+- [x] 2.3 Rodar o axe-core e as checagens de navegador (requisições só locais e sem cookie) com a marca `navegador`, em 390 px e 1280 px, e corrigir as violações; verificação: `uv run pytest -m navegador tests/test_site.py` passa sem violação A/AA (quinta) **(16/12: os testes de `tests/test_site.py` com a marca `navegador` passam na suíte completa)**
 
 ## 3. Publicação (quinta, 10/12)
 
-- [ ] 3.1 Criar `.github/workflows/pages.yml` como no design (decisão 3), abrir o PR e, depois do merge na `develop`, conferir a publicação; verificação: a execução do workflow termina com sucesso, a URL do Pages abre o site, e o link do app leva a https://rede-lilas.azurewebsites.net
+- [x] 3.1 Criar `.github/workflows/pages.yml` como no design (decisão 3), abrir o PR e, depois do merge na `develop`, conferir a publicação; verificação: a execução do workflow termina com sucesso, a URL do Pages abre o site, e o link do app leva a https://rede-lilas.azurewebsites.net **(o workflow GitHub Pages publicou a `develop` com sucesso nos PRs #268, #269 e #270; o site abre em https://redelilas.github.io/Challenge2_QualidadeDeVida/)**
 - [x] 3.2 Adicionar o link do site e o comando de montagem local no `README.md` e, se a `s7-orquestrador-langgraph` estiver publicada, exportar `docs/orquestrador.svg` e incluir a seção do diagrama (decisão 4); verificação: o comando do README monta o site, e `tests/test_site.py` passa com ou sem o diagrama na lista
 
 ## 4. Versão final (sexta, 11/12)

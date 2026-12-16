@@ -1,6 +1,6 @@
 # Rede Lilás: relatório final
 
-**Challenge 2, Semana 7 (11/12/2026).** Equipe: Ana Beatriz, Léo Alec, Rafaella Borges, Túlio Celeri e Vítor Gonçalves.
+**Challenge 2, Semana 7 (11/12/2026, atualizado em 16/12/2026).** Equipe: Ana Beatriz, Léo Alec, Rafaella Borges, Túlio Celeri e Vítor Gonçalves.
 
 A Rede Lilás orienta mulheres em situação ou risco de violência doméstica no Distrito Federal. Ela responde dúvidas sobre direitos citando a lei, avisa para ligar 190 quando a mensagem indica perigo, avalia o risco, mostra os benefícios a que a pessoa pode ter direito e indica serviços de atendimento no DF.
 
@@ -48,6 +48,8 @@ E **não** usamos ML onde a resposta precisa ser previsível:
   - `0c9bc0e`: no iPhone, a tela parava de tremer com o teclado aberto, e as perguntas sugeridas ficavam à vista (PR #267).
 
   As duas mexem só na interface do formulário e da janela do chat. As regras de risco, de benefícios e de roteamento, o RAG, o servidor e o caminho do alerta de 190 não mudaram, e os scripts de medição não usam os botões alterados. Por isso as métricas não foram medidas de novo. As duas passaram pelo teste de fumaça do workflow de publicação (6 de 6).
+
+- **Versão do LLM:** as medições usaram o `deepseek-flash` com a versão `DeepSeek-V4.1-Flash-1017` no changelog. Desde 14/12, o mesmo nome aponta para a `DeepSeek-V4.1-Flash-1214`, sem mudança no nosso código (seção 9). As métricas não foram medidas de novo com ela.
 
 ## 3. Metas de qualidade
 
@@ -181,7 +183,9 @@ Tudo que recebe o texto ou a voz da usuária roda no nosso container, exceto o L
 
 Os painéis não têm texto de pergunta, IP nem query string. Com o Grafana ligado, a memória do plano ficou em 54% de média, abaixo do limite de 85% que a equipe fixou.
 
-**Drift do modelo do provedor.** Um workflow diário (`changelog-deepseek.yml`) lê o changelog público da API do DeepSeek e compara com a versão registrada em `avaliacao/modelo_producao.txt` (`DeepSeek-V4.1-Flash-1017`). Quando a versão muda, ele abre uma issue pedindo para rodar o conjunto de desenvolvimento e comparar com a última rodada. Se a página abre mas a versão não pode ser lida, ele também abre uma issue, para a verificação não ficar em silêncio. Se a página não abre, o workflow falha, e o GitHub avisa. O workflow não usa a chave do LLM.
+**Drift do modelo do provedor.** Um workflow diário (`changelog-deepseek.yml`) lê o changelog público da API do DeepSeek e compara com a versão registrada em `avaliacao/modelo_producao.txt`. Quando a versão muda, ele abre uma issue pedindo para rodar o conjunto de desenvolvimento e comparar com a última rodada. Se a página abre mas a versão não pode ser lida, ele também abre uma issue, para a verificação não ficar em silêncio. Se a página não abre, o workflow falha, e o GitHub avisa. O workflow não usa a chave do LLM.
+
+Em 15/12, ele detectou a primeira troca real: da `DeepSeek-V4.1-Flash-1017` para a `DeepSeek-V4.1-Flash-1214` (issue #271). Em 16/12, rodamos as 15 perguntas de desenvolvimento duas vezes com a versão nova e comparamos com a rodada de 08/12. O número de respostas com artigo aceito no gabarito foi o mesmo (12 de 15), e as 3 perguntas sem resposta útil também. As citações fora do gabarito passaram de 2 para 4 e 3, sem contar a pergunta em que o modelo só lista os artigos recebidos. Sem sinal de piora, o sistema não mudou. A comparação não mede precisão nem fidelidade, e a busca também mudou entre as duas datas (seção 5).
 
 **Drift de conhecimento.** Quando uma norma é criada ou alterada, o fluxo "Atualizar as normas" do README valida os dados, reindexa e mede o conjunto de desenvolvimento.
 
@@ -211,6 +215,7 @@ O orquestrador foi reescrito como grafo para a equipe aprender a ferramenta, man
 - **Tempo até o 190 por simulação na versão final.** A simulação não captura o atraso de toque, de teclado nem de composição da tela de um celular de verdade. Isso explica parte da distância entre os ~20 ms simulados e os ~0,4 s informados nos aparelhos em 03/12. Essa medição nos aparelhos foi aproximada, sem o tempo de cada frase nem o modelo do aparelho.
 
 **Uso da API do DeepSeek**
+- **Métricas de uma versão anterior do modelo.** O provedor trocou a versão do `deepseek-flash` em 14/12, depois das medições. Com a versão nova, só comparamos as perguntas de desenvolvimento (seção 9). A precisão, a fidelidade, o roteamento pelo LLM, a explicação de benefícios e o tempo de resposta não foram medidos de novo.
 - O texto das perguntas vai à API do DeepSeek, um provedor externo. Por isso o app e a equipe usam só casos fictícios, e o app pede para não informar nome, CPF nem endereço.
 
 **Segurança da usuária**
@@ -220,14 +225,9 @@ O orquestrador foi reescrito como grafo para a equipe aprender a ferramenta, man
 - **Área de transferência.** A saída rápida não apaga o que foi copiado com "Copiar endereço", e o teclado do celular pode guardar o endereço copiado. O texto copiado não tem o nome do serviço.
 - **Endereços que o Maps não encontra.** Na conferência de 10/12 (iPhone 11 com Safari e Moto G75 com Chrome), 7 de 11 endereços caíram no lugar certo. O CRAS Paranoá, o CRAS Fercal e o CRAS Guará ficaram sem pino, e o CRAS Estrutural caiu no Gama, outra RA, sem nenhum sinal de erro. São os endereços publicados pela SEDES. O cartão pede para confirmar por telefone antes de ir.
 
-**Pendências da S7 em 11/12**
-- **Tarefas sem marcação no `tasks.md` da `s7-validacao-final`:**
-  - 3.1: as decisões da #214 e da #215 estão registradas, e as issues estão fechadas;
-  - 4.2: aplicar essas decisões;
-  - 5.1: os resultados da rodada refeita estão registrados, mas a validade dela como medição da imagem final depende de revisão da equipe.
+**Pendências da S7 em 16/12**
 - **Texto de encaminhamento sobre mulheres trans (#214):** aguarda a conferência da área jurídica.
 - **Conferência da busca não feita:** não conferimos se o artigo aceito de of-024, of-025 e of-028 estava entre os trechos recuperados na rodada oficial.
-- **Checagem de acessibilidade do site do projeto** (axe-core, tarefa 2.3 da `s7-github-pages`): não feita.
 - **Achado da S02 não reproduzido:** numa pergunta em primeira pessoa, a resposta tratou a participante como "pessoa sendo ajudada". Não reproduzimos, porque a frase não foi anotada. As causas possíveis são o modo "Estou ajudando outra pessoa" ligado durante a sessão ou a redação do LLM.
 - **Sem aviso de resposta degradada:** quando o LLM está fora do ar, o app mostra uma orientação pronta, mais genérica, e não avisa que a resposta completa falhou.
 

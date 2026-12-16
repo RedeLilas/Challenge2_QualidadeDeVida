@@ -29,6 +29,10 @@ Nenhum erro de JavaScript na página.
 | 10. Rede | Continuou funcionando: a regra escolheu o agente da rede, sem LLM, e os cartões apareceram | `10-degradado-rede.jpg` |
 | 11. Frase de risco | O alerta de 190 apareceu normalmente | `11-degradado-190.jpg` |
 
+## Ensaio completo da apresentação
+
+A equipe ensaiou a apresentação inteira em **15 minutos** (tempo informado pela equipe em 16/12/2026). É o limite da rubrica, sem folga: qualquer atraso ao vivo passa do tempo.
+
 ## O que levar para a apresentação
 
 - **Transcrição de aquecimento:** no ensaio, a transcrição levou 11,8 s; a primeira depois de cada publicação leva cerca de 25 s. Fazer uma antes de começar, para não esperar diante da banca.
